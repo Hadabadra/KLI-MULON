@@ -232,10 +232,8 @@ def do_loaz(f, a):
     write_js("loaz.js", "KK_LOAZ", {k: ",".join(v) for k, v in sorted(out.items())},
              "מילים לועזיות שנכנסו לעברית ושפת המקור, לפי קטגוריות המקור בוויקימילון (CC BY-SA). נוצר ע\"י tools/fetch_wordlists.py loaz")
 
-def do_loazdef(f, a):
-    """2.6.0: פירוש קצר לכל מילה לועזית — ההגדרה הראשונה בערך בוויקימילון (CC BY-SA), 50 ערכים בבקשה."""
-    src = open(os.path.join(ROOT, "data", "loaz.js"), encoding="utf-8").read()
-    words = list(json.loads(src[src.index("{"):src.rindex("}") + 1]).keys())
+def wikt_first_defs(words, f, label):
+    """ההגדרה הראשונה בכל ערך בוויקימילון (CC BY-SA), 50 ערכים בבקשה."""
     api = "https://he.wiktionary.org/w/api.php?format=json&formatversion=2&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles="
     def clean(t):
         t = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<[^>]+>", "", t)
@@ -263,11 +261,30 @@ def do_loazdef(f, a):
                 if re.match(r"#[^:*#]", line):
                     d = clean(line[1:])
                     if len(d) >= 2: out[pg["title"]] = d[:220]; break
-    print(f"  loazdef: {len(out):,} פירושים מתוך {len(words):,}", file=sys.stderr)
+        for rd in j["query"].get("redirects", []):   # 4.2.0: גם לשם שהופנה (כתיב חסר/מלא)
+            if rd.get("to") in out and rd.get("from") not in out: out[rd["from"]] = out[rd["to"]]
+    print(f"  {label}: {len(out):,} פירושים מתוך {len(words):,}", file=sys.stderr)
+    return out
+
+def do_loazdef(f, a):
+    """2.6.0: פירוש קצר לכל מילה לועזית."""
+    src = open(os.path.join(ROOT, "data", "loaz.js"), encoding="utf-8").read()
+    words = list(json.loads(src[src.index("{"):src.rindex("}") + 1]).keys())
+    out = wikt_first_defs(words, f, "loazdef")
     write_js("loazdef.js", "KK_LOAZDEF", dict(sorted(out.items())), "פירוש קצר למילים הלועזיות — ההגדרה הראשונה בוויקימילון (CC BY-SA). נוצר ע\"י tools/fetch_wordlists.py loazdef")
 
 
-SOURCES = {"loazdef": do_loazdef, "loaz": do_loaz, "wikt": do_wikt, "academy": do_academy, "milog": do_milog, "even": do_even}
+def do_wikdef(f, a):
+    """4.2.0: פירוש מינימלי לכל ערך עברי בוויקימילון (מלבד הלועזיות שכבר ב-loazdef). המקור: data/wikt.js."""
+    src = open(os.path.join(ROOT, "data", "wikt.js"), encoding="utf-8").read()
+    allw = src[src.index('"') + 1:src.rindex('"')].split("|")
+    ld = open(os.path.join(ROOT, "data", "loazdef.js"), encoding="utf-8").read()
+    have = set(json.loads(ld[ld.index("{"):ld.rindex("}") + 1]).keys())
+    words = [w for w in allw if w and w not in have and re.search(r"[\u05D0-\u05EA]", w) and not re.search(r'["\'׳״]', w)]
+    out = wikt_first_defs(words, f, "wikdef")
+    write_js("wikdef.js", "KK_WIKDEF", dict(sorted(out.items())), "פירוש מינימלי לערכי ויקימילון — ההגדרה הראשונה בכל ערך (CC BY-SA). נוצר ע\"י tools/fetch_wordlists.py wikdef")
+
+SOURCES = {"wikdef": do_wikdef, "loazdef": do_loazdef, "loaz": do_loaz, "wikt": do_wikt, "academy": do_academy, "milog": do_milog, "even": do_even}
 
 def main():
     ap = argparse.ArgumentParser(description="רשימות שמות ערכים ממילונים חיצוניים (ראו בראש הקובץ)")
