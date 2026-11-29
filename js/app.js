@@ -607,7 +607,9 @@
     if (AF.def.size) list = list.filter(([w, c]) => c.includes("d") && D.get(w) && D.get(w).s.some(x => AF.def.has(srcGroup(x[2]))));
     const part = list.slice(0, allShown);
     const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
-    const ms = (k, t, opts) => `<div class="mrow"><span class="mlab">${t}</span><div class="chips">${opts.map(([v, x]) => `<button class="chip tg${AF[k].has(v) ? " pri" : ""}" data-afk="${k}" data-afv="${esc(v)}">${esc(x)}</button>`).join("")}</div></div>`;
+    /* 4.2.1: כפתור "הכל" בכל שורת סינון — בוחר את כל האפשרויות (או מנקה, אם כולן כבר בחורות) */
+    const MSO = {}, ms = (k, t, opts) => { MSO[k] = opts.map(o => o[0]); const allOn = opts.length && opts.every(([v]) => AF[k].has(v));
+      return `<div class="mrow"><span class="mlab">${t}</span><div class="chips"><button class="chip tg${allOn ? " pri" : ""}" data-afall="${k}" title="בחירת כל האפשרויות בשורה (לחיצה נוספת מנקה)">הכל</button>${opts.map(([v, x]) => `<button class="chip tg${AF[k].has(v) ? " pri" : ""}" data-afk="${k}" data-afv="${esc(v)}">${esc(x)}</button>`).join("")}</div></div>`; };
     const az = `<div class="fbar${fOpen ? "" : " hid"}"><div class="az">${LETTERS.map(l => `<button class="chip ${l === allLetter ? "pri" : ""}" data-letter="${l}">${l}</button>`).join("")}</div>
       ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
       <div class="chips">${sel("aftnk", [["", "תנ\"ך: הכל"], ["1", "נמצאת בתנ\"ך"], ["0", "לא נמצאת בתנ\"ך"]], AF.tnk)}${sel("afname", [["", "שמות: הכל"], ["p", "שמות בני אדם"], ["x", "בלי שמות בני אדם"]], AF.name)}</div><p class="note">אפשר לבחור כמה אפשרויות יחד — מוצגות המילים שמתאימות לאחת מהן. לחיצה נוספת מבטלת.</p></div>`;
@@ -621,6 +623,7 @@
       for (const el of tiles) { if (mode !== "word" || !el.isConnected) return; k++; b.textContent = `בודק… ${k}/${tiles.length}`; const w = el.dataset.go.replace(/[^\u05D0-\u05EA]/g, ""); const h = await runSearch(w, { limit: 1 });
         el.classList.toggle("inlib", h.length > 0); el.classList.toggle("nolib", !h.length); el.querySelector("b").insertAdjacentHTML("beforeend", h.length ? ' <span class="lib-ok">✓</span>' : ' <span class="lib-no">✗</span>'); }
       b.textContent = "✓ נמצאה בספרייה · ✗ לא נמצאה (בכתיב זה)"; };
+    $("#out").querySelectorAll("[data-afall]").forEach(b => b.onclick = () => { const k = b.dataset.afall, S = AF[k], all = MSO[k] || []; if (all.every(v => S.has(v))) S.clear(); else all.forEach(v => S.add(v)); allShown = 0; showAll(null); });
     $("#out").querySelectorAll("[data-afv]").forEach(b => b.onclick = () => { const S = AF[b.dataset.afk], v = b.dataset.afv; S.has(v) ? S.delete(v) : S.add(v); allShown = 0; showAll(null); });
     for (const [id, k] of [["aftnk", "tnk"], ["afname", "name"]]) { const el = $("#" + id); if (el) el.onchange = e => { AF[k] = e.target.value; allShown = 0; showAll(null); }; }
   }
