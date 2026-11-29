@@ -1,5 +1,10 @@
 # מצב הפרויקט — לשון הקודש (id: milon-klei-kodesh)
 
+## 4.2.0 (29.11.2026)
+- `data/wikdef.js` (window.KK_WIKDEF): ההגדרה הראשונה בכל ערך ויקימילון (CC BY-SA), נוצר ע"י `tools/fetch_wordlists.py wikdef` דרך ה-workflow "רשימות מילים" (ויקימילון חסום מסשן Claude). `minDef(r)` ב-js/app.js: ויקימילון → בסיס (hspell) בוויקימילון → אות שימוש + ערך במילון/ויקימילון. משמש בדף המילה (`minDefRow`) ובאריחי "כל המילים".
+- `rootIndex`: מילים לועזיות (`KK_LOAZ`) ושמות אנשים (`isName`) לא נכנסים לאינדקס כשההגדרות loazRoot/nameRoot כבויות (#100).
+- FIX_DEF "שנה/שנת האבלות" (#98), ADD_DEF תתרל"ה (#97). #99 ב-ROADMAP.
+
 ## ⏸ 3.0.0 יציבה (09.11.2026) — מושהה
 - **גרסה אחרונה: 3.0.0** (stability: stable). 0 issues פתוחים, 0 PRs. כל הדיווחים #57–#78 טופלו ונסגרו (פירוט ב-CHANGELOG).
 - טכני 3.0.0: `linkDef` (קישורי [[ערך]] בפירוש), `userOnly`/`nearRow`, `ST.userDefs[word]` הוא עכשיו מערך (תואם לאחור לאובייקט), שדה `#ar` תיקון שורש ב-`addEntry`, `openBookTerm` + שמות חלופיים ב-`openTitle`, `nikudOnly`, `BLOCKW`, `WELC1`, `LIB.shivim`, צופה MutationObserver לשמות הקודש (`app.getDivineNamesDisplay`). תוכן: `ADD_DEF`/`FIX_DEF`/`IRREG` ב-js/core.js; בדיקות שורשים tests/roots.json (219/220).
