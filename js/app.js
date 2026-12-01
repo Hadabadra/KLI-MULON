@@ -156,6 +156,11 @@
       const wd = WDF(v); if (wd) return { d: `${lab} «${v}»: ${wd}`, src: "ויקימילון · הגזירה — התוסף, לא אומת" };
       const mm = (window.KK_MINDEF || {})[v]; if (mm) return { d: `${lab} «${v}»: ${mm[0]}`, src: "לא אומת — נכתב בלי מקור · הגזירה — התוסף" };
     }
+    /* 4.5.0 (#108): שם משפחה במיון (האלבטרוסיים ← אלבטרוס), ואות שימוש + מילה שיש לה פירוש (הגרון ← ה + גרון, בתנאי ← ב + תנאי) */
+    const look = v => { const e = D.map.get(v), x = firstSense(e); if (x) return x[1]; const wd = WDF(v); if (wd) return wd; const mm = (window.KK_MINDEF || {})[v]; return mm ? mm[0] : ""; };
+    const fam = w && w.match(/^ה(.{2,})(יים|אים)$/);
+    if (fam) for (const v0 of [fam[1], fam[1] + "ה", fam[1] + "י", fam[1] + "ית"]) { const v = KK.refinal(v0), g = look(v); if (g) return { d: `משפחה במיון בעלי החיים או הצמחים, שבה «${v}» (${g})`, src: "הגזירה — התוסף, לא אומת" }; }
+    if (w) for (const p of ["וה", "שה", "מה", "בה", "לה", "ה", "ב", "ו", "ל", "כ", "מ", "ש"]) if (w.length > p.length + 2 && w.startsWith(p)) { const v = KK.refinal(w.slice(p.length)), g = look(v); if (g) return { d: `${p}' + «${v}»: ${g}`, src: "הפירוק לאות שימוש — התוסף, לא אומת" }; }
     /* 4.4.0 (#108): ראשי תיבות מוויקימילון שאין להם הגדרה — הפניה לערך; מונח אקדמיה — הפניה לדף המונח */
     if (/["״'׳]/.test(w) && ("|" + (window.KK_WIKT || "") + "|").indexOf("|" + w + "|") >= 0) return { d: "ראשי תיבות או קיצור — הפירוש המלא בערך שבוויקימילון", src: "ויקימילון" };
     if ((window.KK_ACADEMY || {})[w]) return { d: "מונח של האקדמיה ללשון העברית — ההגדרה בדף המונח באתר האקדמיה", src: "האקדמיה ללשון העברית" };
