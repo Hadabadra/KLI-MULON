@@ -116,12 +116,25 @@
      ונתן פירושים שגויים, כמו "אניית" ← "אבל") */
   const WDF = w => { const W = window.KK_WIKDEF || {}, L = window.KK_LOAZDEF || {}, t = KK.refinal(w); return W[w] || W[t] || L[w] || L[t] || ""; };
   const hasReal = n => { const e = D.map.get(n); return !!(e && (e.s || []).length); };
+  /* 4.3.0 (#108) — פירוש מינימלי: (1) נכתב בלי מקור — מסומן "לא אומת", ולמילה שאולה — שפת המקור;
+     (2) כתיב מלא של מילה שיש לה פירוש בכתיב חסר (קיבץ ← קבץ) */
+  const MDF = w => {
+    const M = window.KK_MINDEF || {}, t = KK.refinal(w), m = M[w] || M[t];
+    if (m) return { d: m[0], src: "לא אומת — נכתב בלי מקור" + (m[1] ? " · מקור המילה: " + m[1] : "") };
+    if (w && w.length > 3) for (const v of [w[0] + w.slice(1, -1).replace(/[יו]/g, "") + w.slice(-1), w[0] + w.slice(1, -1).replace(/י/g, "") + w.slice(-1), w[0] + w.slice(1, -1).replace(/ו/g, "") + w.slice(-1)]) {
+      if (v === w) continue; const e = D.map.get(v), x = firstSense(e); if (x) return { d: `כתיב מלא של «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הכתיב — התוסף" };
+      const wd = WDF(v); if (wd) return { d: `כתיב מלא של «${v}»: ${wd}`, src: "ויקימילון · הכתיב — התוסף" };
+    }
+    return null;
+  };
   const firstSense = e => { const x = e && (e.s || []).find(y => y[1] && y[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(y[1])); return x || null; };
   function minDef(r) {
     if (!r || hasReal(r.n) || (r.s || []).length > 1) return null;
     let d = WDF(r.title) || WDF(r.n); if (d) return { d, src: "ויקימילון — ההגדרה הראשונה בערך" };
+    /* 4.3.0 (#108): פירוש שנכתב בלי מקור (data/mindef.js), וכתיב מלא/חסר של מילה שיש לה פירוש */
+    const md = MDF(r.title) || MDF(r.n); if (md) return md;
     const f = r.form || {};
-    for (const b of f.bases || []) { if (b.how === "~") continue; const x = WDF(b.r.title) || WDF(b.r.n); if (x) return { d: `נטייה של «${b.r.title}»: ${x}`, src: "ויקימילון · הניתוח — התוסף" }; }
+    for (const b of f.bases || []) { if (b.how === "~") continue; const x = WDF(b.r.title) || WDF(b.r.n); if (x) return { d: `נטייה של «${b.r.title}»: ${x}`, src: "ויקימילון · הניתוח — התוסף" }; const y = MDF(b.r.title) || MDF(b.r.n); if (y) return { d: `נטייה של «${b.r.title}»: ${y.d}`, src: y.src + " · הניתוח — התוסף" }; }
     for (const sp of D.splits(r.n)) { const e = D.map.get(sp.rest), x = firstSense(e); if (x) return { d: `${sp.p}' + «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הפירוק לאות שימוש — התוסף" }; const w = WDF(sp.rest); if (w) return { d: `${sp.p}' + «${KK.refinal(sp.rest)}»: ${w}`, src: "ויקימילון · הפירוק — התוסף" }; }
     return null;
   }
