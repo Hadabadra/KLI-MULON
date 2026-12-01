@@ -125,6 +125,16 @@
       if (v === w) continue; const e = D.map.get(v), x = firstSense(e); if (x) return { d: `כתיב מלא של «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הכתיב — התוסף" };
       const wd = WDF(v); if (wd) return { d: `כתיב מלא של «${v}»: ${wd}`, src: "ויקימילון · הכתיב — התוסף" };
     }
+    /* 4.3.1 (#108): סביל של פועל שיש לו פירוש — הֻפעל ← הִפעיל (הוגדר ← הגדיר), פֻּעל ← פִּעל (דווח ← דיווח, בוסס ← ביסס) */
+    const pass = [];
+    if (/^הו.{3,4}$/.test(w)) { const r = w.slice(2); pass.push("ה" + r.slice(0, -1) + "י" + r.slice(-1), "ה" + r); }
+    if (/^.ו.{2,3}$/.test(w) && w.length >= 4) { pass.push(w[0] + "י" + w.slice(2), w[0] + w.slice(2)); }
+    for (const v of pass) {
+      if (v === w) continue;
+      const e = D.map.get(v), x = firstSense(e); if (x) return { d: `סביל של «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הבניין — התוסף" };
+      const wd = WDF(v); if (wd) return { d: `סביל של «${v}»: ${wd}`, src: "ויקימילון · הבניין — התוסף" };
+      const mm = (window.KK_MINDEF || {})[v]; if (mm) return { d: `סביל של «${v}»: ${mm[0]}`, src: "לא אומת — נכתב בלי מקור · הבניין — התוסף" };
+    }
     return null;
   };
   const firstSense = e => { const x = e && (e.s || []).find(y => y[1] && y[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(y[1])); return x || null; };
