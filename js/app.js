@@ -145,6 +145,8 @@
     if ((mt = w.match(/^ה(ש|ס|צ|ז|ט)(ת|ט|ד)(.+)ות$/))) der.push(["שם הפעולה של", "ה" + mt[1] + mt[2] + mt[3]]);
     if (w.length > 4 && /ות$/.test(w)) der.push([/^ה/.test(w) ? "שם הפעולה של" : "שם מופשט מ", w.slice(0, -2)]);
     if (w.length > 3 && /ה$/.test(w)) der.push(["נקבה של", w.slice(0, -1)]);
+    if (w.length > 3 && /[^י]י$/.test(w)) der.push(["תואר מן", w.slice(0, -1)]);
+    if (w.length > 4 && /ים$/.test(w)) { der.push(["רבים של", w.slice(0, -2)]); der.push(["רבים של", w.slice(0, -2) + "י"]); }
     if (w.length > 3 && /[^י]ת$/.test(w)) der.push(["נקבה של", w.slice(0, -1)]);
     if (w.length > 3 && /ית$/.test(w)) der.push(["נקבה של", w.slice(0, -2)]);
     for (const [lab, v0] of der) {
