@@ -135,6 +135,25 @@
       const wd = WDF(v); if (wd) return { d: `סביל של «${v}»: ${wd}`, src: "ויקימילון · הבניין — התוסף" };
       const mm = (window.KK_MINDEF || {})[v]; if (mm) return { d: `סביל של «${v}»: ${mm[0]}`, src: "לא אומת — נכתב בלי מקור · הבניין — התוסף" };
     }
+    /* 4.4.0 (#108): שם פעולה (הדלקה ← הדליק, כתיבה ← כתב, התרגשות ← התרגש) ונקבה (רופאה ← רופא, כלבה ← כלב) */
+    const der = []; let mt;
+    if ((mt = w.match(/^ה(.)(.)(.)ה$/))) der.push(["שם הפעולה של", "ה" + mt[1] + mt[2] + "י" + mt[3]]);
+    if ((mt = w.match(/^ה(.)(.)ה$/))) der.push(["שם הפעולה של", "ה" + mt[1] + "י" + mt[2]]);
+    if ((mt = w.match(/^(.)(.)י(.)ה$/))) der.push(["שם הפעולה של", mt[1] + mt[2] + mt[3]]);
+    if ((mt = w.match(/^הת(.+)ות$/))) der.push(["שם הפעולה של", "הת" + mt[1]]);
+    if ((mt = w.match(/^הי(.{3,4})ות$/))) der.push(["שם הפעולה של", "נ" + mt[1]]);
+    if ((mt = w.match(/^ה(ש|ס|צ|ז|ט)(ת|ט|ד)(.+)ות$/))) der.push(["שם הפעולה של", "ה" + mt[1] + mt[2] + mt[3]]);
+    if (w.length > 4 && /ות$/.test(w)) der.push([/^ה/.test(w) ? "שם הפעולה של" : "שם מופשט מ", w.slice(0, -2)]);
+    if (w.length > 3 && /ה$/.test(w)) der.push(["נקבה של", w.slice(0, -1)]);
+    if (w.length > 3 && /[^י]ת$/.test(w)) der.push(["נקבה של", w.slice(0, -1)]);
+    if (w.length > 3 && /ית$/.test(w)) der.push(["נקבה של", w.slice(0, -2)]);
+    for (const [lab, v0] of der) {
+      const v = KK.refinal(v0);
+      if (v === w) continue;
+      const e = D.map.get(v), x = firstSense(e); if (x) return { d: `${lab} «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הגזירה — התוסף, לא אומת" };
+      const wd = WDF(v); if (wd) return { d: `${lab} «${v}»: ${wd}`, src: "ויקימילון · הגזירה — התוסף, לא אומת" };
+      const mm = (window.KK_MINDEF || {})[v]; if (mm) return { d: `${lab} «${v}»: ${mm[0]}`, src: "לא אומת — נכתב בלי מקור · הגזירה — התוסף" };
+    }
     return null;
   };
   const firstSense = e => { const x = e && (e.s || []).find(y => y[1] && y[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(y[1])); return x || null; };
