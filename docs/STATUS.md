@@ -153,3 +153,8 @@
 
 ## 4.7.0 — 02.12.2026
 - תוספים קשורים בכל ערך (`data-xplug` → `openXPlug` ב-js/app.js): "גימטריא מתקדמת" (`app.lishkod.gematria`) ו"פרפראות לתנ״ך" (`com.tzur.tanach-parparaot`). הם אינם מקבלים param (נבדק בחבילות מהחנות ב-02.12), ולכן המילה מועתקת ללוח, ונשלח גם `{word}` למקרה שיתמכו בעתיד. לא מותקן — דף החנות.
+
+## 4.8.0 — 02.12.2026
+- #115: `mhChips` — כפתורי עינים למקרא בשורת "חפש באוצריא"; `data/mh-index.js` נבנה מחדש (`node tools/build_mh_index.js <madaei-hatanach> data/mh-index.js`, נוסף arachin).
+- #116: `realS(e)` — שורת "צורת המילה (התוסף)" אינה פירוש; `hasReal`/`minDef`/שורת שפת המקור משתמשים בה.
+- #117: `ST.dislikes` (נרשם בלחיצה על 👎), `ST.fbAuto`/`fbSent`/`fbLast`; `sendFbAgg` שולח דרך `feedback.report` לכל היותר פעם בשבוע (20 שניות אחרי הטעינה), וכפתור בהגדרות.

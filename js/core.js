@@ -371,7 +371,7 @@
   }
   /* קישור לכרטסות של התוסף "עינים למקרא" (com.chadbedera.madaeihatanach) */
   const MH_ID = "com.chadbedera.madaeihatanach";
-  const MH_LABEL = { people: "אישים", places: "מקומות", animal: "בע״ח", flora: "צומח", domem: "דומם", amoraim: "אנשים מהתלמוד", beithamikdash: "בית המקדש", mumim: "מומים", chullin: "חולין", sukkah: "סוכה ולולב", archaeology: "ארכיאולוגיה" };
+  const MH_LABEL = { people: "אישים", places: "מקומות", animal: "בע״ח", flora: "צומח", domem: "דומם", amoraim: "אנשים מהתלמוד", beithamikdash: "בית המקדש", mumim: "מומים", chullin: "חולין", arachin: "ערכין", sukkah: "סוכה ולולב", archaeology: "ארכיאולוגיה" };
   class MhIndex {
     constructor(data) {
       this.m = new Map();

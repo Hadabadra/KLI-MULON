@@ -20,6 +20,18 @@
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
     const h = await call("storage.get", { key: "nthHist" }); if (h.success && Array.isArray(h.data)) ST.nthHist = h.data;
     LOADED = true; applyUserDefs();
+    if (ST.fbAuto && Date.now() - (ST.fbLast || 0) > 7 * 864e5) setTimeout(() => sendFbAgg(false), 20000);
+  }
+  /* #117: סיכום סימוני ✓/✗ — נשלח דרך feedback.report (אוצריא מציגה אישור לכל שליחה); נשלחו — ST.fbSent */
+  function fbAggPending() { const sent = new Set(ST.fbSent || []); return [...ST.likes.map(k => ["✓", k]), ...(ST.dislikes || []).map(k => ["✗", k])].filter(([m, k]) => !sent.has(m + k)); }
+  async function sendFbAgg(manual) {
+    const P = fbAggPending(); if (!P.length) { if (manual) call("ui.showMessage", { message: "אין סימונים חדשים לשליחה." }); return 0; }
+    const lines = P.slice(0, 200).map(([m, k]) => { const [n, i] = k.split("#"), r = D.get(n), s = r && r.s && r.s[+i]; return `${m} ${r ? r.title : n} — ${s ? String(s[1]).slice(0, 120) : "(הגדרה " + i + ")"}${s && s[2] ? " [" + s[2] + "]" : ""}`; });
+    const details = `סיכום סימוני הגדרות (✓ טובה / ✗ לא מתאימה) — ${P.length} סימונים חדשים\n` + lines.join("\n") + `\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
+    const r = await call("feedback.report", { details, reportType: "content" });
+    ST.fbLast = Date.now();
+    if (r && r.success !== false && !(r.data && r.data.cancelled)) { ST.fbSent = [...(ST.fbSent || []), ...P.slice(0, 200).map(([m, k]) => m + k)]; save(); return Math.min(P.length, 200); }
+    save(); return 0;
   }
   // צבעי אוצריא -> אסימוני --color-* של העיצוב (1.1.1: ב-1.1.0 נכתבו שמות ישנים ולכן הצבעים לא הותאמו)
   const TOK = { primary: "primary", onPrimary: "on-primary", surface: "surface", onSurface: "on-surface", onSurfaceVariant: "on-surface-variant",
@@ -98,6 +110,8 @@
     if (!r.virtual || (r.s || []).length > 1) return ""; const h = MH.find([r.n], D).filter(x => !x.byRoot && ["animal", "flora", "places", "people", "domem"].includes(x.g))[0]; if (!h) return "";
     const what = { animal: "בעל חי", flora: "צמח", places: "שם מקום", people: "שם אדם", domem: "דומם (אבן, מתכת וכד')" }[h.g];
     return `<div class="row"><b>מה זה</b><span>${what} — ראו ערך "${esc(h.name)}" בעינים למקרא</span><div class="chips"><button class="chip pri" data-mhg="${esc(h.g)}" data-mhn="${esc(h.name)}">לפרטים בעינים למקרא ↗</button></div></div>`; },
+  // #115: בערך עצמו כפתורי ״עינים למקרא״ יושבים בשורה של ״חפש באוצריא״ (חוסך שורה); mhRow נשאר למילה בלי ערך במילון
+  mhChips = hits => hits.map(h => `<button class="chip" data-mhg="${esc(h.g)}" data-mhn="${esc(h.name)}" title="נפתח בכרטסת של התוסף עינים למקרא">👁 ${esc(KK.MH_LABEL[h.g] || h.g)}: ${esc(h.name)}${h.byRoot ? " (לפי השורש)" : ""} ↗</button>`).join(""),
   mhRow = hits => hits.length ? `<div class="row"><b>בעינים למקרא</b><div class="chips">${hits.map(h => `<button class="chip pri" data-mhg="${esc(h.g)}" data-mhn="${esc(h.name)}">${esc(KK.MH_LABEL[h.g] || h.g)}: ${esc(h.name)}${h.byRoot ? " (לפי השורש)" : ""} ↗</button>`).join("")}</div><span class="note">נפתח בכרטסת של התוסף "עינים למקרא" (צריך להיות מותקן).</span></div>` : "";
   async function openMh(g, name) {
     const r = await call("plugin.openOther", { pluginId: KK.MH_ID, param: { section: g, entry: name } });
@@ -115,7 +129,9 @@
      אות שימוש + מילה שיש לה פירוש. מסומן תמיד מאיפה הוא בא. (פירוש לפי השורש נבדק ונפסל — ערך השורש עצמו דו-משמעי
      ונתן פירושים שגויים, כמו "אניית" ← "אבל") */
   const WDF = w => { const W = window.KK_WIKDEF || {}, L = window.KK_LOAZDEF || {}, t = KK.refinal(w); return W[w] || W[t] || L[w] || L[t] || ""; };
-  const hasReal = n => { const e = D.map.get(n); return !!(e && (e.s || []).length); };
+  // #116: שורת ״צורת המילה״ בלבד (שם עצם, נקבה…) אינה פירוש — מילה כזו מקבלת את הפירוש הקצר
+  const realS = e => ((e && e.s) || []).filter(x => !/^צורת המילה/.test(x[2] || ""));
+  const hasReal = n => realS(D.map.get(n)).length > 0;
   /* 4.3.0 (#108) — פירוש מינימלי: (1) נכתב בלי מקור — מסומן "לא אומת", ולמילה שאולה — שפת המקור;
      (2) כתיב מלא של מילה שיש לה פירוש בכתיב חסר (קיבץ ← קבץ) */
   const MDF = w => {
@@ -170,7 +186,7 @@
   };
   const firstSense = e => { const x = e && (e.s || []).find(y => y[1] && y[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(y[1])); return x || null; };
   function minDef(r) {
-    if (!r || hasReal(r.n) || (r.s || []).length > 1) return null;
+    if (!r || hasReal(r.n) || realS(r).length > 0) return null;
     let d = WDF(r.title) || WDF(r.n); if (d) return { d, src: "ויקימילון — ההגדרה הראשונה בערך" };
     /* 4.3.0 (#108): פירוש שנכתב בלי מקור (data/mindef.js), וכתיב מלא/חסר של מילה שיש לה פירוש */
     const md = MDF(r.title) || MDF(r.n); if (md) return md;
@@ -216,11 +232,11 @@
        <div class="hero"><h2>${esc(r.title)}</h2>${lzLang ? `<p class="lzbadge">מילה לועזית · ${esc(lzLang.replace(/,/g, " / "))}</p>` : isAram ? `<p class="lzbadge">ארמית</p>` : ""}${window.KKB ? KKB.hero(r) : ""}</div>` + formRow(r) + (isAcr ? "" : pleneRow(r.title)) + (isAcr ? "" : noRoot ? `<div class="row"><b>שורש</b><span class="note">${noRoot}</span>${nmNo ? ` <button class="chip" id="nmroot" title="אפשר לשנות גם בהגדרות">הצגת שורש לשמות</button>` : ""}</div>` :       `<div class="row"><b>${an.src === "user" ? "שורש (לפי התיקון שלך)" : an.ok ? (an.src === "rd" ? "שורש (מאומת מול ספר השרשים) · בניין משוער" : "שורש (נמצא במילון) · בניין משוער") : "שורש משוער, לא מאומת"}</b><div class="chips"><button class="chip pri" data-root="${esc(root)}">שורש: ${esc(KK.refinal(root))}</button>${(an.alts || []).map(x => `<button class="chip" data-root="${esc(x)}">או: ${esc(KK.refinal(x))}</button>`).join("")}<button class="chip" data-gram="הבניינים"><i class=oi data-i=book></i> ${esc(bin)} — בדקדוק</button>${IA("conjBtn", r, an)}</div>
        <span class="note">זיהוי השורש והבניין הוא הערכה אוטומטית ועלול לטעות.</span></div>`) + (userOnly(r) ? nearRow(r) : "") +
       (selWords.length > 1 ? `<div class="row selrow"><b>מילים בבחירה</b><div class="chips"><button class="chip" data-comb="1"><i class=oi data-i=clip></i> דף משולב</button>${selWords.map(t => chip(t, "", t === r.title ? "pri" : "")).join("")}</div></div>` : "") +
-      `<div class="row"><div class="chips"><button class="chip pri" id="osearch">${IC.search} חפש באוצריא</button><button class="chip" id="orel"><i class=oi data-i=book></i> פסוקים ומפרשים קשורים</button><button class="chip" id="oconc"><i class=oi data-i=lib></i> קונקורדנציה לתנ"ך</button><button class="chip" data-syn="${esc(r.title)}" title="נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה">נרדפות</button><button class="chip" id="ofirst" title="חיפוש המילה בספרייה לפי סדר התקופות">מקור ראשון בספרייה (משוער)</button><button class="chip" data-xplug="gematria" data-w="${esc(r.title)}" title="התוסף גימטריא מתקדמת — המילה מועתקת ללוח">גימטריא ↗</button><button class="chip" data-xplug="parparaot" data-w="${esc(r.title)}" title="התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח">פרפראות לתנ"ך ↗</button></div></div><div id="rel"></div><div id="first"></div>` +
+      `<div class="row"><div class="chips"><button class="chip pri" id="osearch">${IC.search} חפש באוצריא</button>${mhChips(isAcr ? [] : MH.find([r.n, ...(selCtx.words || [])], D))}<button class="chip" id="orel"><i class=oi data-i=book></i> פסוקים ומפרשים קשורים</button><button class="chip" id="oconc"><i class=oi data-i=lib></i> קונקורדנציה לתנ"ך</button><button class="chip" data-syn="${esc(r.title)}" title="נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה">נרדפות</button><button class="chip" id="ofirst" title="חיפוש המילה בספרייה לפי סדר התקופות">מקור ראשון בספרייה (משוער)</button><button class="chip" data-xplug="gematria" data-w="${esc(r.title)}" title="התוסף גימטריא מתקדמת — המילה מועתקת ללוח">גימטריא ↗</button><button class="chip" data-xplug="parparaot" data-w="${esc(r.title)}" title="התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח">פרפראות לתנ"ך ↗</button></div></div><div id="rel"></div><div id="first"></div>` +
       (isAcr ? "" : `<div class="row"><b>במילוני הספרייה</b><div class="chips">${an.ok ? `<button class="chip" data-rdk="${esc(root)}">ספר השרשים לרד"ק — שורש ${esc(KK.refinal(root))}</button>` : ""}<button class="chip" data-lib="bachur">ספר הבחור</button><button class="chip" data-lib="shivim" title="רס&quot;ג — שבעים המילים הבודדות (ספרייה גרסה 37)">שבעים המילים (רס"ג)</button><button class="chip" data-lib="karmel" title="הכרמל למלבי&quot;ם — הערך בספר שבספרייה">הכרמל (מלבי"ם)</button>${online ? `<button class="chip" id="omilog" data-ext="milog">מילוג ↗</button><button class="chip" data-ext="wiktionary">${wkHas(cur.title.replace(/[^\u05D0-\u05EA ]/g, "")) ? "ויקימילון — הערך ↗" : "ויקימילון (חיפוש) ↗"}</button><button class="chip" data-ext="wikisource">ויקיטקסט ↗</button><button class="chip" data-ext="academy">האקדמיה ללשון ↗</button>` : ""}</div>${online ? `<span class="note">קישורים חיצוניים בלבד, נפתחים בדפדפן ומוסתרים רק כשאוצריא מוגדרת "ללא גישה לאינטרנט". התוכן שם אינו מסונן.</span>` : ""}</div>`) +
-      (lzLang ? `<div class="row"><b>שפת המקור</b><span>${esc(lzLang.replace(/,/g, ", "))}</span>${(window.KK_LOAZDEF || {})[r.title] && !(r.s || []).length ? `<p>${esc(KK_LOAZDEF[r.title])} <small class="note">(ויקימילון)</small></p>` : ""}</div>` : "") + mhDefRow(r) + minDefRow(r) + sensesHtml(r) + `<div id="otzd"></div><div id="otzb"></div>` + 
+      (lzLang ? `<div class="row"><b>שפת המקור</b><span>${esc(lzLang.replace(/,/g, ", "))}</span>${(window.KK_LOAZDEF || {})[r.title] && !realS(r).length ? `<p>${esc(KK_LOAZDEF[r.title])} <small class="note">(ויקימילון)</small></p>` : ""}</div>` : "") + mhDefRow(r) + minDefRow(r) + sensesHtml(r) + `<div id="otzd"></div><div id="otzb"></div>` + 
       Object.entries(links).map(([k, a]) => chipRow(k.replace("_", " "), a)).join("") +
-      mhRow(isAcr ? [] : MH.find([r.n, ...(selCtx.words || [])], D)) +
+      "" +
       (isAcr ? "" : `<div id="libhits"></div>`) +
       
       (same.length ? chipRow("מאותו שורש", same.map(x => x.title)).replace(/<\/div><\/div>$/, `<button class="chip pri" data-root="${esc(root)}">כל המילים מהשורש ←</button></div></div>`) : "") + chipRow("מילים דומות", sim.map(x => x.title)) +
@@ -615,6 +631,10 @@
       <div class="opt"><span id="nak-st">בודק חיבור…</span><span class="chips"><button class="chip" id="nak-copy"><i class=oi data-i=clip></i> העתקת קישור להורדה</button></span></div>
       <p class="note">הנקדן הוא תוסף אוצריא נפרד (באדיבות יוסף שלום בן שטרית) שאינו בחנות; מורידים אותו מהפורום: ${KKNakdan.FORUM}</p>
      </section>
+     <section class="card"><h3>סימוני ✓ / ✗ על הגדרות</h3>
+      ${opt("שליחת סיכום הסימונים למפתחים מדי פעם", "פעם בשבוע לכל היותר, כשיש סימונים חדשים (👍 הגדרה טובה / 👎 הגדרה לא מתאימה), מוצע לשלוח את רשימתם כדיווח — באישור שלכם בכל פעם", sw("s-fbagg", !!ST.fbAuto))}
+      <div class="opt"><span id="fbagg-st"></span><span class="chips"><button class="chip" id="fbagg-now">שליחת הסיכום עכשיו</button></span></div>
+     </section>
      <section class="card"><h3>המלצות</h3>${window.AchatPromo ? AchatPromo.settingsHtml() : ""}</section>
      <section class="card"><h3>קיצורים</h3><p class="note">Ctrl+Alt+M על מילה מסומנת פותח את המילון. אפשר לשנות במסך ההגדרות של אוצריא ← קיצורי מקשים. יש גם כפתור בסרגל הקורא.</p></section></div>`;
     const segOn = (id, f) => $("#" + id).onclick = e => { const b = e.target.closest("button"); if (!b) return; $("#" + id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(b.dataset.v); save(); };
@@ -624,6 +644,9 @@
     $("#s-nmr").onchange = e => { ST.nameRoot = e.target.checked; save(); }; $("#s-crash").onchange = e => { ST.noCrashRep = !e.target.checked; save(); }; $("#s-lzr").onchange = e => { ST.loazRoot = e.target.checked; save(); }; $("#s-arr").onchange = e => { ST.aramRoot = e.target.checked; save(); };
     $("#s-auto").onchange = e => { ST.auto = e.target.checked; save(); };
     $("#s-nak").onchange = e => { ST.nakdan = e.target.checked; save(); };
+    $("#s-fbagg").onchange = e => { ST.fbAuto = e.target.checked; save(); };
+    $("#fbagg-st").textContent = "סימונים חדשים שטרם נשלחו: " + fbAggPending().length;
+    $("#fbagg-now").onclick = async () => { const n = await sendFbAgg(true); $("#fbagg-st").textContent = n ? "נשלחו " + n + " סימונים. תודה!" : "סימונים חדשים שטרם נשלחו: " + fbAggPending().length; };
     $("#s-groot").onchange = e => { ST.gramRoot = e.target.checked; save(); };
     $("#s-plene").onchange = e => { ST.plene = e.target.checked; save(); };
     $("#s-conc").onchange = e => { ST.concAll = e.target.checked; save(); };
@@ -966,7 +989,7 @@
     if (t.dataset.mhg) openMh(t.dataset.mhg, t.dataset.mhn);
     else if (t.dataset.rdk) openLibTerm("radak", KK.refinal(t.dataset.rdk));
     else if (t.dataset.addw !== undefined) addEntry(t.dataset.addw);
-    else if (t.dataset.rep !== undefined) report(cur, +t.dataset.rep);
+    else if (t.dataset.rep !== undefined) { const k = cur.n + "#" + t.dataset.rep; if (!(ST.dislikes || []).includes(k)) { ST.dislikes = [...(ST.dislikes || []), k]; save(); } report(cur, +t.dataset.rep); }
     else if (t.dataset.copy !== undefined) { const s = cur.s[+t.dataset.copy]; copyText(`${cur.title}: ${s[1]}`); }
     else if (t.dataset.like !== undefined) { const k = cur.n + "#" + t.dataset.like; ST.likes = ST.likes.includes(k) ? ST.likes.filter(x => x !== k) : [...ST.likes, k]; save(); t.classList.toggle("on"); }
     else if (t.dataset.unfav) { ST.likes = ST.likes.filter(x => x !== t.dataset.unfav); save(); showFav(); }
