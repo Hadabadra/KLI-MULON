@@ -120,7 +120,7 @@
      (2) כתיב מלא של מילה שיש לה פירוש בכתיב חסר (קיבץ ← קבץ) */
   const MDF = w => {
     const M = window.KK_MINDEF || {}, t = KK.refinal(w), m = M[w] || M[t];
-    if (m) return { d: m[0], src: "לא אומת — נכתב בלי מקור" + (m[1] ? " · מקור המילה: " + m[1] : "") };
+    if (m) return { d: m[0], src: (m[2] || "לא אומת — נכתב בלי מקור") + (m[1] ? " · מקור המילה: " + m[1] : "") }; /* 4.6.0: m[2] = מקור הפירוש (האקדמיה, ויקימילון) */
     if (w && w.length > 3) for (const v of [w[0] + w.slice(1, -1).replace(/[יו]/g, "") + w.slice(-1), w[0] + w.slice(1, -1).replace(/י/g, "") + w.slice(-1), w[0] + w.slice(1, -1).replace(/ו/g, "") + w.slice(-1)]) {
       if (v === w) continue; const e = D.map.get(v), x = firstSense(e); if (x) return { d: `כתיב מלא של «${e.title}»: ${x[1]}`, src: (x[2] || "") + " · הכתיב — התוסף" };
       const wd = WDF(v); if (wd) return { d: `כתיב מלא של «${v}»: ${wd}`, src: "ויקימילון · הכתיב — התוסף" };
