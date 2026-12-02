@@ -2,7 +2,7 @@
 // שימוש:  node tools/build_mh_index.js <נתיב-לשכפול-של-madaei-hatanach> data/mh-index.js
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const [repo, outFile] = [process.argv[2], process.argv[3] || "data/mh-index.js"];
-const ids = ["people","places","animal","flora","domem","amoraim","beithamikdash","mumim","chullin","sukkah","archaeology"];
+const ids = ["people","places","animal","flora","domem","amoraim","beithamikdash","mumim","chullin","arachin","sukkah","archaeology"];
 const out = {};
 for (const id of ids) {
   const dir = path.join(repo, "guides", id, "data"), loader = path.join(dir, "_loader.html");
