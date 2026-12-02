@@ -1,0 +1,29 @@
+// בדיקת רגרסיה ל-#116 (https://github.com/Hadabadra/KLI-MULON/issues/116):
+// מילה ששורותיה הן רק "צורת המילה (התוסף)" אינה נחשבת כבעלת פירוש, ולכן הפירוש הקצר
+// (ויקימילון/לועזית) מוצג לה. רץ ב-CI לפני פרסום לחנות; נכשל אם הלוגיקה נשברה.
+// שימוש: node tools/check-glosses.js   (מתיקיית הריפו)
+const fs = require('fs'), vm = require('vm');
+const app = fs.readFileSync('js/app.js', 'utf8'), fail = [];
+const must = [
+  [/const realS = e => \(\(e && e\.s\) \|\| \[\]\)\.filter\(x => !\/\^צורת המילה\//, 'realS מסנן את שורות "צורת המילה"'],
+  [/const hasReal = n => realS\(D\.map\.get\(n\)\)\.length > 0;/, 'hasReal משתמש ב-realS'],
+  [/if \(!r \|\| hasReal\(r\.n\) \|\| realS\(r\)\.length > 0\) return null;/, 'minDef משתמש ב-realS'],
+  [/KK_LOAZDEF \|\| \{\}\)\[r\.title\] && !realS\(r\)\.length/, 'שורת שפת המקור משתמשת ב-realS'],
+];
+for (const [re, what] of must) if (!re.test(app)) fail.push('חסר: ' + what);
+const c = { console }; c.window = c; vm.createContext(c);
+for (const f of fs.readFileSync('index.html', 'utf8').match(/src="data\/[^"]+"/g).map(s => s.slice(5, -1))) { try { vm.runInContext(fs.readFileSync(f, 'utf8'), c); } catch (e) {} }
+vm.runInContext(fs.readFileSync('js/core.js', 'utf8'), c);
+const rs = (app.match(/const realS = [^\n]+/) || [''])[0];
+const r = vm.runInContext(`(()=>{${rs}
+  const D=new KK.Dict(window.KK_DICT).useLex(new KK.Lex({forms:window.KK_FORMS,hs:window.KK_HS,milog:window.KK_MILOG,wikt:window.KK_WIKT,academy:window.KK_ACADEMY}));
+  const out={words:0,shown:0,own:0,hidden:[]};
+  for(const w of Object.keys(window.KK_LOAZDEF||{})){out.words++;const e=D.find(w)||D.lookup(w);if(!e)continue;const rl=realS(e);
+    if(!rl.length)out.shown++; else if(rl.every(x=>!String(x[1]||'').trim()))out.hidden.push(w); else out.own++;}
+  const t=D.find('דיקטטורה')||D.lookup('דיקטטורה');out.dict=!!t&&realS(t).length===0&&!!window.KK_LOAZDEF['דיקטטורה'];
+  return out})()`, c);
+if (!r.dict) fail.push('דיקטטורה: הפירוש הקצר לא היה מוצג');
+if (r.hidden.length) fail.push(r.hidden.length + ' מילים עם פירוש קצר מוסתר (שורות ריקות): ' + r.hidden.slice(0, 10).join(', '));
+console.log(`פירושים לועזיים: ${r.words} — מוצג פירוש קצר ${r.shown}, יש פירוש מלא ${r.own}, מוסתרים ${r.hidden.length}`);
+if (fail.length) { console.error('::error::' + fail.join(' | ')); process.exit(1); }
+console.log('בדיקת #116 עברה');
