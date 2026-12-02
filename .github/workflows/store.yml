@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: בדיקת רגרסיה — פירושים קצרים (#116)
+        run: node tools/check-glosses.js
       - name: תיקיית התוסף בלבד
         run: |
           mkdir -p /tmp/promo && for f in achat-promo.js achat-promo.css README.md; do curl -fsSL "https://raw.githubusercontent.com/Hadabadra/Mikvaot/main/shared/promo/$f" -o "/tmp/promo/$f"; done; python3 -c "import re,sys;v=lambda p:tuple(map(int,re.search(r'VERSION = \"([0-9.]+)',open(p,encoding='utf-8').read()).group(1).split('.')));sys.exit(0 if v('/tmp/promo/achat-promo.js')>=v('shared/promo/achat-promo.js') else 1)" && cp /tmp/promo/* shared/promo/ || echo "promo: העותק המקומי חדש יותר — נשאר"  # פרסומת "אחת שאלתי" — מקור יחיד ב-Mikvaot (אלא אם העותק כאן חדש יותר)
