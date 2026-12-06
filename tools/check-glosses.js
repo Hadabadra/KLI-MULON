@@ -8,7 +8,7 @@ const must = [
   [/const realS = e => \(\(e && e\.s\) \|\| \[\]\)\.filter\(x => !\/\^צורת המילה\//, 'realS מסנן את שורות "צורת המילה"'],
   [/const hasReal = n => realS\(D\.map\.get\(n\)\)\.length > 0;/, 'hasReal משתמש ב-realS'],
   [/if \(!r \|\| hasReal\(r\.n\) \|\| realS\(r\)\.length > 0\) return null;/, 'minDef משתמש ב-realS'],
-  [/KK_LOAZDEF \|\| \{\}\)\[r\.title\] && !realS\(r\)\.length/, 'שורת שפת המקור משתמשת ב-realS'],
+  [/const WDF = w => \{ const W = window\.KK_WIKDEF \|\| \{\}, L = window\.KK_LOAZDEF \|\| \{\}/, 'הפירוש הלועזי מגיע לכרטיס "פירוש קצר" דרך minDef (#116, #120)'],
 ];
 for (const [re, what] of must) if (!re.test(app)) fail.push('חסר: ' + what);
 const c = { console }; c.window = c; vm.createContext(c);
