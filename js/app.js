@@ -635,6 +635,7 @@
       ${opt("שליחת סיכום הסימונים למפתחים מדי פעם", "פעם בשבוע לכל היותר, כשיש סימונים חדשים (👍 הגדרה טובה / 👎 הגדרה לא מתאימה), מוצע לשלוח את רשימתם כדיווח — באישור שלכם בכל פעם", sw("s-fbagg", !!ST.fbAuto))}
       <div class="opt"><span id="fbagg-st"></span><span class="chips"><button class="chip" id="fbagg-now">שליחת הסיכום עכשיו</button></span></div>
      </section>
+     <section class="card"><h3>הפירושים שהוספתי</h3><div id="mine-box">${KKMine.html(ST, esc)}</div></section>
      <section class="card"><h3>המלצות</h3>${window.AchatPromo ? AchatPromo.settingsHtml() : ""}</section>
      <section class="card"><h3>קיצורים</h3><p class="note">Ctrl+Alt+M על מילה מסומנת פותח את המילון. אפשר לשנות במסך ההגדרות של אוצריא ← קיצורי מקשים. יש גם כפתור בסרגל הקורא.</p></section></div>`;
     const segOn = (id, f) => $("#" + id).onclick = e => { const b = e.target.closest("button"); if (!b) return; $("#" + id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(b.dataset.v); save(); };
@@ -651,6 +652,7 @@
     $("#s-plene").onchange = e => { ST.plene = e.target.checked; save(); };
     $("#s-conc").onchange = e => { ST.concAll = e.target.checked; save(); };
     $("#s-pr").onchange = e => { ST.practice = e.target.checked; save(); prTab(); };
+    bindMine();
     if (window.AchatPromo) AchatPromo.bind($("#out")); /* 2.5.0: מתג "הצג המלצות" (רכיב משותף shared/promo) */
     $("#nak-copy").onclick = () => { copyText(KKNakdan.FORUM); call("ui.showMessage", { message: "הקישור הועתק" }); };
     KKNakdan.scan(true).then(p => { const el = $("#nak-st"); if (el) el.textContent = p ? "🟢 הנקדן מחובר" : "⚪ הנקדן לא מחובר — המילון פועל כרגיל"; });
@@ -801,6 +803,34 @@
     for (const [t, uu] of Object.entries(ST.userDefs || {})) for (const u of [].concat(uu || [])) { if (!u || !u.d) continue; const n = KK.norm(t), sense = ["", u.d, "הוספה שלך" + (u.src ? " · " + u.src : "")]; /* 3.0.0 (#76): כמה פירושים לאותה מילה */
       const e = D.map.get(n); if (e) { if (!e.s.some(x => x[1] === u.d)) e.s.unshift(sense); } else { D.map.set(n, { title: t, n, s: [sense], l: [] }); D.keys.push(n); }
       if (/לועז/.test(u.lang || "")) { window.KK_LOAZ = window.KK_LOAZ || {}; KK_LOAZ[t] = /רש/.test(u.lang) ? "צרפתית עתיקה (לועזי רש\"י)" : (u.lang2 || "לועזית"); LZN = null; } }
+  }
+  /* 4.10.0 (#128): ניהול ההוספות האישיות מההגדרות */
+  function dropSense(w, d) { const n = KK.norm(w), e = D.map.get(n); if (!e) return; e.s = e.s.filter(x => !(x[1] === d && /^הוספה שלך/.test(x[2] || ""))); if (!e.s.length && !(e.l || []).length) { D.map.delete(n); const i = D.keys.indexOf(n); if (i >= 0) D.keys.splice(i, 1); } }
+  function mineRefresh() { applyUserDefs(); RIX = null; RIXP = null; const b = $("#mine-box"); if (b) { b.innerHTML = KKMine.html(ST, esc); bindMine(); } }
+  function bindMine() {
+    const box = $("#mine-box"); if (!box) return;
+    box.onclick = async e => {
+      const bt = e.target.closest("[data-mact]"), row = e.target.closest(".mrow"); if (!bt || !row) return;
+      const k = row.dataset.k, w = row.dataset.w, i = +row.dataset.i;
+      if (bt.dataset.mact === "del") {
+        const c = await call("ui.showConfirm", { title: "מחיקת הוספה", content: "למחוק את ההוספה שלך למילה ״" + w + "״?" });
+        if (!c || c.success === false || c.data === false) return;
+        if (k === "def") { const old = KKMine.removeDef(ST, w, i); if (old) dropSense(w, old.d); } else KKMine.removeRoot(ST, w);
+        save(); mineRefresh(); return;
+      }
+      const old = k === "def" ? [].concat((ST.userDefs || {})[w] || []).filter(x => x && x.d)[i] : (ST.rootFix || {})[w]; if (!old) return;
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = k === "def"
+        ? `<div class="box"><h3>עריכת הוספה: ${esc(w)}</h3><textarea id="med" rows="3">${esc(old.d)}</textarea><label>מקור: <input id="mes" value="${esc(old.src || "")}"></label><p class="note" id="mem"></p><div class="pager"><button class="chip" id="mec">ביטול</button><button class="chip pri" id="meok">שמירה</button></div></div>`
+        : `<div class="box"><h3>עריכת תיקון שורש: ${esc(w)}</h3><label>שורש: <input id="mer" value="${esc(KK.refinal(old.r || ""))}"></label><label>בניין: <input id="meb" value="${esc(old.b || "")}"></label><p class="note" id="mem"></p><div class="pager"><button class="chip" id="mec">ביטול</button><button class="chip pri" id="meok">שמירה</button></div></div>`;
+      document.body.appendChild(m); const $m = x => m.querySelector(x);
+      $m("#mec").onclick = () => m.remove(); m.onclick = ev => { if (ev.target === m) m.remove(); };
+      $m("#meok").onclick = () => {
+        if (k === "def") { const d = $m("#med").value.trim(); if (!d) { $m("#mem").textContent = "יש למלא פירוש."; return; } const o = KKMine.updateDef(ST, w, i, { d, src: $m("#mes").value.trim() }); if (o) dropSense(w, o.d); }
+        else { const r = $m("#mer").value.trim().replace(/[^\u05D0-\u05EA]/g, ""); if (!r) { $m("#mem").textContent = "יש למלא שורש."; return; } KKMine.updateRoot(ST, w, { r: KK.unfinal(KK.norm(r)), b: $m("#meb").value.trim() }); }
+        save(); m.remove(); mineRefresh();
+      };
+    };
   }
   function addEntry(w) {
     const oldL = [].concat((ST.userDefs || {})[w] || []), old = { ...(oldL[oldL.length - 1] || {}), d: "", why: "" }, m = document.createElement("div"); m.className = "modal";
