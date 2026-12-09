@@ -1,0 +1,53 @@
+name: כתבן לחנות אוצריא
+
+# כתבן (ceshlomo.katvan) של CESHLOMO, שאין לריפו שלו פרטי החנות.
+# לפי ההנחיה של חד בדרא: ענף נפרד בריפו שכבר מקושר לחנות, והפרסום רץ מכאן.
+# רץ רק בדחיפה לענף הזה (ceshlomo-katvan-store) או ידנית; לא נוגע ב-main.
+
+on:
+  push:
+    branches: [ceshlomo-katvan-store]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: katvan-store
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: גרסה
+        run: node -p "'כתבן ' + require('./katvan/manifest.json').version"
+      - name: ולידציה, קיפול ופרסום
+        id: store
+        timeout-minutes: 8
+        uses: Otzaria/otzaria-plugin-validator@v1
+        with:
+          path: katvan
+          build: 'true'
+          publish: 'auto'
+          otzaria-user: ${{ secrets.OTZARIA_USER }}
+          otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          reports-consent: 'false'
+          screenshots: 'store/1-documents.png,store/2-ocr.png,store/3-dictation.png'
+          description: >-
+            כתבן: תוסף אחד עם לשוניות. תמלול דיבור לטקסט (עם האפליקציה קול סופר),
+            צפייה בקובצי PDF ובתמונות, זיהוי טקסט עברי (OCR) במחשב בלי אינטרנט,
+            וייצוא ל-Word, לטקסט ול-PDF עם טקסט לחיפוש. התיקיות שלכם מופיעות בחיפוש הספרייה של אוצריא.
+            מודלים להורדה: כל מודלי העברית, כתב רש״י (DictaRashi של דיקטה) וכתב יד (משקפת של איתי ענבר).
+            נבנה על ידי חד בדרא, arye000001-boop (יוצרי צופה PDF+OCR) · תרם: CESHLOMO.
+      - name: סטטוס
+        if: always()
+        run: |
+          {
+            echo "### כתבן"
+            echo "- passed: ${{ steps.store.outputs.passed }}"
+            echo "- published: ${{ steps.store.outputs.published }}"
+            echo "- pending approval: ${{ steps.store.outputs.pending-approval }}"
+          } >> "$GITHUB_STEP_SUMMARY"

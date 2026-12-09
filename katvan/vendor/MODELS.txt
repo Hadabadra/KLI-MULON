@@ -1,0 +1,34 @@
+Models כתבן can download (js/models.js). None of them is packaged in the plugin: each is
+downloaded once, on the user's request, from its pinned URL (also listed in manifest.json
+network.allowlist), checked against the SHA-256 below and kept in the browser's IndexedDB.
+
+Hebrew (Tesseract, Apache License 2.0, https://github.com/tesseract-ocr):
+  heb_best       tessdata_best@e12c65a9 heb.traineddata            3704077 B  dbaa827aea6bc21215638447f17783a1004987c2d0bf5573d111fee397abdae5
+  heb_fast       tessdata_fast@87416418 heb.traineddata             961404 B  11f9e43ab227f786352a50f75c94c2e9906f1baba86d93276da19da7ce0904db
+  heb_std        tessdata@ced78752 heb.traineddata                 5413459 B  7da6ea6b7a2620ec8e8b41de2967a13d429635a56657a0b30b622501a573d3e1
+  hebrew_script  tessdata_best@e12c65a9 script/Hebrew.traineddata  12218204 B  656090bce4c45eedef9e5f9adde04a42d7a146ba37d39d88936f34a88628bcc6
+
+Yiddish (Tesseract, Apache License 2.0, https://github.com/tesseract-ocr):
+  yid_best       tessdata_best@e12c65a9 yid.traineddata            3278995 B  086ec92aea9c7016c74b503c3d24906381e7e57cc3f487f12e1784eb2530ba94
+
+Rashi script:
+  dicta_rashi    DictaRashi.traineddata by Dicta, the Israel Center for Text Analysis
+                 https://github.com/Dicta-Israel-Center-for-Text-Analysis/dicta_ocr @fc3b92ca
+                 3098387 B  2ae365e2e434fe91ec71180a13fa29cb2922abd01c651870afe704397eba5e7a
+                 Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). כתבן is free
+                 and non-commercial and credits Dicta beside the download button and in About.
+                 Paper: https://arxiv.org/abs/2611.29760
+
+Hebrew handwriting:
+  mishkefet      Mishkefet-v1 (משקפת) by Itai Inbar
+                 Model: https://huggingface.co/itayinbar/Mishkefet-v1 ; code: https://github.com/itayinbarr/heb-ocr (MIT)
+                 Weights licence: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/):
+                 non-commercial, with credit, unchanged. כתבן credits Itai Inbar beside the button and in About.
+                 File: mishkefet-v1.bin as offered by the "צופה PDF+OCR" viewer (Hadabadra/pdf-viewer,
+                 branch mishkefet-model @7bdbe20c), 57973487 B,
+                 8b7355fe40bb300e7077c0009a01c55d1121f0cf1e7703729fe9b7c10f5a8dd0.
+                 It is an "MKF1" container: JSON header, then the stock onnxruntime-web 1.24.3
+                 ort-wasm-simd-threaded.wasm (MIT, identical to the npm file), the int8 ONNX model,
+                 a character LM and a word list (כתבן uses the wasm and the model).
+                 The glue that runs it (js/handwriting.js) is our own; the vocabulary is the model's
+                 published charset.json.

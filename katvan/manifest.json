@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "ceshlomo.katvan",
+  "name": "כתבן",
+  "version": "1.0.0",
+  "description": "תמלול דיבור לטקסט, וצפייה בקובצי PDF ותמונות עם זיהוי טקסט עברי וייצוא ל-Word. התמלול עובד עם האפליקציה קול סופר.",
+  "author": "חד בדרא, arye000001-boop",
+  "entrypoint": "index.html",
+  "icon": "icon/icon.png",
+  "minAppVersion": "0.9.98.1",
+  "sdkVersion": "1.x",
+  "stability": "stable",
+  "permissions": [
+    "network.access",
+    "network.localhost",
+    "fs.user_files.read",
+    "fs.user_files.write",
+    "search.fulltext.read",
+    "reader.open",
+    "library.content.read",
+    "app.open_url",
+    "reader.context_menu",
+    "reader.toolbar",
+    "app.startup_contributions",
+    "app.shortcuts",
+    "library.books.provide"
+  ],
+  "network": {
+    "enabled": true,
+    "allowlist": [
+      "http://127.0.0.1:47321",
+      "https://raw.githubusercontent.com/Dicta-Israel-Center-for-Text-Analysis/dicta_ocr/fc3b92ca07a8703b2726a63600afc71d8ba2525d/models/DictaRashi.traineddata",
+      "https://raw.githubusercontent.com/Hadabadra/pdf-viewer/7bdbe20c2c37503cc01bf1c68f60b50bf6dd8bf6/mishkefet-v1.bin",
+      "https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/heb.traineddata",
+      "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/heb.traineddata",
+      "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/script/Hebrew.traineddata",
+      "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/yid.traineddata",
+      "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/heb.traineddata"
+    ]
+  },
+  "contributes": {
+    "toolTab": {
+      "title": "כתבן",
+      "order": 300,
+      "defaultPinned": true,
+      "iconName": "document_edit_24_regular"
+    },
+    "startup": {
+      "toolbarItems": [
+        {
+          "id": "katvan-open-book-file",
+          "type": "button",
+          "title": "פתח בכתבן (בעמוד הנוכחי)",
+          "icon": "document_edit_24_regular",
+          "contexts": [
+            "reader-pdf"
+          ],
+          "openPlugin": true,
+          "when": {
+            "storage": {
+              "key": "tbOpen",
+              "notEquals": false
+            }
+          }
+        },
+        {
+          "id": "katvan-extract-text-toolbar",
+          "type": "button",
+          "title": "חלץ טקסט מהעמוד (בכתבן)",
+          "icon": "scan_text_24_regular",
+          "contexts": [
+            "reader-pdf"
+          ],
+          "openPlugin": true,
+          "when": {
+            "storage": {
+              "key": "tbExtract",
+              "notEquals": false
+            }
+          }
+        }
+      ],
+      "contextMenuItems": [
+        {
+          "id": "katvan-extract-text",
+          "type": "item",
+          "title": "חלץ טקסט בכתבן",
+          "icon": "copy_24_regular",
+          "openPlugin": true
+        }
+      ],
+      "shortcuts": [
+        {
+          "id": "katvan-open-current-pdf",
+          "label": "פתיחת ספר ה-PDF הנוכחי בכתבן",
+          "key": "ctrl+alt+o",
+          "command": "openCurrentPdf"
+        }
+      ],
+      "libraryBooks": [
+        {
+          "id": "my-katvan-folders",
+          "provider": "katvan",
+          "title": "כתבן",
+          "icon": "document_edit_24_regular",
+          "when": {
+            "storage": {
+              "key": "showInLibrary",
+              "notEquals": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

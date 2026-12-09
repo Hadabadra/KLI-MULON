@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כתבן</title>
+<script src="js/theme-defaults.js"></script>
+<link rel="stylesheet" href="css/dictation.css">
+<link rel="stylesheet" href="css/katvan.css">
+<link rel="stylesheet" href="css/viewer.css">
+<link rel="stylesheet" href="css/ocr.css">
+</head>
+<body>
+<div class="kv-app">
+  <header class="kv-bar">
+    <div class="kv-brand">
+      <span class="kv-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+      <h1>כתבן</h1>
+    </div>
+    <nav class="kv-tabs" role="tablist" aria-label="לשוניות כתבן">
+      <button type="button" class="kv-tab" role="tab" id="kvTab-dictation" data-tab="dictation" aria-controls="kvPanel-dictation" aria-selected="true" tabindex="0" title="תמלול">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span class="kv-tab-label">תמלול</span>
+      </button>
+      <button type="button" class="kv-tab" role="tab" id="kvTab-docs" data-tab="docs" aria-controls="kvPanel-docs" aria-selected="false" tabindex="-1" title="מסמכים">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="kv-tab-label">מסמכים</span>
+      </button>
+      <button type="button" class="kv-tab" role="tab" id="kvTab-ocr" data-tab="ocr" aria-controls="kvPanel-ocr" aria-selected="false" tabindex="-1" title="זיהוי טקסט">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="15" x2="13" y2="15"/></svg><span class="kv-tab-label">זיהוי טקסט</span>
+      </button>
+      <button type="button" class="kv-tab" role="tab" id="kvTab-export" data-tab="export" aria-controls="kvPanel-export" aria-selected="false" tabindex="-1" title="ייצוא">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="kv-tab-label">ייצוא</span>
+      </button>
+      <button type="button" class="kv-tab" role="tab" id="kvTab-settings" data-tab="settings" aria-controls="kvPanel-settings" aria-selected="false" tabindex="-1" title="הגדרות">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="kv-tab-label">הגדרות</span>
+      </button>
+      <button type="button" class="kv-tab" role="tab" id="kvTab-whatsnew" data-tab="whatsnew" aria-controls="kvPanel-whatsnew" aria-selected="false" tabindex="-1" title="מה חדש">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="kv-tab-label">מה חדש</span>
+      </button>
+    </nav>
+    <div class="kv-bar-end topbar-end"></div>
+  </header>
+
+  <div class="kv-panels">
+    <section class="kv-panel kv-panel-dictation" role="tabpanel" id="kvPanel-dictation" aria-labelledby="kvTab-dictation">
+      <div class="app-shell kv-dictation">
+        <header class="topbar">
+          <div class="topbar-side">
+            <span class="topbar-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </span>
+            <h2 class="kv-sr">תמלול</h2>
+            <span class="conn-chip" id="connChip" title="מצב החיבור לאפליקציית התמלול">
+              <span class="dot"></span><span class="conn-text" id="connText">מתחבר…</span>
+            </span>
+          </div>
+
+          <nav class="topbar-nav" aria-label="מצב תמלול">
+            <button class="nav-btn active" id="tabLive" data-tab="live">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>הקלטה חיה</span>
+            </button>
+            <button class="nav-btn" id="tabFile" data-tab="file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>קובץ שמע</span>
+            </button>
+          </nav>
+
+          <div class="topbar-side topbar-end">
+            <button class="topbar-btn" id="tsBtn" title="הצגת זמנים ליד כל שורה" aria-label="הצגת זמנים" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </button>
+            <button class="topbar-btn" id="showAppBtn" title="פתיחת חלון האפליקציה" aria-label="פתיחת חלון האפליקציה" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+            </button>
+            <span class="topbar-divider" aria-hidden="true"></span>
+            <button class="topbar-btn" id="copyAllBtn" title="העתקת כל התמלול" aria-label="העתקת כל התמלול">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button class="topbar-btn" id="saveBtn" title="שמירה כקובץ טקסט" aria-label="שמירה כקובץ טקסט">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button class="topbar-btn" id="clearBtn" title="ניקוי התמלול" aria-label="ניקוי התמלול">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="app-content" id="content">
+          <div class="content-inner">
+            <!-- Shown when the desktop app can't be reached -->
+            <section class="card notice" id="offlineNotice" hidden>
+              <div class="notice-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="notice-body">
+                <h2>אפליקציית התמלול אינה פועלת</h2>
+                <p class="conn-reason" id="connReason" role="status" hidden></p>
+                <p>
+                  אוצריא אינה מאפשרת לתוספים גישה למיקרופון, ולכן התמלול עצמו נעשה באפליקציה
+                  <b>קול סופר</b> שרצה ברקע על המחשב. התוסף לא מצא אותה על המחשב הזה.
+                </p>
+                <h3 class="setup-h">כבר מותקנת?</h3>
+                <p>פתחו את <b>קול סופר</b> מתפריט התחל (או מהסמל שלה במגש המערכת). התוסף יתחבר אליה מעצמו תוך כמה שניות.</p>
+                <h3 class="setup-h">עוד לא מותקנת? כך מתקינים</h3>
+                <ol class="setup-steps">
+                  <li>
+                    <span>הורידו את קול סופר (חינם):</span>
+                    <span class="dl-groups">
+                      <span class="dl-group" id="dlGroupWin">
+                        <span class="dl-opt"><button class="btn btn-tonal" type="button" data-url="win" id="dlWinBtn">Windows — התקנה רגילה</button><small class="dl-note">קובץ קטן (כ-34MB). המודלים יורדים בשימוש הראשון.</small></span>
+                        <span class="dl-opt"><button class="btn btn-tonal" type="button" data-url="winOffline" id="dlWinOffBtn">Windows — מלאה, בלי אינטרנט</button><small class="dl-note">קובץ גדול (כ-1.3GB) עם כל המודלים בפנים. אחר כך לא צריך אינטרנט.</small></span>
+                      </span>
+                      <span class="dl-group" id="dlGroupMac">
+                        <span class="dl-opt"><button class="btn btn-tonal" type="button" data-url="mac" id="dlMacBtn">Mac — התקנה רגילה</button><small class="dl-note">קובץ קטן (כ-79MB). המודלים יורדים בשימוש הראשון.</small></span>
+                        <span class="dl-opt"><button class="btn btn-tonal" type="button" data-url="macOffline" id="dlMacOffBtn">Mac — מלאה, בלי אינטרנט</button><small class="dl-note">קובץ גדול (כ-0.9GB) עם כל המודלים בפנים. אחר כך לא צריך אינטרנט.</small></span>
+                      </span>
+                    </span>
+                    <span class="dl-row"><button class="btn btn-text" type="button" data-url="page">דף ההורדות</button></span>
+                  </li>
+                  <li id="stepWin">הריצו את <code>KolScribe-Setup.exe</code>. אם Windows מזהירה שהקובץ לא חתום, לחצו <b>מידע נוסף ← הפעל בכל זאת</b>. השאירו את <b>הפעלה עם Windows</b> מסומנת, כדי שהאפליקציה תמיד תפעל ברקע והתוסף ימצא אותה.</li>
+                  <li id="stepMac" hidden>פתחו את <code>KolScribe-mac.dmg</code> וגררו את <b>קול סופר</b> לתיקיית היישומים. בפעם הראשונה: <b>הגדרות המערכת ← פרטיות ואבטחה ← פתח בכל זאת</b>.</li>
+                  <li>פתחו את קול סופר פעם אחת. מעכשיו היא עולה עם המחשב ונשארת פועלת ברקע גם כשסוגרים את החלון.</li>
+                  <li>חזרו לכאן: התוסף מתחבר מעצמו. אפשר גם ללחוץ <b>נסו שוב</b>.</li>
+                </ol>
+                <p class="setup-link">הקישור: <code class="sel" id="dlUrl"></code> <button class="btn btn-text" type="button" id="dlCopyBtn">העתקה</button></p>
+                <button class="btn btn-tonal" id="retryBtn">נסו שוב</button>
+              </div>
+            </section>
+
+            <!-- Recording controls + engine -->
+            <section class="hero" id="hero">
+              <div class="hero-main" id="livePanel">
+                <button class="mic-btn" id="micBtn" aria-label="התחלת הקלטה" disabled>
+                  <svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+                </button>
+                <div class="hero-text">
+                  <div class="hero-title">
+                    <span id="liveTitle">התחלת הקלטה</span>
+                    <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="hero-sub" id="liveSub">דברו בעברית — הטקסט יופיע כאן. השמע אינו יוצא מהמחשב.</div>
+                </div>
+                <kbd class="kbd" title="קיצור מקלדת להתחלה ולעצירה">Ctrl+Space</kbd>
+              </div>
+
+              <div class="hero-main" id="filePanel" hidden>
+                <div class="file-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M10 17V12l4-1v5"/><circle cx="9" cy="17" r="1.2"/><circle cx="13" cy="16" r="1.2"/></svg>
+                </div>
+                <div class="hero-text">
+                  <div class="hero-title" id="fileTitle">תמלול הקלטה</div>
+                  <div class="hero-sub" id="fileSub">שיעור, דרשה או הקלטה קולית: MP3, WAV, M4A, OGG, FLAC ועוד.</div>
+                  <div class="progress" id="progress" hidden><i id="progressBar"></i></div>
+                </div>
+                <button class="btn btn-tonal" id="cancelBtn" hidden>ביטול</button>
+                <button class="btn btn-filled" id="pickBtn" disabled>בחירת קובץ שמע…</button>
+              </div>
+
+              <div class="engine-bar" id="engineBar">
+                <label class="field">
+                  <span class="field-label">שפה</span>
+                  <select id="langSel"></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">מודל</span>
+                  <select id="modelSel"></select>
+                </label>
+                <span class="model-badge" id="modelBadge" hidden></span>
+                <span class="engine-note" id="engineNote"></span>
+                <div class="he-note" id="heNote" hidden>
+                  <span>אין באפליקציה מודל עברית מותקן. כדי להוסיף אחד: פתחו את האפליקציה, היכנסו ל„מודלים” והתקינו את Zipformer עברית או Qwen-ASR עברית. אפשר גם פשוט להתחיל להקליט — המודל יירד בפעם הראשונה.</span>
+                  <button class="btn btn-text" type="button" id="heNoteBtn">פתיחת האפליקציה</button>
+                </div>
+                <label class="field" id="autoCleanField" title="ניקוי של כל הכתבה בשפה הזו מיד כשהיא נגמרת, באפליקציה. המקור נשמר בספרייה." hidden>
+                  <span class="field-label">ניקוי אוטומטי</span>
+                  <select id="autoCleanSel">
+                    <option value="off">כבוי</option>
+                    <option value="rules">כללים בלבד (בלי AI)</option>
+                    <option value="quick">ניקוי מהיר</option>
+                    <option value="full">ניקוי מלא</option>
+                  </select>
+                </label>
+                <div class="engine-note" id="autoCleanNote" hidden></div>
+                <label class="field pref-check" id="cleanPrefixField" title="גם מילת מילוי שאחריה אותיות שימוש (למשל ״וכאילו״, ״שאה״) תוסר. אפשר לשנות כאן או באפליקציה." hidden>
+                  <input type="checkbox" id="cleanPrefixChk">
+                  <span>אותיות שימוש (ו ה ב כ ל מ ש)</span>
+                </label>
+                <label class="field" id="wordsField" title="אילו רשימות מילים יעזרו לזהות מילים בקובץ הבא" hidden>
+                  <span class="field-label">רשימות מילים לקובץ</span>
+                  <select id="wordsSel">
+                    <option value="settings">כמו בהגדרות האפליקציה</option>
+                    <option value="he,en,custom">עברית + אנגלית + המילים שלי</option>
+                    <option value="he,custom">עברית + המילים שלי</option>
+                    <option value="he">עברית בלבד</option>
+                    <option value="en,custom">אנגלית + המילים שלי</option>
+                    <option value="en">אנגלית בלבד</option>
+                    <option value="he,en">עברית + אנגלית</option>
+                    <option value="custom">המילים שלי בלבד</option>
+                    <option value="none">בלי רשימות מילים</option>
+                  </select>
+                </label>
+                <button class="chip-btn" id="tsearchBtn" title="חיפוש מילים בכל התמלולים שבספרייה של האפליקציה" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>חיפוש בכל התמלולים</span>
+                </button>
+                <button class="chip-btn" id="libraryBtn" title="ההקלטות נשמרות בספרייה של האפליקציה — פתיחת הספרייה" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/></svg>
+                  <span>ספרייה</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- AI toolbar (app 1.5+, when an AI model is set up) -->
+            <section class="ai-bar" id="aiBar" hidden>
+              <span class="ai-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+              </span>
+              <div class="seg" role="group" aria-label="על מה להפעיל">
+                <button class="seg-btn active" id="scopeAll" data-scope="all">כל התמלול</button>
+                <button class="seg-btn" id="scopeSel" data-scope="sel" disabled>שורות נבחרות</button>
+              </div>
+              <span class="ai-sep" aria-hidden="true"></span>
+              <div class="ai-actions">
+                <div class="menu-anchor">
+                  <button class="tool-btn" data-menu="menuCleanup" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l9-9"/><path d="M12.2 6.2 14 2l1.8 4.2L20 8l-4.2 1.8L14 14l-1.8-4.2L8 8z"/></svg>
+                    <span>ניקוי</span><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="menu" id="menuCleanup" role="menu">
+                    <button class="menu-item rich" role="menuitem" data-ai="quick-clean" data-legacy="cleanup">
+                      <span class="mi-title">ניקוי מהיר</span>
+                      <span class="mi-sub">פיסוק, תיקון שגיאות זיהוי והסרת מילות מילוי ומילים כפולות — בלי לשנות את הניסוח</span>
+                    </button>
+                    <button class="menu-item rich" role="menuitem" data-ai="full-clean" data-legacy="cleanup-speech">
+                      <span class="mi-title">ניקוי מלא</span>
+                      <span class="mi-sub">הופך את הדיבור לטקסט כתוב היטב — דקדוק, משפטים ופסקאות — ושומר על כל נקודה</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="menu-anchor">
+                  <button class="tool-btn" data-menu="menuPolish" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    <span>ליטוש</span><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="menu" id="menuPolish" role="menu"></div>
+                </div>
+                <div class="menu-anchor">
+                  <button class="tool-btn" data-menu="menuPrompts" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+                    <span>הנחיה</span><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="menu" id="menuPrompts" role="menu"></div>
+                </div>
+                <button class="tool-btn" data-ai="title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                  <span>כותרת</span>
+                </button>
+                <button class="tool-btn" data-ai="summary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="15" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                  <span>סיכום</span>
+                </button>
+                <button class="tool-btn" data-ai="bullets" data-feature="bullets" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+                  <span>נקודות עיקריות</span>
+                </button>
+                <button class="tool-btn" id="askBtn" data-feature="ask" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17h.01"/></svg>
+                  <span>שאלה</span>
+                </button>
+              </div>
+              <span class="ai-model no-translate" id="aiModel"></span>
+            </section>
+            <form class="search-row ask-row" id="askForm" hidden>
+              <input type="text" id="askInput" dir="auto" maxlength="4000" autocomplete="off" placeholder="שאלו שאלה על התמלול (או על השורות שנבחרו)…">
+              <button class="btn btn-filled" type="submit">שאלה</button>
+              <button class="btn btn-text" type="button" id="askCancel">ביטול</button>
+            </form>
+
+            <section class="ai-hint" id="aiHint" hidden>
+              <span class="ai-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></svg>
+              </span>
+              <span class="ai-hint-text">הגדירו מודל AI מקומי או בענן באפליקציית קול סופר (הגדרות ← AI) — ואז תוכלו לנקות, ללטש ולסכם את התמלול מכאן.</span>
+              <button class="btn btn-text" id="aiSetupBtn">פתיחת האפליקציה</button>
+            </section>
+
+            <!-- Transcript -->
+            <section class="doc" id="doc">
+              <div class="doc-head" id="docHead" hidden>
+                <span class="doc-title">התמלול</span>
+                <span class="doc-count" id="docCount"></span>
+                <span class="doc-spacer"></span>
+                <span class="sel-tools" id="selTools" hidden>
+                  <span class="sel-count" id="selCount"></span>
+                  <button class="btn btn-text" id="selCopy">העתקה</button>
+                  <button class="btn btn-text" id="selClear">ניקוי הבחירה</button>
+                </span>
+                <button class="btn btn-text" id="selAll">בחירת הכול</button>
+              </div>
+              <div class="transcript" id="transcript" aria-live="polite">
+                <div class="empty" id="empty">
+                  <div class="empty-art" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </div>
+                  <p class="empty-title">התמלול יופיע כאן</p>
+                  <p>אפשר לערוך כל שורה בלחיצה עליה, וליד כל שורה יש כפתור לחיפוש המשפט בספרייה.</p>
+                  <p class="empty-lib" id="emptyLib" hidden>כל הקלטה נשמרת גם בספרייה של האפליקציה, יחד עם השמע המקורי.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="blocks" id="blocks"></section>
+          </div>
+        </main>
+
+        <!-- AI result -->
+        <section class="ai-sheet" id="aiSheet" aria-label="תוצאת AI" hidden>
+          <div class="sheet-head">
+            <span class="ai-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+            </span>
+            <div class="sheet-titles">
+              <div class="sheet-title" id="sheetTitle"></div>
+              <div class="sheet-sub" id="sheetSub"></div>
+              <div class="sheet-sub no-translate" id="sheetModel" hidden></div>
+            </div>
+            <span class="sheet-status" id="sheetStatus"></span>
+            <button class="btn btn-tonal btn-sm" id="aiStop">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+              <span>עצירה</span>
+            </button>
+            <button class="icon-btn" id="sheetClose" title="סגירה" aria-label="סגירה">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="sheet-body">
+            <div class="ai-out no-translate" id="aiOut" dir="auto"></div>
+          </div>
+          <div class="sheet-note" id="sheetNote" hidden></div>
+          <div class="sheet-foot" id="sheetFoot">
+            <button class="btn btn-filled btn-sm" id="aiReplace">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>החלפת השורות</span>
+            </button>
+            <button class="btn btn-tonal btn-sm" id="aiUndo" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span>ביטול ההחלפה</span>
+            </button>
+            <button class="btn btn-tonal btn-sm" id="aiInsert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>הוספה כגוש לתמלול</span>
+            </button>
+            <button class="btn btn-tonal btn-sm" id="aiCopy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>העתקה</span>
+            </button>
+            <button class="btn btn-tonal btn-sm" id="aiSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>חיפוש בספרייה</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Library search panel -->
+      <div class="overlay" id="searchOverlay" hidden></div>
+      <aside class="panel" id="searchPanel" role="dialog" aria-modal="true" aria-label="חיפוש בספרייה" hidden>
+        <div class="panel-head">
+          <h2>חיפוש בספרייה</h2>
+          <button class="icon-btn" id="searchClose" title="סגירה" aria-label="סגירה">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form class="search-row" id="searchForm">
+          <input type="text" id="searchInput" autocomplete="off" spellcheck="false" placeholder="מילים לחיפוש">
+          <button class="btn btn-filled" type="submit">חיפוש</button>
+        </form>
+        <div class="hint">טיפ: סמנו כמה מילים בשורה לפני הלחיצה, או קצרו כאן את הביטוי — משפט ארוך שתומלל מדיבור לא תמיד מופיע בספרים מילה במילה.</div>
+        <div class="results" id="results"></div>
+      </aside>
+
+      <!-- Search all transcriptions (the app's Library) -->
+      <aside class="panel" id="tsearchPanel" role="dialog" aria-modal="true" aria-label="חיפוש בכל התמלולים" hidden>
+        <div class="panel-head">
+          <h2>חיפוש בכל התמלולים</h2>
+          <button class="icon-btn" id="tsearchClose" title="סגירה" aria-label="סגירה">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form class="search-row" id="tsearchForm">
+          <input type="text" id="tsearchInput" dir="auto" autocomplete="off" spellcheck="false" placeholder="מילים לחיפוש בתמלולים">
+          <button class="btn btn-filled" type="submit">חיפוש</button>
+        </form>
+        <div class="hint">מחפש בכותרות, בתמלולים ובתוצאות השמורות (סיכומים, תרגומים והערות) שבספרייה של קול סופר. לחיצה על תוצאה פותחת אותה באפליקציה.</div>
+        <div class="results" id="tsResults"></div>
+      </aside>
+    </section>
+
+    <section class="kv-panel kv-panel-docs" role="tabpanel" id="kvPanel-docs" aria-labelledby="kvTab-docs" hidden>
+      <div class="vw" id="vw">
+        <div class="vw-tabsrow" id="vwTabsRow">
+          <div class="vw-doctabs" id="vwDocTabs" role="tablist" aria-label="מסמכים פתוחים"></div>
+          <button type="button" class="vw-ib" id="vwNewTab" data-icon="plus" title="פתיחת קובץ בלשונית חדשה (Ctrl+O)" aria-label="פתיחת קובץ בלשונית חדשה"></button>
+          <span class="vw-spacer"></span>
+          <button type="button" class="vw-ib" id="vwHistoryBtn" data-icon="history" title="קבצים פתוחים ואחרונים" aria-label="קבצים פתוחים ואחרונים"></button>
+        </div>
+        <div class="vw-toolbar" id="vwToolbar" role="toolbar" aria-label="סרגל הכלים של המסמך">
+          <button type="button" class="vw-ib" id="vwSideBtn" data-icon="side" title="חלונית עמודים ותוכן" aria-label="חלונית עמודים ותוכן" aria-pressed="false"></button>
+          <span class="vw-sep" aria-hidden="true"></span>
+          <button type="button" class="vw-ib" id="vwPrev" data-icon="up" data-needs-doc title="העמוד הקודם (PageUp)" aria-label="העמוד הקודם"></button>
+          <span class="vw-pagebox no-translate">
+            <input type="text" inputmode="numeric" id="vwPageInput" class="vw-num" aria-label="מספר עמוד" data-needs-doc>
+            <span class="vw-of">/</span><span id="vwPageCount">–</span>
+          </span>
+          <button type="button" class="vw-ib" id="vwNext" data-icon="down" data-needs-doc title="העמוד הבא (PageDown)" aria-label="העמוד הבא"></button>
+          <span class="vw-sep" aria-hidden="true"></span>
+          <button type="button" class="vw-ib" id="vwFindBtn" data-icon="find" data-needs-doc title="חיפוש במסמך (Ctrl+Shift+F)" aria-label="חיפוש במסמך" aria-pressed="false"></button>
+          <span class="vw-sep" aria-hidden="true"></span>
+          <button type="button" class="vw-ib" id="vwZoomOut" data-icon="zoomOut" data-needs-doc title="הקטנה (Ctrl+Shift+-)" aria-label="הקטנה"></button>
+          <span class="vw-zoombox">
+            <input type="text" id="vwZoomInput" class="vw-num vw-zoom no-translate" aria-label="גודל התצוגה באחוזים" data-needs-doc>
+            <button type="button" class="vw-ib vw-ib-sm" id="vwZoomMenuBtn" data-icon="down" data-needs-doc title="רמות זום" aria-label="רמות זום"></button>
+          </span>
+          <button type="button" class="vw-ib" id="vwZoomIn" data-icon="zoomIn" data-needs-doc title="הגדלה (Ctrl+Shift++)" aria-label="הגדלה"></button>
+          <button type="button" class="vw-ib" id="vwFitWidth" data-icon="fitWidth" data-needs-doc title="התאמה לרוחב (Ctrl+Shift+B)" aria-label="התאמה לרוחב" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwFitHeight" data-icon="fitHeight" data-needs-doc title="התאמה לגובה (Ctrl+Shift+H)" aria-label="התאמה לגובה" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwFitPage" data-icon="page" data-needs-doc title="עמוד שלם" aria-label="עמוד שלם" aria-pressed="false"></button>
+          <span class="vw-sep" aria-hidden="true"></span>
+          <button type="button" class="vw-ib" id="vwMode" data-needs-doc title="מצב יד (גרירת הדף)" aria-label="מצב יד (גרירת הדף)" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwSpread" data-icon="spread" data-needs-doc title="תצוגת ספר: שני עמודים מימין לשמאל" aria-label="תצוגת ספר: שני עמודים מימין לשמאל" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwRotate" data-icon="rotate" data-needs-doc title="סיבוב העמודים (Ctrl+Shift+])" aria-label="סיבוב העמודים"></button>
+          <button type="button" class="vw-ib" id="vwNight" data-icon="night" title="דפים כהים (מצב לילה)" aria-label="דפים כהים (מצב לילה)" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwBmBtn" data-icon="bookmark" data-needs-doc title="סימניות" aria-label="סימניות"></button>
+          <span class="vw-spacer"></span>
+          <button type="button" class="vw-ib" id="vwTextBtn" data-icon="text" title="חלונית הטקסט" aria-label="חלונית הטקסט" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwFullBtn" data-icon="full" title="מסך מלא (Ctrl+Shift+M)" aria-label="מסך מלא" aria-pressed="false"></button>
+          <button type="button" class="vw-ib" id="vwMoreBtn" data-icon="more" title="פעולות נוספות" aria-label="פעולות נוספות"></button>
+        </div>
+        <div class="vw-find" id="vwFind" role="search" hidden>
+          <input type="search" id="vwFindInput" class="vw-find-input" placeholder="חיפוש במסמך" aria-label="חיפוש במסמך">
+          <span class="vw-find-count no-translate" id="vwFindCount" aria-live="polite"></span>
+          <button type="button" class="vw-ib" id="vwFindPrev" data-icon="up" title="התוצאה הקודמת (Shift+Enter)" aria-label="התוצאה הקודמת"></button>
+          <button type="button" class="vw-ib" id="vwFindNext" data-icon="down" title="התוצאה הבאה (Enter)" aria-label="התוצאה הבאה"></button>
+          <label class="vw-check"><input type="checkbox" id="vwFindNikud" checked><span>התעלמות מניקוד וטעמים</span></label>
+          <button type="button" class="vw-ib" id="vwFindClose" data-icon="close" title="סגירת החיפוש (Esc)" aria-label="סגירת החיפוש"></button>
+        </div>
+        <div class="vw-body">
+          <aside class="vw-side" id="vwSide" hidden aria-label="עמודים ותוכן">
+            <div class="vw-side-tabs" role="tablist">
+              <button type="button" class="vw-side-tab" role="tab" data-side="pages" aria-selected="true">עמודים</button>
+              <button type="button" class="vw-side-tab" role="tab" data-side="outline" aria-selected="false">תוכן</button>
+              <button type="button" class="vw-side-tab" role="tab" data-side="files" aria-selected="false">קבצים</button>
+            </div>
+            <div class="vw-side-body" id="vwSideBody"></div>
+          </aside>
+          <div class="vw-main">
+            <div class="vw-view" id="vwView" tabindex="0" aria-label="דפי המסמך"></div>
+            <div class="vw-welcome" id="vwWelcome">
+              <div class="kv-card vw-welcome-card">
+                <span class="kv-coming-icon" aria-hidden="true" data-icon="page"></span>
+                <h2>פתיחת PDF או תמונה</h2>
+                <p class="kv-lead">כל מסמך נפתח בלשונית משלו. אפשר גם לגרור קובץ לכאן.</p>
+                <div class="kv-actions vw-welcome-actions">
+                  <button type="button" class="kv-btn kv-btn-filled" id="vwWelcomeOpen" data-icon="open">פתיחת קובץ</button>
+                  <button type="button" class="kv-btn kv-btn-tonal" id="vwWelcomeReader" data-icon="book">ה-PDF שפתוח באוצריא</button>
+                  <button type="button" class="kv-btn kv-btn-tonal" id="vwWelcomePaste" data-icon="paste">הדבקת צילום מסך</button>
+                  <button type="button" class="kv-btn kv-btn-tonal" id="vwWelcomeFolder" data-icon="folder" hidden>הוספת תיקייה</button>
+                  <button type="button" class="kv-btn kv-btn-tonal" id="vwWelcomeFind" data-icon="open" hidden>חיפוש קובץ לפי שם</button>
+                </div>
+                <div class="vw-welcome-recent" id="vwWelcomeRecentBox" hidden>
+                  <h3>קבצים אחרונים</h3>
+                  <div id="vwWelcomeRecent"></div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="kv-btn kv-btn-tonal vw-show-toolbar" id="vwShowToolbar" hidden>הצגת סרגל הכלים</button>
+          </div>
+          <aside class="vw-textpanel" id="vwTextPanel" hidden aria-label="חלונית הטקסט">
+            <h2>טקסט</h2>
+          </aside>
+        </div>
+        <div class="vw-menu" id="vwZoomMenu" role="menu" hidden></div>
+        <div class="vw-menu" id="vwBmMenu" role="menu" hidden></div>
+        <div class="vw-menu" id="vwMoreMenu" role="menu" hidden></div>
+        <div class="vw-menu vw-menu-wide" id="vwHistoryMenu" role="menu" hidden>
+          <div class="vw-menu-tools">
+            <input type="search" id="vwHistSearch" class="vw-find-input" placeholder="חיפוש ברשימה" aria-label="חיפוש ברשימה">
+            <button type="button" class="vw-ib" id="vwHistRefresh" data-icon="refresh" title="רענון" aria-label="רענון"></button>
+            <button type="button" class="vw-ib" id="vwHistClear" data-icon="trash" title="ניקוי רשימת הקבצים האחרונים" aria-label="ניקוי רשימת הקבצים האחרונים"></button>
+          </div>
+          <div class="vw-menu-actions">
+            <button type="button" class="vw-mi" id="vwHistOpen" role="menuitem" data-icon="open"><span>פתיחת קובץ…</span></button>
+            <button type="button" class="vw-mi" id="vwHistReader" role="menuitem" data-icon="book"><span>פתיחת ה-PDF שפתוח בקורא, בעמוד הנוכחי</span></button>
+          </div>
+          <div id="vwHistoryList"></div>
+        </div>
+        <input type="file" id="vwFile" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,application/pdf,image/*" multiple hidden>
+      </div>
+    </section>
+
+    <section class="kv-panel" role="tabpanel" id="kvPanel-ocr" aria-labelledby="kvTab-ocr" tabindex="0" hidden>
+      <div class="kv-page">
+        <div class="kv-card">
+          <div class="oc-doc">
+            <span class="kv-coming-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="15" x2="13" y2="15"/></svg></span>
+            <div class="kv-row-text"><b id="ocDocName" class="no-translate">אין מסמך פתוח</b><span id="ocDocInfo"></span></div>
+            <button type="button" class="kv-btn kv-btn-text" id="ocOpenDocs">למסמכים</button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>מה לעשות</b><span>זיהוי קורא את הדף כמו סורק; כתב יד קורא כתב יד עברי; חילוץ לוקח את הטקסט שכבר יש ב-PDF</span></div>
+            <div class="kv-seg" role="radiogroup" aria-label="מה לעשות">
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="mode" data-value="ocr">זיהוי טקסט</button>
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="mode" data-value="hw" title="זיהוי כתב יד עברי עם משקפת (Mishkefet-v1)">כתב יד</button>
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="mode" data-value="extract">חילוץ</button>
+            </div>
+          </div>
+          <div class="kv-row" id="ocScriptRow">
+            <div class="kv-row-text"><b>כתב ושפה</b><span>מודלים שהורדתם (עברית, כתב רש״י) מופיעים כאן מעצמם, וכשקול סופר פועלת — גם המודלים שלה</span></div>
+            <select class="vw-select" id="ocScript" data-oset="script" aria-label="כתב ושפה"></select>
+          </div>
+          <div class="kv-row" id="ocHwRow" hidden>
+            <div class="kv-row-text"><b>כתב יד — משקפת</b><span id="ocHwState"></span></div>
+          </div>
+          <div class="kv-row" id="ocKsRow" hidden>
+            <div class="kv-row-text"><b>שמירה גם בספרייה של קול סופר</b><span id="ocKsNote"></span></div>
+            <button type="button" class="kv-switch" role="switch" data-oset="ksSave" aria-label="שמירה גם בספרייה של קול סופר"><span></span></button>
+          </div>
+          <div id="ocKsOpts" hidden>
+            <div class="kv-row" id="ocKsLayoutRow">
+              <div class="kv-row-text"><b>פריסת העמוד</b><span>ספר מודפס: קול סופר מוצאת את השורות בעצמה, מיישרת דף עקום, קוראת שני טורים לפי הסדר ומשאירה בחוץ מספרים בשוליים</span></div>
+              <select class="vw-select" data-oset="ksLayout" aria-label="פריסת העמוד">
+                <option value="">כמו בהגדרות של קול סופר</option>
+                <option value="auto">הקורא מוצא את הפריסה</option>
+                <option value="book">ספר מודפס</option>
+              </select>
+            </div>
+            <div class="kv-row" id="ocKsStudyRow">
+              <div class="kv-row-text"><b>סוג הטקסט</b><span>לכתב יד ולמודלי Kraken: ארמית וטקסט לימודי, או משנה, נקראים טוב יותר כשבוחרים אותם כאן</span></div>
+              <select class="vw-select" data-oset="ksStudy" aria-label="סוג הטקסט">
+                <option value="">כל עמוד מחליט</option>
+                <option value="aramaic">ארמית / טקסט לימודי</option>
+                <option value="mishnah">משנה</option>
+              </select>
+            </div>
+            <div class="kv-row" id="ocKsSuspectRow">
+              <div class="kv-row-text"><b>סימון מילים חשודות</b><span>מילים שכדאי לבדוק מול הדף (אותיות דומות כמו ד/ר, מילים שהזיהוי לא בטוח בהן, מילים שתיקנתם בעבר) מסומנות עם הצעה לתיקון</span></div>
+              <button type="button" class="kv-switch" role="switch" data-oset="ksSuspect" aria-label="סימון מילים חשודות"><span></span></button>
+            </div>
+            <div class="kv-row" id="ocKsSecondRow">
+              <div class="kv-row-text"><b>השוואה עם קורא שני</b><span>קול סופר קוראת את העמוד שוב במודל אחר, ומילים ששני הקוראים קראו אחרת מסומנות עם הקריאה השנייה. לוקח בערך פי שניים זמן</span></div>
+              <select class="vw-select" id="ocKsSecond" data-oset="ksSecond" aria-label="קורא שני">
+                <option value="">בלי קורא שני</option>
+                <option value="auto">קול סופר בוחרת</option>
+              </select>
+            </div>
+            <div class="kv-row" id="ocKsQuotesRow">
+              <div class="kv-row-text"><b>בדיקת ציטוטים</b><span>ציטוט מהתנ״ך, מהגמרא או מהמשנה שמילה בו שונה מהנוסח באות דומה אחת מסומן עם המילה מהנוסח ועם המקור</span></div>
+              <button type="button" class="kv-switch" role="switch" data-oset="ksQuotes" aria-label="בדיקת ציטוטים"><span></span></button>
+            </div>
+            <p class="kv-small oc-ks-old" id="ocKsOld2" hidden>השוואה עם קורא שני ובדיקת ציטוטים צריכות את קול סופר 2.15.0 ומעלה.</p>
+          </div>
+          <p class="kv-small oc-ks-old" id="ocKsOld" hidden>עוד אפשרויות קריאה בקול סופר (ספר מודפס, סוג הטקסט, מילים חשודות, קורא שני, בדיקת ציטוטים) צריכות את קול סופר 2.15.0 ומעלה.</p>
+          <div class="kv-row" id="ocQualityRow">
+            <div class="kv-row-text"><b>איכות</b><span>גבוהה איטית יותר וטובה לאותיות קטנות</span></div>
+            <select class="vw-select" data-oset="quality" aria-label="איכות הזיהוי">
+              <option value="fast">מהירה (200 DPI)</option>
+              <option value="normal">רגילה (300 DPI)</option>
+              <option value="high">גבוהה (400 DPI)</option>
+            </select>
+          </div>
+          <div class="kv-row oc-scope-row">
+            <div class="kv-row-text"><b>על מה</b></div>
+            <div class="kv-seg oc-scope" role="radiogroup" aria-label="על מה">
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="scope" data-value="page">העמוד הנוכחי</button>
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="scope" data-value="range">טווח עמודים</button>
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="scope" data-value="all">כל המסמך</button>
+              <button type="button" role="radio" class="kv-seg-btn" data-oset="scope" data-value="region">אזור מסומן</button>
+            </div>
+          </div>
+          <div class="oc-range" id="ocRange" hidden>
+            <label><span>מעמוד</span> <input type="number" min="1" id="ocFrom" class="vw-num" aria-label="מעמוד"></label>
+            <label><span>עד עמוד</span> <input type="number" min="1" id="ocTo" class="vw-num" aria-label="עד עמוד"></label>
+          </div>
+          <div class="kv-actions">
+            <button type="button" class="kv-btn kv-btn-filled" id="ocRun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span id="ocRunLabel">התחלת הזיהוי</span></button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocCancel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg><span>עצירה</span></button>
+          </div>
+          <div class="oc-progress" id="ocProgress" hidden>
+            <div class="oc-bar" id="ocBar" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ocBarFill"></span></div>
+            <span class="oc-prog-text" id="ocProgText" aria-live="polite"></span>
+          </div>
+          <p class="kv-note">קיצורים בלשונית ״מסמכים״: Ctrl+Shift+O זיהוי העמוד, Ctrl+Shift+L זיהוי אזור. הכול נעשה במחשב, בלי אינטרנט.</p>
+        </div>
+
+        <div class="kv-card oc-result">
+          <div class="oc-result-head">
+            <h2>הטקסט</h2>
+            <span class="kv-small oc-count no-translate" id="ocCount"></span>
+          </div>
+          <div class="oc-find" role="search">
+            <input type="search" id="ocFind" class="vw-find-input" placeholder="חיפוש בטקסט" aria-label="חיפוש בטקסט שזוהה">
+            <span class="vw-find-count no-translate" id="ocFindCount" aria-live="polite"></span>
+            <button type="button" class="vw-ib" id="ocFindPrev" title="התוצאה הקודמת (Shift+Enter)" aria-label="התוצאה הקודמת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
+            <button type="button" class="vw-ib" id="ocFindNext" title="התוצאה הבאה (Enter)" aria-label="התוצאה הבאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          </div>
+          <textarea id="ocText" class="oc-text" dir="rtl" spellcheck="false" aria-label="הטקסט שחולץ וזוהה" placeholder="הטקסט שיחולץ או יזוהה יופיע כאן, ואפשר לערוך אותו."></textarea>
+          <p class="kv-small" id="ocNikudNote" hidden>הניקוד מוסתר. כדי לערוך את הטקסט, הציגו אותו שוב.</p>
+          <div class="kv-actions oc-tools">
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocCopy">העתקה</button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocJoin" title="איחוד השורות של כל פסקה לטקסט רציף">טקסט רציף</button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocNikud" aria-pressed="false">הסתרת ניקוד</button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocLib" title="חיפוש הטקסט המסומן (או השורה הראשונה) בספרייה של אוצריא">חיפוש בספרייה</button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocPrint">הדפסה</button>
+            <button type="button" class="kv-btn kv-btn-text" id="ocClear">ניקוי</button>
+            <button type="button" class="kv-btn kv-btn-filled" id="ocToExport">ייצוא…</button>
+          </div>
+        </div>
+
+        <div class="kv-card" id="ocModelsCard">
+          <h2>מודלים להורדה</h2>
+          <p class="kv-lead">מודלים נוספים לזיהוי: כל מודלי העברית, כתב רש״י וכתב יד. כל מודל יורד פעם אחת, נשמר במחשב ועובד אחר כך גם בלי אינטרנט.</p>
+          <div class="md-list" id="ocDlModels"></div>
+        </div>
+
+        <div class="kv-card">
+          <h2>הגדרות זיהוי</h2>
+          <div class="kv-row"><div class="kv-row-text"><b>קריאת טורים לפי הסדר</b><span>דף עם כמה טורים נקרא טור אחר טור. כבוי: הדף נקרא כגוש אחד</span></div><button type="button" class="kv-switch" role="switch" data-oset="columns" aria-label="קריאת טורים לפי הסדר"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>שמירת מעברי השורות</b><span>כבוי: כל פסקה כשורה אחת</span></div><button type="button" class="kv-switch" role="switch" data-oset="keepLines" aria-label="שמירת מעברי השורות"><span></span></button></div>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>מודלים נוספים</b><span>קובץ ‎.traineddata‎ של Tesseract: כתב רש״י, שפה אחרת או מודל עברית משופר</span></div>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocAddModel">הוספת קובץ</button>
+          </div>
+          <div class="oc-models" id="ocModels" hidden></div>
+          <p class="kv-small"><button type="button" class="kv-link" id="ocModelsLink">מאגר המודלים הרשמי של Tesseract</button></p>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>בדיקת המנוע</b><span>טוען את מנוע הזיהוי ומזהה שורה לדוגמה</span></div>
+            <button type="button" class="kv-btn kv-btn-tonal" id="ocCheck">בדיקה</button>
+          </div>
+          <pre class="oc-check no-translate" id="ocCheckOut" hidden></pre>
+          <input type="file" id="ocModelFile" accept=".traineddata,.gz" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section class="kv-panel" role="tabpanel" id="kvPanel-export" aria-labelledby="kvTab-export" tabindex="0" hidden>
+      <div class="kv-page">
+        <div class="kv-card">
+          <h2>ייצוא התמלול</h2>
+          <p class="kv-lead">התמלול שבלשונית ״תמלול״, כמו שהוא עכשיו.</p>
+          <div class="kv-actions">
+            <button type="button" class="kv-btn kv-btn-filled" id="kvSaveText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>שמירה כקובץ טקסט</span></button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="kvCopyText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>העתקת כל התמלול</span></button>
+          </div>
+        </div>
+        <div class="kv-card" id="exDocs">
+          <h2>ייצוא הטקסט שחולץ וזוהה</h2>
+          <p class="kv-lead" id="exInfo"></p>
+          <div class="kv-actions">
+            <button type="button" class="kv-btn kv-btn-filled" id="exDocx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg><span>קובץ Word (‎.docx‎)</span></button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="exTxt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>קובץ טקסט</span></button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="exPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><span>PDF עם טקסט לחיפוש</span></button>
+            <button type="button" class="kv-btn kv-btn-tonal" id="exPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>הדפסה או PDF של הטקסט</span></button>
+          </div>
+          <p class="kv-small" id="exPdfNote"></p>
+          <p class="kv-small">בכל קובץ נכתב ״כל הזכויות שמורות״, עם קישור לכתבן בחנות התוספים ובגיטהאב. ל-PDF של הטקסט עצמו בחרו ״שמירה כ-PDF״ בחלון ההדפסה.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="kv-panel" role="tabpanel" id="kvPanel-settings" aria-labelledby="kvTab-settings" tabindex="0" hidden>
+      <div class="kv-page">
+        <div class="kv-card">
+          <h2>תצוגה</h2>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>שפת הממשק</b><span>ברירת המחדל: כמו באוצריא</span></div>
+            <div class="kv-seg" role="radiogroup" aria-label="שפת הממשק">
+              <button type="button" role="radio" class="kv-seg-btn no-translate" data-lang="he" aria-checked="true">עברית</button>
+              <button type="button" role="radio" class="kv-seg-btn no-translate" data-lang="en" aria-checked="false">English</button>
+            </div>
+          </div>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>זמנים ליד כל שורה</b><span>בלשונית ״תמלול״</span></div>
+            <button type="button" class="kv-switch" id="kvTsSwitch" role="switch" aria-checked="true" aria-label="זמנים ליד כל שורה"><span></span></button>
+          </div>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>צבעים וגופן</b><span>לפי ערכת הנושא של אוצריא (בהיר או כהה)</span></div>
+          </div>
+        </div>
+        <div class="kv-card" id="kvViewerSettings">
+          <h2>תצוגת מסמכים</h2>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>זום בפתיחת מסמך</b></div>
+            <select class="vw-select" data-vset="zoom" aria-label="זום בפתיחת מסמך">
+              <option value="width">התאמה לרוחב</option>
+              <option value="height">התאמה לגובה</option>
+              <option value="page">עמוד שלם</option>
+              <option value="1">100%</option>
+              <option value="1.5">150%</option>
+            </select>
+          </div>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>איכות התצוגה</b><span>חדה צורכת יותר זיכרון</span></div>
+            <select class="vw-select" data-vset="quality" aria-label="איכות התצוגה">
+              <option value="sharp">חדה</option>
+              <option value="balanced">מאוזנת</option>
+              <option value="fast">מהירה</option>
+            </select>
+          </div>
+          <div class="kv-row"><div class="kv-row-text"><b>שני עמודים זה לצד זה</b></div><button type="button" class="kv-switch" role="switch" data-vset="twoUp" aria-label="שני עמודים זה לצד זה"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>תצוגת ספר מימין לשמאל</b><span>שני עמודים זה לצד זה, העמוד הראשון לבדו משמאל, והחצים מדלגים בזוגות</span></div><button type="button" class="kv-switch" role="switch" data-vset="spread" aria-label="תצוגת ספר מימין לשמאל"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>זכירת זום וסיבוב לכל קובץ</b><span>גם מצב ההתאמה, יחד עם העמוד האחרון</span></div><button type="button" class="kv-switch" role="switch" data-vset="rememberView" aria-label="זכירת זום וסיבוב לכל קובץ"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>בלי רווח בין העמודים</b></div><button type="button" class="kv-switch" role="switch" data-vset="noGap" aria-label="בלי רווח בין העמודים"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>מסגרת סביב העמוד הנוכחי</b></div><button type="button" class="kv-switch" role="switch" data-vset="focusFrame" aria-label="מסגרת סביב העמוד הנוכחי"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>חזרה לעמוד האחרון שנקרא</b><span>בכל קובץ</span></div><button type="button" class="kv-switch" role="switch" data-vset="resume" aria-label="חזרה לעמוד האחרון שנקרא"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>שחזור המסמכים הפתוחים</b><span>בפתיחת כתבן</span></div><button type="button" class="kv-switch" role="switch" data-vset="restoreTabs" aria-label="שחזור המסמכים הפתוחים"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>דפים כהים עם ערכת הנושא הכהה של אוצריא</b></div><button type="button" class="kv-switch" role="switch" data-vset="nightWithTheme" aria-label="דפים כהים עם ערכת הנושא הכהה של אוצריא"><span></span></button></div>
+          <div class="kv-row"><div class="kv-row-text"><b>חלונית העמודים פתוחה בהתחלה</b></div><button type="button" class="kv-switch" role="switch" data-vset="sideOnStart" aria-label="חלונית העמודים פתוחה בהתחלה"><span></span></button></div>
+          <div class="kv-row vw-tint-row">
+            <div class="kv-row-text"><b>צבע הדף</b><span>גוון רקע לדפים</span></div>
+            <div class="vw-tints" id="vwTints" role="radiogroup" aria-label="צבע הדף"></div>
+          </div>
+          <div class="kv-row vw-tint-custom">
+            <div class="kv-row-text"><b id="vwTintCustom">צבע אחר</b></div>
+            <div class="vw-rgb no-translate">
+              <label>R <input type="number" min="0" max="255" id="vwTintR" class="vw-num"></label>
+              <label>G <input type="number" min="0" max="255" id="vwTintG" class="vw-num"></label>
+              <label>B <input type="number" min="0" max="255" id="vwTintB" class="vw-num"></label>
+              <label>HEX <input type="text" id="vwTintHex" class="vw-num vw-hex" dir="ltr" maxlength="7"></label>
+              <button type="button" class="kv-btn kv-btn-text" id="vwTintReset">איפוס</button>
+            </div>
+          </div>
+        </div>
+        <div class="kv-card" id="kvLibSettings"></div>
+        <div class="kv-card">
+          <h2>אפליקציית התמלול</h2>
+          <div class="kv-row">
+            <div class="kv-row-text"><b>קול סופר</b><span id="kvConnText">בודק…</span></div>
+            <span class="kv-dot" id="kvConnDot" aria-hidden="true"></span>
+          </div>
+          <p class="kv-small">אוצריא אינה מאפשרת לתוספים גישה למיקרופון, ולכן הדיבור מזוהה באפליקציה קול סופר שבמחשב. השמע אינו יוצא מהמחשב.</p>
+          <p class="kv-small kv-update" id="kvUpdateNote" role="status" hidden></p>
+        </div>
+        <div class="kv-card" id="kvTips">
+          <h2>טוב לדעת</h2>
+          <ul class="kv-tips">
+            <li>הזיהוי, החילוץ והייצוא נעשים במחשב שלכם. שום קובץ ושום טקסט לא יוצאים ממנו.</li>
+            <li>ב-PDF שכבר יש בו טקסט, ״חילוץ״ מהיר ומדויק יותר מזיהוי. זיהוי (OCR) נחוץ רק לסריקות ולתמונות.</li>
+            <li>לסריקה לא ברורה: איכות זיהוי ״גבוהה״, או סימון אזור בעמוד (Ctrl+Shift+L) וזיהוי שלו בלבד.</li>
+            <li>לכתב רש״י ולשפות נוספות: הוסיפו קובץ מודל (traineddata) בלשונית ״זיהוי טקסט״.</li>
+            <li>כדי לראות את קובצי ה-PDF שלכם בחיפוש של אוצריא, הוסיפו תיקייה בלשונית ״מסמכים״ ← ״קבצים״.</li>
+            <li>התמלול צריך את האפליקציה קול סופר פועלת במחשב. שאר הלשוניות עובדות גם בלעדיה וגם בלי אינטרנט.</li>
+          </ul>
+        </div>
+        <div class="kv-card" id="kvModelsSettings">
+          <h2>מודלים לזיהוי טקסט</h2>
+          <p class="kv-lead">אותה רשימה כמו בלשונית ״זיהוי טקסט״: הורדה, ביטול והסרה של מודלים.</p>
+          <div class="md-list" id="stDlModels"></div>
+        </div>
+        <div class="kv-card" id="kvAbout">
+          <h2>אודות</h2>
+          <p class="kv-small">כתבן <span class="no-translate" id="kvVersion" dir="ltr"></span> · כל הזכויות שמורות</p>
+          <p class="kv-small">תמלול, צפייה במסמכים, זיהוי טקסט עברי וייצוא, בתוך אוצריא.</p>
+          <p class="kv-small kv-credits" id="kvCredits"><b>יוצרי התוסף:</b> <span class="no-translate">חד בדרא, arye000001-boop</span>, יוצרי ״צופה PDF+OCR״ · <b>תרם:</b> <span class="no-translate">CESHLOMO</span> (קול סופר)</p>
+          <p class="kv-small">נבנה על ספריות קוד פתוח: pdf.js ו-Tesseract.js (Apache-2.0), ONNX Runtime Web (MIT). מודלים להורדה: Tesseract (Apache-2.0), DictaRashi של דיקטה (CC BY-NC 4.0), משקפת של איתי ענבר (CC BY-NC-SA 4.0).</p>
+          <div class="kv-actions">
+            <button type="button" class="kv-btn kv-btn-text" data-url="store">דף התוסף בחנות אוצריא</button>
+            <button type="button" class="kv-btn kv-btn-text" data-url="github">קול סופר בגיטהאב</button>
+            <button type="button" class="kv-btn kv-btn-text" data-url="feedback">משוב, הצעה או דיווח על תקלה</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kv-panel" role="tabpanel" id="kvPanel-whatsnew" aria-labelledby="kvTab-whatsnew" tabindex="0" hidden>
+      <div class="kv-page" id="kvChangelog"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<div class="kv-print" id="kvPrint" aria-hidden="true"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/changelog-embedded.js"></script>
+<script src="js/katvan.js"></script>
+<script src="js/dictation.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/ocr-formats.js"></script>
+<script src="js/models.js"></script>
+<script src="js/handwriting.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/library.js"></script>
+</body>
+</html>
