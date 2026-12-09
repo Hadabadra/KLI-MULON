@@ -34,7 +34,7 @@ jobs:
           publish: 'auto'
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
-          reports-consent: 'false'
+          reports-consent: 'true'
           screenshots: 'store/1-documents.png,store/2-ocr.png,store/3-dictation.png'
           description: >-
             כתבן: תוסף אחד עם לשוניות. תמלול דיבור לטקסט (עם האפליקציה קול סופר),
