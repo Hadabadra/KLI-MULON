@@ -65,7 +65,7 @@
   const senseCard = (r, i, best) => {
     const [nk, d, src] = r.s[i], liked = ST.likes.includes(r.n + "#" + i);
     return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}${linkDef(d)}${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
-      <button class="ib" data-rep="${i}" title="דווח על הגדרה לא מתאימה" aria-label="דווח על הגדרה לא מתאימה">${IC.down}</button>
+      <button class="ib" data-rep="${i}" title="תיקון או דיווח על הפירוש הזה דווקא" aria-label="תיקון או דיווח על הפירוש הזה דווקא">${IC.down}</button>
       <button class="ib ${liked ? "on" : ""}" data-like="${i}" title="הגדרה טובה" aria-label="הגדרה טובה">${IC.up}</button></div></div>`;
   };
   /* 1.11.0: כתיב מלא וחסר — צורות חלופיות שקיימות במילון (משל ← מושל / משל) */
@@ -878,10 +878,10 @@
   function report(r, i) {
     if (!r || (i >= 0 && !r.s[i])) return; const [nk, d, src] = i >= 0 ? r.s[i] : ["", "הוספת פירוש חדש או תיקון לערך", ""];
     const m = document.createElement("div"); m.className = "modal";
-    m.innerHTML = `<div class="box"><h3>${i < 0 ? "הוספת פירוש או תיקון" : "דיווח על הגדרה"} בערך: ${esc(r.title)}</h3><p class="note">${esc(d)}</p>
-      <label>סיבה: <select id="rr">${i < 0 ? "<option>הצעת פירוש חדש</option><option>תיקון לפירוש / לניתוח / לשורש</option>" : ""}<option>ערך או הגדרה לא מילוניים</option><option>הגדרה שגויה או לא מדויקת</option><option>הגדרה כפולה</option><option>תוכן לא ראוי</option><option>אחר</option></select></label>
+    m.innerHTML = `<div class="box"><h3>${i < 0 ? "הוספת פירוש או תיקון" : "תיקון או דיווח על הפירוש הזה"} בערך: ${esc(r.title)}</h3><p class="note">${esc(d)}</p>
+      <label>סיבה: <select id="rr">${i < 0 ? "<option>הצעת פירוש חדש</option><option>תיקון לפירוש / לניתוח / לשורש</option>" : "<option>תיקון לפירוש הזה דווקא</option>"}<option>ערך או הגדרה לא מילוניים</option><option>הגדרה שגויה או לא מדויקת</option><option>הגדרה כפולה</option><option>תוכן לא ראוי</option><option>אחר</option></select></label>
       <details class="rootfix"${i < 0 ? " open" : ""}><summary>תיקון השורש / הבניין</summary><label>שורש נכון: <input id="rroot" value="${esc(KK.refinal(D.analyze(r.n).root || ""))}"></label> <label>בניין / משקל: <input id="rbin" value="${esc(String(D.analyze(r.n).binyan || "").split(" (")[0])}"></label></details>
-      <textarea id="rn" rows="3" placeholder="${i < 0 ? "כתבו כאן את הפירוש או התיקון" : "הערה (לא חובה)"}"></textarea>
+      <textarea id="rn" rows="3" placeholder="${i < 0 ? "כתבו כאן את הפירוש או התיקון" : "כתבו כאן את התיקון לפירוש הזה (אין צורך לצטט אותו — הוא מצורף לדיווח), או הערה"}"></textarea>
       <p class="note" id="rm">הדיווח יישלח למפתח התוסף דרך אוצריא, רק לאחר אישור שלך בחלון האישור.</p>
       <div class="pager"><button class="chip" id="rc">סגירה</button><button class="chip pri" id="rs">שליחה</button></div></div>`;
     document.body.appendChild(m);

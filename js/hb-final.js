@@ -87,13 +87,15 @@
     if (cfg.paused === false) return '';
     var l = cfg.links || {};
     var links = [];
+    if (l.star) links.push('<a href="#" data-url="' + esc(l.star) + '">\u2b50 תנו כוכב ל' + esc(l.starName || 'מתנדב') + ' בגיטהאב</a>');
     if (l.store) links.push('<a href="#" data-url="' + esc(l.store) + '">\u2b50 לדירוג התוסף בחנות</a>');
-    if (l.join) links.push('<a href="#" data-url="' + esc(l.join) + '">מעוניינים לעזור בפיתוח?</a>');
+    if (l.join) links.push('<a href="#" data-url="' + esc(l.join) + '">רוצים להתנדב לפיתוח?</a>');
     if (l.github) links.push('<a href="#" data-url="' + esc(l.github) + '">קוד המקור</a>');
+    var title = cfg.pauseTitle || 'חד בדרא השהה את פעילותו — הפיתוח ממשיך 🙏';
     var msg = cfg.pauseMessage ||
-      'שמחתי לעזור לכלל ולהעמיד את התוסף לרשות הציבור (Hadabadra). פרשתי מהמשך הפיתוח כיוון שהוא גזל מזמן הלימוד, ' +
-      'ותודה מיוחדת לחיים שנרתם להמשיך ולתחזק. מי שחפץ לסייע — יבורך, מצורפים הקישורים.';
-    return '<div class="hbf-note hbf-pause"><b>הפיתוח מושהה 🙏</b><br>' + esc(msg) +
+      'חד בדרא (Hadabadra), המפתח הראשי, העמיד את התוסף לרשות הציבור, והשהה את פעילותו כדי שלא לגזול מזמן הלימוד. ' +
+      'הפיתוח ממשיך על ידי מתנדבים, ויוצאות גרסאות חדשות. מחפשים עוד מתנדבים — מי שרוצה לעזור, יבורך, מצורפים הקישורים.';
+    return '<div class="hbf-note hbf-pause"><b>' + esc(title) + '</b><br>' + esc(msg) +
       (links.length ? '<div class="hbf-pause-links">' + links.join(' · ') + '</div>' : '') + '</div>';
   }
   function buttonsHl() {
