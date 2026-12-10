@@ -1,5 +1,9 @@
 # יומן שינויים — לשון הקודש (לשעבר קונקורדנציה / מילון כליקודש)
 
+## 4.12.1 — 10.12.2026
+- תיקון אריזה: הפרסום של 4.12.0 לחנות נתקע (בדיקת התוסף חרגה מ-6 דקות בגלל שורה ארוכה מאוד בקוד); הרשימה פוצלה לשורות, ונוסף כלי בדיקה tools/check-comment-quotes.js. כל השינויים של 4.12.0 נכללים כאן.
+_נארז: C_
+
 ## 4.12.0 — 10.12.2026
 - **מילון — מדיווחים:** זיוג — חיבור של שניים, ובלשון חז״ל גם שידוך ([#140](https://github.com/Hadabadra/KLI-MULON/issues/140)); ישבן ([#142](https://github.com/Hadabadra/KLI-MULON/issues/142)); תחתונים — בגד, וגם רבים של ״תחתון״ ([#148](https://github.com/Hadabadra/KLI-MULON/issues/148)); גטקס — מיידיש, תחתונים ארוכים וחמים ([#149](https://github.com/Hadabadra/KLI-MULON/issues/149)); צדקיהו — המלך האחרון של יהודה, עם הפניה לעינים למקרא ([#157](https://github.com/Hadabadra/KLI-MULON/issues/157)). כולם לא אומתו.
 - **סינון:** זנות ([#150](https://github.com/Hadabadra/KLI-MULON/issues/150)), קדשה ([#152](https://github.com/Hadabadra/KLI-MULON/issues/152) — הפירוש ״נקבה של קדש״ נגזר בטעות), מפשעה ([#139](https://github.com/Hadabadra/KLI-MULON/issues/139), [#151](https://github.com/Hadabadra/KLI-MULON/issues/151)), רחם ([#134](https://github.com/Hadabadra/KLI-MULON/issues/134)) ופריה ורביה ([#136](https://github.com/Hadabadra/KLI-MULON/issues/136)) מציגים עכשיו את הודעת הסינון, ולא נשארים בלי הסבר.
