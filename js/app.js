@@ -1101,9 +1101,13 @@
     const b = bk && (await findLibBook(bk) || (bk === "תהלים" ? await findLibBook("תהילים") : null));
     if (!b) return call("ui.showMessage", { message: `הספר של "${ref}" לא נמצא בספרייה` });
     const cv = r0.slice(bk.length).trim();
-    if (word) { const hits = await runSearch(word, { books: [{ bookId: b.bookId, type: b.type }], limit: 5000, order: "catalogue" });
+    /* #160 — גם בצורה עם אותיות השימוש (״המפשעה״ למילה ״מפשעה״), ואם לא נמצא — פתיחה בפרק עצמו */
+    if (word) for (const w of [word, ...["ה", "ו", "וה", "ב", "ל", "מ", "כ", "ש", "וב", "ול"].map(p => p + word)]) {
+      const hits = await runSearch(w, { books: [{ bookId: b.bookId, type: b.type }], limit: 5000, order: "catalogue" });
       const h = hits.find(x => { const z = refNorm(x.reference || ""); return z === r0 || z.endsWith(" " + cv) && z.includes(bk); });
-      if (h) return call("reader.openBook", { id: h.id, bookId: h.bookId, type: h.type, index: h.index, searchQuery: word }); }
+      if (h) return call("reader.openBook", { id: h.id, bookId: h.bookId, type: h.type, index: h.index, searchQuery: w }); }
+    const ch = cv.split(/[\s,:]+/)[0];
+    if (ch) { const r2 = await call("reader.openBookAtRef", { bookId: b.bookId, ref: "פרק " + ch, index: 0 }); if (r2 && r2.success !== false) { copyText(ref); return call("ui.showMessage", { message: `נפתח ${bk} פרק ${ch}; ההפניה "${ref}" הועתקה` }); } }
     copyText(ref); await call("reader.openBook", { bookId: b.bookId, type: b.type, ref, reference: ref });
     call("ui.showMessage", { message: `נפתח ספר ${bk}; ההפניה "${ref}" הועתקה` });
   }
