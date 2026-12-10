@@ -208,7 +208,7 @@
     if (bs.length && bs[0].how !== "~") parts.push(chipRow("ערך הבסיס", bs.map(b => b.r.title).filter((x, i, a) => a.indexOf(x) === i)));
     if (sp.length) parts.push(`<div class="row inl"><b>אפשר גם</b><div class="chips">${sp.map(x => `<button class="chip" data-go="${esc(x.rest)}">${esc(x.p)} + ${esc(KK.refinal(x.rest))}</button>`).join("")}</div><span class="note">אות שימוש ומילה (לפי ההקשר)</span></div>`);
     if (r.virtual && !f.known) parts.push(`<p class="note">המילה אינה במאגרי הצורות (תנ"ך, Hspell, מילוג, ויקימילון, האקדמיה). ייתכן שהיא בכתיב אחר — אפשר לחפש אותה באוצריא ובקונקורדנציה.</p>`);
-    parts.push(`<div class="row inl"><b>תיקון</b><div class="chips"><button class="chip pri" data-addw="${esc(r.title)}"><i class=oi data-i=edit></i> + הוספת פירוש (נשמר אצלך ונשלח לכולם)</button><button class="chip" data-rep="-1">דיווח טעות / תיקון שורש</button></div><span class="note">הפירוש נשמר מיד אצלך ונשלח למפתחת להוספה לכולם. לקישור לערך אחר כתבו [[שם הערך]]</span></div>`);
+    parts.push(`<div class="row inl"><b>תיקון</b><div class="chips"><button class="chip pri" data-addw="${esc(r.title)}"><i class=oi data-i=edit></i> + הוספת פירוש (נשמר אצלך ונשלח לכולם)</button><button class="chip" data-rep="-1">דיווח טעות / תיקון שורש</button></div><span class="note">הפירוש נשמר מיד אצלך ונשלח למפתח להוספה לכולם. לקישור לערך אחר כתבו [[שם הערך]]</span></div>`);
     return parts.join("");
   }
   try { window.KK_LOAZ = Object.assign(window.KK_LOAZ || {}, { "אבולוציה": "לטינית", "אקסיומה": "יוונית" }); } catch (e) {} /* 2.7.2: #47 */
@@ -796,7 +796,7 @@
     if (window.AchatPromo) AchatPromo.bind($("#out"));
   }
 
-  /* 2.8.0 (#48 #51): הוספת ערך ידנית — נשמר אצל המשתמש מיד (ST.userDefs) ומוצג כהגדרה "הוספה שלך", ונשלח למפתחת (feedback.report) עם המקור וההסבר.
+  /* 2.8.0 (#48 #51): הוספת ערך ידנית — נשמר אצל המשתמש מיד (ST.userDefs) ומוצג כהגדרה "הוספה שלך", ונשלח למפתח (feedback.report) עם המקור וההסבר.
      שפה "לועזי רש"י (צרפתית עתיקה)" — נכנסת גם לרשימת הלועזיות. ספר "לועזי רש"י" שבספרייה (אם קיים) נפתח מהחלון */
   const UL = ["עברית", "ארמית", "לועזי רש\"י (צרפתית עתיקה)", "לועזית — שפה אחרת"];
   function applyUserDefs() {
@@ -841,9 +841,9 @@
       <textarea id="ad" rows="3" placeholder="הפירוש (לקישור לערך אחר: [[שם הערך]])">${esc(old.d || "")}</textarea>
       <label>מקור (שם ספר / קישור): <input id="as" value="${esc(old.src || "")}" placeholder="למשל: רש&quot;י שמות כח, יא"></label>
       <label>תיקון שורש (לא חובה): <input id="ar" placeholder="למשל: צוה"></label>
-      <textarea id="ax" rows="2" placeholder="הסבר למפתחת (לא חובה)">${esc(old.why || "")}</textarea>
+      <textarea id="ax" rows="2" placeholder="הסבר למפתח (לא חובה)">${esc(old.why || "")}</textarea>
       <p class="chips"><button class="chip" data-lt="לועזי רש&quot;י" data-lq="${esc(w || "")}">חיפוש בספר "לועזי רש"י" שבספרייה</button></p>
-      <p class="note" id="am">הערך נשמר אצלך מיד ומופיע בתוסף. הוא גם יישלח למפתחת לבדיקה ולהוספה לכולם — לאחר אישור שלך בחלון של אוצריא.</p>
+      <p class="note" id="am">הערך נשמר אצלך מיד ומופיע בתוסף. הוא גם יישלח למפתח לבדיקה ולהוספה לכולם — לאחר אישור שלך בחלון של אוצריא.</p>
       <div class="pager"><button class="chip" id="ac">סגירה</button>${oldL.length ? `<button class="chip" id="adel">מחיקת ההוספות שלי (${oldL.length})</button>` : ""}<button class="chip pri" id="aok">שמירה ושליחה</button></div></div>`;
     document.body.appendChild(m); const $m = x => m.querySelector(x), lang2 = () => { $m("#al2w").hidden = $m("#al").value !== UL[3]; }; lang2(); $m("#al").onchange = lang2;
     $m("#ac").onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
@@ -854,7 +854,7 @@
       const prev = [].concat((ST.userDefs || {})[t] || []).filter(x => x && x.d !== d); ST.userDefs = { ...(ST.userDefs || {}), [t]: [...prev, u] }; const nr = $m("#ar").value.trim().replace(/[^\u05D0-\u05EA]/g, ""); if (nr) { ST.rootFix = { ...(ST.rootFix || {}), [KK.norm(t)]: { r: KK.unfinal(KK.norm(nr)), b: "" } }; u.root = nr; } save(); applyUserDefs(); RIX = null; RIXP = null;
       const details = `הוספת ערך: ${t}\nשפה: ${u.lang}${u.lang2 ? " (" + u.lang2 + ")" : ""}\nפירוש: ${d}${u.src ? "\nמקור: " + u.src : ""}${u.root ? "\nתיקון שורש: " + u.root : ""}${u.why ? "\nהסבר: " + u.why : ""}\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
       const res = await call("feedback.report", { details, reportType: "content" }), st = res && res.success ? res.data : null;
-      $m("#am").textContent = "נשמר אצלך. " + (st === "sent" ? "נשלח למפתחת — תודה!" : st === "queued" ? "יישלח למפתחת כשיהיה חיבור." : "לא נשלח למפתחת (אפשר לשלוח שוב מאוחר יותר).");
+      $m("#am").textContent = "נשמר אצלך. " + (st === "sent" ? "נשלח למפתח — תודה!" : st === "queued" ? "יישלח למפתח כשיהיה חיבור." : "לא נשלח למפתח (אפשר לשלוח שוב מאוחר יותר).");
       setTimeout(() => { m.remove(); const r = D.get(KK.norm(t)); if (r) open(r, !!cur); }, 1300);
     };
   }
