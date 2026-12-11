@@ -196,6 +196,29 @@
     return null;
   }
   function minDefRow(r) { const m = minDef(r); return m ? `<div class="mindef"><h4 class="gh">פירוש קצר${m.guess ? " (משוער)" : ""}</h4>${grid(`<div class="sense"><div class="sbody">${esc(m.d)}<span class="src">מקור: ${esc(m.src)}</span></div></div>`)}<p class="note">אפשר לתקן או להוסיף פירוש בכפתור "+ הוספת פירוש".</p></div>` : ""; } /* 4.9.0 (#120): הפירוש הקצר בכרטיס כמו שאר הפירושים, לא בשורה נפרדת */
+  /* 4.14.0 (#133, שלב 1 — סמיכות): משמעות נוספת אפשרית כשהמילה היא צורת נסמך של מילה שיש לה פירוש.
+     מוצג תמיד (גם כשיש למילה פירוש משלה), כאריח באותו עיצוב של שאר הפירושים — ״ערות (הארץ)״ ← נסמך של ״ערוה״.
+     כללים: נקבה ־ה ← ־ת (ערוה/ערות, מלכה/מלכת); רבים ־ים ← ־י (דברים/דברי); זוגי ־יים ← ־י (ידיים/ידי).
+     הגזירה אוטומטית — מסומנת ״לא אומת״. ההמשך (כל המשמעויות עם מקור, תצוגה אחידה) — ר׳ #133. */
+  function constructCands(w) {
+    const out = [];
+    if (!w || w.length < 3) return out;
+    if (/ת$/.test(w)) out.push(["נסמך של", w.slice(0, -1) + "ה"]);
+    if (/[^י]י$/.test(w)) { out.push(["נסמך רבים של", KK.refinal(w.slice(0, -1))]); out.push(["נסמך רבים של", KK.refinal(w.slice(0, -1) + "ים")]); out.push(["נסמך זוגי של", KK.refinal(w.slice(0, -1) + "יים")]); }
+    return out;
+  }
+  function constructRow(r) {
+    const w = KK.refinal(r.n || ""), seen = new Set(), tiles = [];
+    for (const [lab, v] of constructCands(w)) {
+      if (v === w || seen.has(v)) continue; seen.add(v);
+      const e = D.map.get(v), x = firstSense(e);
+      const g = x ? x[1] : (WDF(v) || ((window.KK_MINDEF || {})[v] || [])[0] || "");
+      if (!g) continue;
+      tiles.push(`<div class="sense"><div class="sbody"><b>${esc(lab)} «${esc(e ? e.title : v)}»</b>: ${esc(g)}<span class="src">מקור: ${esc(x ? (x[2] || "המילון") : "ויקימילון / פירוש קצר")} · הסמיכות — התוסף, לא אומת</span><button class="chip" data-go="${esc(e ? e.title : v)}">לערך «${esc(e ? e.title : v)}» ›</button></div></div>`);
+    }
+    tiles.splice(2);
+    return tiles.length ? `<div class="mindef cstr"><h4 class="gh">אפשרות נוספת — צורת נסמך</h4>${grid(tiles.join(""))}</div>` : "";
+  }
   function formRow(r) {
     const f = r.form || {}, t = f.t || D.firstRef(r.n), sp = D.splits(r.n), bs = f.bases || [];
     const parts = [];
@@ -234,7 +257,7 @@
       (selWords.length > 1 ? `<div class="row selrow"><b>מילים בבחירה</b><div class="chips"><button class="chip" data-comb="1"><i class=oi data-i=clip></i> דף משולב</button>${selWords.map(t => chip(t, "", t === r.title ? "pri" : "")).join("")}</div></div>` : "") +
       `<div class="row"><div class="chips"><button class="chip pri" id="osearch">${IC.search} חפש באוצריא</button>${mhChips(isAcr ? [] : MH.find([r.n, ...(selCtx.words || [])], D))}<button class="chip" id="orel"><i class=oi data-i=book></i> פסוקים ומפרשים קשורים</button><button class="chip" id="oconc"><i class=oi data-i=lib></i> קונקורדנציה לתנ"ך</button><button class="chip" data-syn="${esc(r.title)}" title="נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה">נרדפות</button><button class="chip" id="ofirst" title="חיפוש המילה בספרייה לפי סדר התקופות">מקור ראשון בספרייה (משוער)</button><button class="chip" data-xplug="gematria" data-w="${esc(r.title)}" title="התוסף גימטריא מתקדמת — המילה מועתקת ללוח">גימטריא ↗</button><button class="chip" data-xplug="parparaot" data-w="${esc(r.title)}" title="התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח">פרפראות לתנ"ך ↗</button></div></div><div id="rel"></div><div id="first"></div>` +
       (isAcr ? "" : `<div class="row"><b>במילוני הספרייה</b><div class="chips">${an.ok ? `<button class="chip" data-rdk="${esc(root)}">ספר השרשים לרד"ק — שורש ${esc(KK.refinal(root))}</button>` : ""}<button class="chip" data-lib="bachur">ספר הבחור</button><button class="chip" data-lib="shivim" title="רס&quot;ג — שבעים המילים הבודדות (ספרייה גרסה 37)">שבעים המילים (רס"ג)</button><button class="chip" data-lib="karmel" title="הכרמל למלבי&quot;ם — הערך בספר שבספרייה">הכרמל (מלבי"ם)</button>${online ? `<button class="chip" id="omilog" data-ext="milog">מילוג ↗</button><button class="chip" data-ext="wiktionary">${wkHas(cur.title.replace(/[^\u05D0-\u05EA ]/g, "")) ? "ויקימילון — הערך ↗" : "ויקימילון (חיפוש) ↗"}</button><button class="chip" data-ext="wikisource">ויקיטקסט ↗</button><button class="chip" data-ext="academy">האקדמיה ללשון ↗</button>` : ""}</div>${online ? `<span class="note">קישורים חיצוניים בלבד, נפתחים בדפדפן ומוסתרים רק כשאוצריא מוגדרת "ללא גישה לאינטרנט". התוכן שם אינו מסונן.</span>` : ""}</div>`) +
-      (lzLang ? `<div class="row"><b>שפת המקור</b><span>${esc(lzLang.replace(/,/g, ", "))}</span></div>` : "") + mhDefRow(r) + minDefRow(r) + sensesHtml(r) + `<div id="otzd"></div><div id="otzb"></div>` + 
+      (lzLang ? `<div class="row"><b>שפת המקור</b><span>${esc(lzLang.replace(/,/g, ", "))}</span></div>` : "") + mhDefRow(r) + minDefRow(r) + sensesHtml(r) + constructRow(r) + `<div id="otzd"></div><div id="otzb"></div>` + 
       Object.entries(links).map(([k, a]) => chipRow(k.replace("_", " "), a)).join("") +
       "" +
       (isAcr ? "" : `<div id="libhits"></div>`) +

@@ -73,7 +73,7 @@
 
 הפניות נסגרו לבקשת בעלת הפרויקט; המשימה ממשיכה כאן.
 
-* מילים דומות וקשורות, טבלת הנטייה ומנוע ההבנה — בטיפולו של חיים אליעזר שלמה ([#133](https://github.com/Hadabadra/KLI-MULON/issues/133)); מאוחדים לכאן [#161](https://github.com/Hadabadra/KLI-MULON/issues/161), [#154](https://github.com/Hadabadra/KLI-MULON/issues/154).
+* מילים דומות וקשורות, טבלת הנטייה ומנוע ההבנה — בטיפולו של חיים אליעזר שלמה ([#133](https://github.com/Hadabadra/KLI-MULON/issues/133)). **נעצר ב-4.14.0 (11/12/2026):** שלב 1 (סמיכות) — `constructCands`/`constructRow` ב-js/app.js: ־ת←־ה, ־י←יחיד/־ים/־יים, עד שני אריחים. נשאר: (א) סמיכות של שמות סגוליים ושינויי תנועה (בית/בַּיִת, עין/עַיִן — לפי טבלת הנטייה); (ב) כל המשמעויות של מילה עם מקור לכל אחת (״שת״); (ג) תצוגה אחידה — להעביר את ״פירוש קצר״ ואת שורות ״הגדרה ממילון״ לאותו רכיב אריחים; מאוחדים לכאן [#161](https://github.com/Hadabadra/KLI-MULON/issues/161), [#154](https://github.com/Hadabadra/KLI-MULON/issues/154).
 * קישורים למכלול ואיסוף ערכיו עם סינון חוזר ([#153](https://github.com/Hadabadra/KLI-MULON/issues/153)).
 * כפתור מעבר לתוסף קורא ZIM לכל מילה ([#144](https://github.com/Hadabadra/KLI-MULON/issues/144)).
 * בדיקת הרשאות ויכולות SDK חדשות בכל שחרור של אוצריא — קבוע ([#130](https://github.com/Hadabadra/KLI-MULON/issues/130), [#121](https://github.com/Hadabadra/KLI-MULON/issues/121)).
