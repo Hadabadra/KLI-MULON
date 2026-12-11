@@ -130,6 +130,9 @@
 
   var HBFinal = {
     version: '1.1.0',
+    /** הודעת השהיית הפיתוח (ריקה אם paused=false) — לשילוב באודות; עם קישורים לחיצים */
+    pauseHtml: function () { css(); return pauseHtml(); },
+    wire: function (root) { wireLinks(root); },
     init: function (data, opts) {
       cfg = data || window.HB_FINAL_DATA || {};
       opts = opts || {};
@@ -164,7 +167,7 @@
       var items = cfg.items || [];
       var card = document.createElement('section'); card.className = 'hbf-card';
       Promise.all(items.map(function (i) { return sget('hb.hide.' + i.id); })).then(function (vals) {
-        card.innerHTML = '<h3>כפתורים באוצריא</h3>' +
+        card.innerHTML = pauseHtml() + '<h3>כפתורים באוצריא</h3>' +
           (items.length ? '<p>אפשר לאשר את ההרשאות ולבחור רק חלק מהכפתורים. מתג דלוק — הכפתור מוצג; כיבוי מסתיר אותו מיד.</p>' + rowsHtml(items, vals) +
             (cfg.notToggleable ? '<p><small>' + esc(cfg.notToggleable) + '</small></p>' : '')
             : '<p>התוסף לא מוסיף כפתורים מחוץ לדף שלו.</p>') +

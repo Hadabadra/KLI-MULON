@@ -785,6 +785,7 @@
     mode = "about"; tabs(); const n = x => Number(x || 0).toLocaleString("he");
 
     $("#out").innerHTML = `<div class="about"><div class="hero"><h2>לשון הקודש</h2><p class="note">פירוש וניתוח לשון הקודש · גרסה ${esc(window.KK_VERSION || "")}</p></div>
+     ${window.HBFinal && HBFinal.pauseHtml ? `<section class="card hbpause">${HBFinal.pauseHtml()}</section>` : ""}
      <section class="card"><h3>מה התוסף עושה</h3><dl class="feat">${feat.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
      <section class="card"><h3>במספרים</h3><p>${n(D.keys.length)} ערכים עם פירוש · ${n(D.lex && D.lex._hs().size)} צורות עבריות בכל הנטיות · ${n(D.lex && D.lex._tnk().size)} צורות בתנ"ך · ${n(allWords().length)} מילים בסך הכל${RMETA ? " · " + n(RMETA.size) + " שורשים" : ""}</p></section>
      <section class="card"><h3>מקורות</h3><p>ההגדרות, הנרדפים וראשי התיבות — ממאגר המילון של פרויקט כליקודש (KleiKodeshProject); המקור של כל הגדרה מצוין בערך. רשימות מילים נוספות: מילוג, ויקימילון והאקדמיה ללשון (המילים בלבד). קישורי הכרטסות — לפי שמות הערכים של "עינים למקרא".</p>
@@ -794,6 +795,7 @@
      <details class="more"><summary>יומן שינויים</summary><div class="rmdoc">${window.KK_CHANGELOG || "<p>היומן אינו זמין.</p>"}</div></details>
      <details class="more"><summary>בתכנון</summary><div class="rmdoc">${window.KK_ROADMAP || "<p>המסמך אינו זמין.</p>"}</div></details></div>`;
     if (window.AchatPromo) AchatPromo.bind($("#out"));
+    if (window.HBFinal && HBFinal.wire) { const hp = $("#out .hbpause"); if (hp) HBFinal.wire(hp); } /* 4.13.0 */
   }
 
   /* 2.8.0 (#48 #51): הוספת ערך ידנית — נשמר אצל המשתמש מיד (ST.userDefs) ומוצג כהגדרה "הוספה שלך", ונשלח למפתח (feedback.report) עם המקור וההסבר.
