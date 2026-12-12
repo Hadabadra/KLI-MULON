@@ -403,3 +403,9 @@ section.card:has(.reader),#out:has(.reader){overflow:visible}
 .sbody .lnk{border:0;background:none;padding:0;color:var(--color-primary);text-decoration:underline;cursor:pointer;font:inherit}
 
 .mine{display:grid;gap:.4em}.mine .mrow{display:flex;gap:.7em;align-items:center;justify-content:space-between;padding:.55em 0;border-top:1px solid var(--color-outline-variant)}.mine .mrow small{display:block;color:var(--color-on-surface-variant);font-size:.8em}
+
+/* 4.15.0 — מתג גלולה בתוך תיבת החיפוש: חיפוש גם בתוך הפירושים (כמו ב״עינים למקרא״) */
+#q{padding-left:9.2em}
+.indefs{position:absolute;inset-inline-end:2.3em;top:50%;transform:translateY(-50%);border:1px solid var(--color-outline-variant);background:var(--color-surface);color:var(--color-on-surface-variant);border-radius:var(--radius-pill);padding:.15em .7em;font-family:var(--font-main);font-size:.78em;cursor:pointer;white-space:nowrap}
+.indefs[aria-pressed="true"]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+body.compact .indefs{font-size:.72em}

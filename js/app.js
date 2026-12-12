@@ -697,11 +697,20 @@
   // 4.1: מקור אחד לכל קבוצה — כל לעזי רש"י תחת כפתור אחד, וכל ההגדרות מדיווחים בגיטהאב תחת כפתור אחד
   const srcGroup = x => { x = String(x || "").split(" · ")[0].split(" — ")[0].trim(); return /לעזי רש"י/.test(x) ? 'לעזי רש"י' : /דיווח|#\d|github|issue/i.test(x) ? "דיווחים בגיט" : x; };
   let DEFS = null; const defSrcs = () => DEFS || (DEFS = [...new Set(D.keys.flatMap(k => D.get(k).s.map(x => srcGroup(x[2]))))].filter(Boolean).sort());
+  /* 4.15.0 — חיפוש בתוך הפירושים: אינדקס נבנה פעם אחת (מילה → טקסט ההגדרות בלי ניקוד) */
+  let DEFIDX = null;
+  function defHits(q, have) {
+    if (!DEFIDX) DEFIDX = D.keys.map(k => { const r = D.get(k); return [KK.norm(k), KK.norm((r && r.s || []).map(x => x[1]).join(" ")), "d"]; });
+    const out = []; for (const [w, t, c] of DEFIDX) if (!have.has(w) && t.includes(q)) { out.push([w, c]); if (out.length >= 400) break; }
+    return out;
+  }
   function showAll(letter, more) {
+    { const ib = $("#indefs"); if (ib) ib.setAttribute("aria-pressed", ST.inDefs ? "true" : "false"); }
     if (!AF.acrInit) { AF.acrInit = 1; if (ST.noAcr && !AF.acr.size) AF.acr = new Set(["0"]); } /* 2.9.1: "השמטת ראשי תיבות" (דולקת כברירת מחדל) — ברירת המחדל של הסינון; הבחירה בסינון גוברת */
     mode = "word"; tabs(); cur = null; if (letter) { allLetter = letter; allShown = 0; } if (!more) allShown = Math.max(allShown, PAGE);
     const L = unf(allLetter), T = D.lex;
     const QF = KK.unfinal(KK.norm($("#q").value || "")); let list = QF ? allWords().filter(([w]) => KK.unfinal(w).startsWith(QF)) : allWords().filter(([w]) => unf(w[0]) === L); /* 2.7.0: הקלדה מסננת את העמוד */
+    if (QF && ST.inDefs && QF.length >= 2) list = list.concat(defHits(KK.norm($("#q").value || ""), new Set(list.map(([w]) => w)))); /* 4.15.0: גם בתוך הפירושים */
     if (AF.src.size) list = list.filter(([, c]) => [...AF.src].some(x => c.includes(x)));
     if (AF.acr.size === 1) list = list.filter(([w]) => isAcrW(w) === AF.acr.has("1"));
     if (AF.tnk) list = list.filter(([w]) => !!(T && T.tnkGet(w)) === (AF.tnk === "1"));
@@ -815,6 +824,7 @@
      <p class="note"><b>שימו לב:</b> המאגר עדיין בסינון, וייתכנו בו ערכים לא מילוניים, הגדרות כפולות או חסרות. השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.</p></section>
      ${window.AchatPromo ? AchatPromo.aboutHtml() : ""}
      <p class="chips"><button class="chip pri" id="genrep"><i class=oi data-i=mail></i> שליחת משוב או דיווח כללי</button><button class="chip" data-url="${esc(LINKS.gh)}">GitHub ↗</button><button class="chip" data-url="${esc(LINKS.store)}">חנות התוספים ↗</button></p>
+     <p class="note hbcopy">${esc((window.HB_CREDIT && HB_CREDIT.line1) || "© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא מאת Hadabadra (חד בדרא).")}</p>
      <details class="more"><summary>יומן שינויים</summary><div class="rmdoc">${window.KK_CHANGELOG || "<p>היומן אינו זמין.</p>"}</div></details>
      <details class="more"><summary>בתכנון</summary><div class="rmdoc">${window.KK_ROADMAP || "<p>המסמך אינו זמין.</p>"}</div></details></div>`;
     if (window.AchatPromo) AchatPromo.bind($("#out"));
@@ -1035,12 +1045,13 @@
     if (mode === "root") { sugList = []; renderSug(); return showRoots(v); }
     if (mode === "syn") { sugList = []; renderSug(); return showSyn(v); }
     if (mode === "loaz") { sugList = []; renderSug(); return showLoaz(); }
+    if (ST.inDefs && (mode === "word" || mode === "all")) { sugList = []; renderSug(); cur = null; return showAll(); } /* 4.15.0 */
     sugList = moreSug(v, D.suggest(v, 12)); sugIdx = -1; renderSug(); if (mode === "word" && !cur && !$("#welc")) showAll();
   }, 60);
 
   document.addEventListener("click", e => {
     if (!e.target.closest(".search")) { sugList = []; renderSug(); }
-    const t = e.target.closest("[data-go],[data-rconc],[data-root],[data-i],[data-mhg],[data-rep],[data-copy],[data-like],[data-open],[data-unfav],[data-comb],[data-lib],[data-book],[data-delbook],[data-delgram],[data-libopen],[data-libw],[data-syn],[data-gram],[data-ext],[data-ext2],[data-url],[data-m2],[data-srch],[data-lib2],[data-rdk],[data-addw],[data-rel],[data-even],[data-lt],[data-cf],[data-gsec],[data-psk],[data-mhs],#genrep,#oconc,#ofirst,#libchk,#oeven,#favexp,#osearch,#orel,#ftog,[data-letter],#more,#back,#clrh,#modes button,#clr,#allback"); if (!t) return;
+    const t = e.target.closest("[data-go],[data-rconc],[data-root],[data-i],[data-mhg],[data-rep],[data-copy],[data-like],[data-open],[data-unfav],[data-comb],[data-lib],[data-book],[data-delbook],[data-delgram],[data-libopen],[data-libw],[data-syn],[data-gram],[data-ext],[data-ext2],[data-url],[data-m2],[data-srch],[data-lib2],[data-rdk],[data-addw],[data-rel],[data-even],[data-lt],[data-cf],[data-gsec],[data-psk],[data-mhs],#genrep,#oconc,#ofirst,#libchk,#oeven,#favexp,#osearch,#orel,#ftog,[data-letter],#more,#back,#clrh,#modes button,#clr,#indefs,#allback"); if (!t) return;
     if (t.dataset.mhg) openMh(t.dataset.mhg, t.dataset.mhn);
     else if (t.dataset.rdk) openLibTerm("radak", KK.refinal(t.dataset.rdk));
     else if (t.dataset.addw !== undefined) addEntry(t.dataset.addw);
@@ -1088,6 +1099,7 @@
     else if (t.id === "favexp") exportFav();
     else if (t.dataset.comb) showCombined(selWords, selCtx.raw);
     else if (t.id === "clrh") { ST.hist = []; save(); showHist(); }
+    else if (t.id === "indefs") { ST.inDefs = !ST.inDefs; save(); t.setAttribute("aria-pressed", ST.inDefs ? "true" : "false"); if (KK.norm($("#q").value || "")) { cur = null; showAll(); } $("#q").focus(); }
     else if (t.id === "clr") { if (mode === "root") showRoots(""); $("#q").value = ""; sugList = []; renderSug(); $("#clr").classList.add("hid"); $("#q").focus(); }
     else if (t.dataset.syn) { $("#q").value = t.dataset.syn; showSyn(t.dataset.syn); } else if (t.closest("#modes")) { mode = t.dataset.m; tabs(); if (mode === "word" || mode === "all") { mode = "word"; showAll(); } else if (mode === "nth") showAnalyze(""); else if (mode === "about") showAbout(); else if (mode === "hist") showHist(); else if (mode === "fav") showFav(); else if (mode === "set") showSet(); else if (mode === "books") showBooks(); else if (mode === "rules") readBook(1); else if (mode === "pr") showPractice(); else if (mode === "loaz") showLoaz(); else if (mode === "syn") showSyn(cur ? cur.title : $("#q").value); else if (mode === "root") showRoots(KK.norm($("#q").value)); }
   });
