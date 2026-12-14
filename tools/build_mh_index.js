@@ -12,7 +12,7 @@ for (const id of ids) {
     if (/images/.test(m[1])) continue;
     vm.runInContext(fs.readFileSync(path.join(dir, m[1]), "utf8").replace(/\b(const|let)\b/g, "var"), ctx, { timeout: 20000 });
   }
-  out[id] = (ctx.DATA || []).map(e => [e.name, ...(Array.isArray(e.aliases) ? e.aliases.filter(a => typeof a === "string") : [])]).filter(a => a[0]);
+  out[id] = (ctx.DATA || []).filter(e => e.cat !== "sd-sfarim").map(e => [e.name, ...(Array.isArray(e.aliases) ? e.aliases.filter(a => typeof a === "string") : [])]).filter(a => a[0]);
 }
 fs.writeFileSync(outFile, '/* אינדקס שמות הערכים של התוסף "עינים למקרא", לקישור בלבד. נוצר ע"י tools/build_mh_index.js */\nwindow.MH_INDEX=' + JSON.stringify(out) + ";\n");
 console.log(Object.entries(out).map(([k, v]) => k + ":" + v.length).join(" "));
