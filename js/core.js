@@ -10,7 +10,12 @@
   const BLOCK_DEF = [["דמי", "זמרת יווניה"]];
   const BLOCK_ENC = /זמר|זמרת|שחקנ|שחקן קולנוע|כדורגל|כדורסל|להקת|סדרת טלוויזיה|סרט |דוגמנ|בשירו|חיים גורי/; /* 2.5.0: #36 */
   /* 2.5.0: פירושים שנוספו לפי דיווחי משתמשים: [ערך, ניקוד, פירוש, מקור] */
-  const ADD_DEF = [["חושלא", "חוּשְׁלָא", "שעורים קלופות (ארמית; \"הנהו עיזי דאכלי חושלא\", בבא בתרא לו ע\"א, ופירש\"ב שם)", "לפי דיווח משתמש (#79)"],
+  const ADD_DEF = [
+    /* 4.17.0 — דיווחי משתמשים #170, #171, #174, #175 */
+    ["אדלווייס", "אֶדֶלְוַיְס", "פרח הרים קטן ועדין, לבן ושעיר, הגדל בפסגות האלפים (מגרמנית)", "לפי דיווח משתמש (#170)"],
+    ["חגי", "חַגִּי", "החג שלי — מלשון חג (״וְלֹא יָלִין חֵלֶב חַגִּי עַד בֹּקֶר״, שמות כג, יח); וגם שם הנביא חַגַּי", "לפי דיווח משתמש (#171)"],
+    ["חתם סופר", "חֲתַם סוֹפֵר", "כינויו של רבי משה סופר, מגדולי האחרונים, רבה של פרשבורג שבהונגריה; על שם ספרו ״חתם סופר״ (שו״ת וחידושים)", "לפי דיווח משתמש (#174)"],
+    ["הגדה", "הַגָּדָה", "נרדף לאגדה — דברי חז״ל שאינם הלכה; וכן ״הגדה של פסח״ — סדר הסיפור בליל הסדר", "לפי דיווח משתמש (#175)"],["חושלא", "חוּשְׁלָא", "שעורים קלופות (ארמית; \"הנהו עיזי דאכלי חושלא\", בבא בתרא לו ע\"א, ופירש\"ב שם)", "לפי דיווח משתמש (#79)"],
     ["עכו\"ם", "", "ראשי תיבות: עובדי כוכבים ומזלות (ע' גם עכומ\"ז)", "לפי דיווח משתמש (#81)"],
     ["עכומ\"ז", "", "ראשי תיבות: עובד(י) כוכבים ומזלות", "לפי דיווח משתמש (#81)"],
     ["ירושלמי", "יְרוּשַׁלְמִי", "קיצור לתלמוד ירושלמי (תלמוד ארץ ישראל); וגם: בן ירושלים", "לפי דיווח משתמש (#84)"],
@@ -124,6 +129,9 @@
         else this.map.get(n).s.push(...v.s);
       }
       for (const [t, d, src] of (window.KK_LAAZ || [])) { const n = norm(t), e = this.map.get(n); if (e) e.s.push(['', d, src]); else { this.map.set(n, { title: t, n, s: [['', d, src]], l: [] }); this.keys.push(n); } }
+      /* 4.17.0 (#180): ערכי ״אנצ׳ תורנית״ (מבחר תורני מהמכלול) — כמילים וצירופים: ״ערך באנצ׳ תורנית — <תחום>״, עם כפתור לערך.
+         גם צירופים מקובלים (״אהבת ישראל״, ״לחם הפנים״) — מזוהים כשמסמנים אותם. tools/build_hamichlol.py */
+      for (const [t, path, id] of (window.HAMICHLOL_WORDS || [])) { if (BLOCK_ENC.test(t + " " + path)) continue; const n = norm(t); if (!n) continue; const x = ['', 'ערך באנצ׳ תורנית' + (path ? ' — ' + path : ''), 'אנצ׳ תורנית (מבחר מהמכלול)']; const e = this.map.get(n); if (e) { if (!e.s.some(y => /אנצ׳ תורנית/.test(y[2] || ''))) e.s.push(x); } else { this.map.set(n, { title: t, n, s: [x], l: [], hm: id }); this.keys.push(n); } }
       for (const [t, nk, d, src] of ADD_DEF) { const n = norm(t), e = this.map.get(n); if (e) e.s.unshift([nk, d, src]); else { this.map.set(n, { title: t, n, s: [[nk, d, src]], l: [] }); this.keys.push(n); } }
       for (const [t, v] of Object.entries(data)) if (v.s.some(x => x[2] === 'ספר השרשים לרד"ק')) this.radak.add(unfinal(norm(t)).replace(/[^\u05D0-\u05EA]/g, ''));
       for (const r of SUPP) this.radak.add(unfinal(r));
@@ -173,7 +181,8 @@
       const desc = [core ? core[1] : "", morph.length ? (morph.length > 1 ? "ניתוחים אפשריים (לפי הכתב בלי ניקוד): " + morph.join(" / או: ") : morph[0]) : "",
         bs.length ? (bs[0].how === "~" ? `קרוב במאגר: "${bs[0].r.title}" (ייתכן שאינו אותו עניין)` : (bs[0].how && w === bs[0].how.replace(" + ", "") + bs[0].r.n ? `${bs[0].how.replace(" + ", "' + ")}"${bs[0].r.title}"` : (bs[0].how ? `${bs[0].how.replace(" + ", "' + ")}` : "") + `נטייה של "${bs.map(b => b.r.title).filter((x, i, a) => a.indexOf(x) === i).join("\" / \"")}"`)) : "",
         t ? `בתנ"ך ${t.c} פעמים; ראשון: ${t.ref}` : ""].filter(Boolean).join(" · ") || (L && L.o && L.o.academy && L.o.academy[w] != null ? "מונח מרשימת המונחים של האקדמיה ללשון העברית. במאגר שלנו יש את המילה בלבד, בלי פירוש — הפירוש באתר האקדמיה (כפתור \"האקדמיה ללשון\" כשיש חיבור לאינטרנט)." : ((window.KK_LOAZDEF || {})[w] || (window.KK_WIKDEF || {})[w] ? "אין לה ערך במילון; הפירוש בכרטיס \"פירוש קצר\"" : "מילה שאינה במאגר הפירושים")); /* 2.5.0: #30; 4.9.0 (#120) */
-      const s = [[t ? t.v : (core ? core[0] : ""), desc, core ? "מילות היסוד (התוסף)" : (!t && !hs && L && L.o && L.o.academy && L.o.academy[w] != null) ? "האקדמיה ללשון (רשימת המונחים; ניתוח הצורה — התוסף)" : "צורת המילה (התוסף)"]]; /* 2.4.6 */
+      /* 4.17.0: מילת יסוד — הניקוד של מילת היסוד עצמה, לא הצורה השכיחה בתנ"ך באותן אותיות ("אַתֶּם — כינוי נוכחים", לא "אֹתָם") */
+      const s = [[core ? core[0] : (t ? t.v : ""), desc, core ? "מילות היסוד (התוסף)" : (!t && !hs && L && L.o && L.o.academy && L.o.academy[w] != null) ? "האקדמיה ללשון (רשימת המונחים; ניתוח הצורה — התוסף)" : "צורת המילה (התוסף)"]]; /* 2.4.6 */
       if (real) s.push(...real.s);
       for (const b of bs) for (const x of b.r.s) s.push([x[0], x[1], `${x[2]} · בערך ${b.r.title}`]);
       const v = { title: real ? real.title : refinal(w), n: w, s, l: real ? real.l : [], virtual: !real, form: { t, morph, root, bases: bs, known: !!(t || hs || core || (L && L.known(w))) } };
@@ -423,6 +432,8 @@
       const out = [], seen = new Set(), push = h => { const k = h.g + "|" + h.name; if (!seen.has(k)) { seen.add(k); out.push(h); } };
       for (const raw of words) {
         const w = norm(raw), forms = [w];
+        /* 4.17.0 (#172): ״בלעם בן בעור״ — גם השם בלבד (לפני ״בן/בת״), כשהצירוף כולו אינו שם ערך */
+        { const m = w.match(/^(\S{2,}(?: \S+)?) (?:בן|בת) \S/); if (m && m[1].length >= 3) forms.push(m[1]); }
         for (let i = 1; i <= 2 && w.length - i >= 3 && PRE.includes(w[i - 1]); i++) forms.push(w.slice(i));
         const bare = [...forms];
         for (const f of bare) for (const s of ["ים", "ות"]) if (f.length - s.length >= 3 && f.endsWith(s)) { const b = f.slice(0, -s.length); forms.push(b); const rf = refinal(b); if (rf !== b) forms.push(rf); }

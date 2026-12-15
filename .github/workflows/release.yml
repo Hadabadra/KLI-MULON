@@ -28,7 +28,16 @@ jobs:
         run: |
           pip install python-docx
           python3 tools/build_docx.py docs/grammar.md milon-klei-kodesh-grammar.docx
+      - name: Build commentary DB (לשון הקודש על <ספר>, #179)
+        if: env.SKIP != '1'
+        continue-on-error: true
+        run: |
+          python3 tools/commentary-db/fetch-tanakh.py /tmp/tanakh
+          node tools/commentary-db/glosses.js /tmp/tanakh/tanakh.json /tmp/kli-gl.json /tmp/tanakh/tanakh-nikud.json
+          python3 tools/commentary-db/build.py /tmp/kli-gl.json leshon-hakodesh.db
       - name: Release
         if: env.SKIP != '1'
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "v$V" "milon-klei-kodesh-$V.otzplugin" milon-klei-kodesh-grammar.docx --title "לשון הקודש $V" --notes-file notes.md --target "$GITHUB_SHA"
+        run: |
+          gh release create "v$V" "milon-klei-kodesh-$V.otzplugin" milon-klei-kodesh-grammar.docx --title "לשון הקודש $V" --notes-file notes.md --target "$GITHUB_SHA"
+          if [ -f leshon-hakodesh.db ]; then gh release upload "v$V" leshon-hakodesh.db --clobber; fi

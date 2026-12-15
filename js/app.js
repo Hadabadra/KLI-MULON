@@ -255,7 +255,7 @@
        <div class="hero"><h2>${esc(r.title)}</h2>${lzLang ? `<p class="lzbadge">מילה לועזית · ${esc(lzLang.replace(/,/g, " / "))}</p>` : isAram ? `<p class="lzbadge">ארמית</p>` : ""}${window.KKB ? KKB.hero(r) : ""}</div>` + formRow(r) + (isAcr ? "" : pleneRow(r.title)) + (isAcr ? "" : noRoot ? `<div class="row"><b>שורש</b><span class="note">${noRoot}</span>${nmNo ? ` <button class="chip" id="nmroot" title="אפשר לשנות גם בהגדרות">הצגת שורש לשמות</button>` : ""}</div>` :       `<div class="row"><b>${an.src === "user" ? "שורש (לפי התיקון שלך)" : an.ok ? (an.src === "rd" ? "שורש (מאומת מול ספר השרשים) · בניין משוער" : "שורש (נמצא במילון) · בניין משוער") : "שורש משוער, לא מאומת"}</b><div class="chips"><button class="chip pri" data-root="${esc(root)}">שורש: ${esc(KK.refinal(root))}</button>${(an.alts || []).map(x => `<button class="chip" data-root="${esc(x)}">או: ${esc(KK.refinal(x))}</button>`).join("")}<button class="chip" data-gram="הבניינים"><i class=oi data-i=book></i> ${esc(bin)} — בדקדוק</button>${IA("conjBtn", r, an)}</div>
        <span class="note">זיהוי השורש והבניין הוא הערכה אוטומטית ועלול לטעות.</span></div>`) + (userOnly(r) ? nearRow(r) : "") +
       (selWords.length > 1 ? `<div class="row selrow"><b>מילים בבחירה</b><div class="chips"><button class="chip" data-comb="1"><i class=oi data-i=clip></i> דף משולב</button>${selWords.map(t => chip(t, "", t === r.title ? "pri" : "")).join("")}</div></div>` : "") +
-      `<div class="row"><div class="chips"><button class="chip pri" id="osearch">${IC.search} חפש באוצריא</button>${mhChips(isAcr ? [] : MH.find([r.n, ...(selCtx.words || [])], D))}${window.KKSD ? KKSD.chips([r.title, selCtx.raw]) : ""}<button class="chip" id="orel"><i class=oi data-i=book></i> פסוקים ומפרשים קשורים</button><button class="chip" id="oconc"><i class=oi data-i=lib></i> קונקורדנציה לתנ"ך</button><button class="chip" data-syn="${esc(r.title)}" title="נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה">נרדפות</button><button class="chip" id="ofirst" title="חיפוש המילה בספרייה לפי סדר התקופות">מקור ראשון בספרייה (משוער)</button><button class="chip" data-xplug="gematria" data-w="${esc(r.title)}" title="התוסף גימטריא מתקדמת — המילה מועתקת ללוח">גימטריא ↗</button><button class="chip" data-xplug="parparaot" data-w="${esc(r.title)}" title="התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח">פרפראות לתנ"ך ↗</button></div></div><div id="rel"></div><div id="first"></div>` +
+      `<div class="row"><div class="chips"><button class="chip pri" id="osearch">${IC.search} חפש באוצריא</button>${mhChips(isAcr ? [] : MH.find([r.n, ...(selCtx.words || [])], D))}${hmChips([r.title, selCtx.raw].filter(Boolean))}${window.KKSD ? KKSD.chips([r.title, selCtx.raw]) : ""}<button class="chip" id="orel"><i class=oi data-i=book></i> פסוקים ומפרשים קשורים</button><button class="chip" id="oconc"><i class=oi data-i=lib></i> קונקורדנציה לתנ"ך</button><button class="chip" data-syn="${esc(r.title)}" title="נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה">נרדפות</button><button class="chip" id="ofirst" title="חיפוש המילה בספרייה לפי סדר התקופות">מקור ראשון בספרייה (משוער)</button><button class="chip" data-xplug="gematria" data-w="${esc(r.title)}" title="התוסף גימטריא מתקדמת — המילה מועתקת ללוח">גימטריא ↗</button><button class="chip" data-xplug="parparaot" data-w="${esc(r.title)}" title="התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח">פרפראות לתנ"ך ↗</button></div></div><div id="rel"></div><div id="first"></div>` +
       (isAcr ? "" : `<div class="row"><b>במילוני הספרייה</b><div class="chips">${an.ok ? `<button class="chip" data-rdk="${esc(root)}">ספר השרשים לרד"ק — שורש ${esc(KK.refinal(root))}</button>` : ""}<button class="chip" data-lib="bachur">ספר הבחור</button><button class="chip" data-lib="shivim" title="רס&quot;ג — שבעים המילים הבודדות (ספרייה גרסה 37)">שבעים המילים (רס"ג)</button><button class="chip" data-lib="karmel" title="הכרמל למלבי&quot;ם — הערך בספר שבספרייה">הכרמל (מלבי"ם)</button>${online ? `<button class="chip" id="omilog" data-ext="milog">מילוג ↗</button><button class="chip" data-ext="wiktionary">${wkHas(cur.title.replace(/[^\u05D0-\u05EA ]/g, "")) ? "ויקימילון — הערך ↗" : "ויקימילון (חיפוש) ↗"}</button><button class="chip" data-ext="wikisource">ויקיטקסט ↗</button><button class="chip" data-ext="academy">האקדמיה ללשון ↗</button>` : ""}</div>${online ? `<span class="note">קישורים חיצוניים בלבד, נפתחים בדפדפן ומוסתרים רק כשאוצריא מוגדרת "ללא גישה לאינטרנט". התוכן שם אינו מסונן.</span>` : ""}</div>`) +
       (lzLang ? `<div class="row"><b>שפת המקור</b><span>${esc(lzLang.replace(/,/g, ", "))}</span></div>` : "") + mhDefRow(r) + minDefRow(r) + sensesHtml(r) + constructRow(r) + `<div id="otzd"></div><div id="otzb"></div>` + 
       Object.entries(links).map(([k, a]) => chipRow(k.replace("_", " "), a)).join("") +
@@ -538,7 +538,7 @@
     return false;
   }
   /* 1.8.0: מילה שאינה במאגר — המילה בלבד עם קישורים (בלי הגדרה) */
-  const linksRow = (w, hits) => `<div class="row inl"><b>קישורים</b><div class="chips"><button class="chip pri" data-srch="${esc(w)}">${IC.search} חפש באוצריא</button><button class="chip" data-rdk="${esc(D.analyze(w).root || w)}">ספר השרשים לרד"ק</button>${window.KKSD ? KKSD.chips([w]) : ""}${hits.map(h => `<button class="chip" data-mhg="${esc(h.g)}" data-mhn="${esc(h.name)}">עינים למקרא — ${esc(KK.MH_LABEL[h.g] || h.g)}: ${esc(h.name)}${h.byRoot ? " (לפי השורש)" : ""} ↗</button>`).join("")}${online ? `<button class="chip" data-even="${esc(w)}">מילוג ↗</button>${Object.keys(EXT).map(k => `<button class="chip" data-ext2="${k}" data-w="${esc(w)}">${EXTN[k]} ↗</button>`).join("")}` : ""}</div></div>`;
+  const linksRow = (w, hits) => `<div class="row inl"><b>קישורים</b><div class="chips"><button class="chip pri" data-srch="${esc(w)}">${IC.search} חפש באוצריא</button><button class="chip" data-rdk="${esc(D.analyze(w).root || w)}">ספר השרשים לרד"ק</button>${window.KKSD ? KKSD.chips([w]) : ""}${hmChips([w])}${hits.map(h => `<button class="chip" data-mhg="${esc(h.g)}" data-mhn="${esc(h.name)}">עינים למקרא — ${esc(KK.MH_LABEL[h.g] || h.g)}: ${esc(h.name)}${h.byRoot ? " (לפי השורש)" : ""} ↗</button>`).join("")}${online ? `<button class="chip" data-even="${esc(w)}">מילוג ↗</button>${Object.keys(EXT).map(k => `<button class="chip" data-ext2="${k}" data-w="${esc(w)}">${EXTN[k]} ↗</button>`).join("")}` : ""}</div></div>`;
   const EXTN = { wiktionary: "ויקימילון", wikisource: "ויקיטקסט", academy: "האקדמיה ללשון" };
   const sugHtml = a => a.length ? `<div class="row"><b>אולי התכוונתם</b><div class="chips">${a.map(x => chip(x.title)).join("")}</div></div>` : "";
   /* 2.2.0: אינדקס שורשים מלא — כל המילים מכל המאגרים (המילון, צורות התנ"ך, מילוג, ויקימילון, האקדמיה), נבנה ברקע במנות */
@@ -687,12 +687,19 @@
   let ALLW = null; const AF = { src: new Set(["d"]), tnk: "", def: new Set(), name: "", acr: new Set() }; /* 2.9.0: בחירה מרובה בלחיצה (src/def/acr) */ const isAcrW = w => /"/.test(w) || !!(D.get(w) && D.get(w).s.some(x => /ראשי תיבות/.test(x[2] || ""))); let NAMES = null; const isName = w => { if (!NAMES) { NAMES = new Set(); const M = window.MH_INDEX || {}; for (const g of ["people", "amoraim"]) for (const ns of M[g] || []) for (const x of ns) NAMES.add(KK.norm(String(x).replace(/\s*\(.*\)\s*/g, ""))); } return NAMES.has(w); }; /* 2.5.0: מסנן שמות בני אדם (לפי ערכי האישים והתנאים והאמוראים של עינים למקרא) */ /* 2.4.0: ברירת המחדל — ערכים עם פירוש בלבד; שאר המאגרים בסינון */
   const BLOCKW = ["אונגליון", "אוונגליון"];
   function allWords() {
-    if (ALLW) return ALLW; const m = new Map(), add = (w, c) => { w = KK.norm(w); if (!w || /[ "'״׳\-]/.test(w) || w.length < 2 || (c !== "d" && /^(.)\1+$/.test(w))) return; const o = m.get(w) || ""; if (!o.includes(c)) m.set(w, o + c); };
+    if (ALLW) return allWordsH(); const m = new Map(), add = (w, c) => { w = KK.norm(w); if (!w || /[ "'״׳\-]/.test(w) || w.length < 2 || (c !== "d" && /^(.)\1+$/.test(w))) return; const o = m.get(w) || ""; if (!o.includes(c)) m.set(w, o + c); };
     for (const k of D.keys) add(k, "d"); for (const [src, c] of [[window.KK_MILOG, "g"], [window.KK_WIKT, "w"]]) for (const w of String(src || "").split("|")) add(w, c);
     for (const w of Object.keys(window.KK_ACADEMY || {})) add(w, "a"); if (D.lex) for (const n of D.lex._tnk().keys()) add(n, "t");
     for (const k of D.keys) if (/["״]/.test(k) && !k.includes(" ") && k.length <= 12 && !m.has(k)) m.set(k, "d"); /* 2.9.1: ראשי התיבות עם גרשיים (רמב"ם, א"א) — נדחו קודם בגלל הגרשיים, ולכן "רק ר"ת" לא הציג אותם */
     for (const w of BLOCKW) m.delete(w); /* 3.0.0 (#62) */
-    ALLW = [...m].sort((a, b) => a[0].localeCompare(b[0], "he")); return ALLW;
+    ALLW = [...m].sort((a, b) => a[0].localeCompare(b[0], "he")); return allWordsH();
+  }
+  /* 4.17.0 (#173): ״כל הנטיות״ — כל כ-470 אלף הצורות העבריות (הספל) ברשימה, כשבוחרים מקור זה. נבנה רק כשנבחר (כבד) */
+  let ALLWH = null;
+  function allWordsH() {
+    if (!AF.src.has("h") || !D.lex || !D.lex._hs) return ALLW;
+    if (!ALLWH) { const m = new Map(ALLW); for (const k of D.lex._hs().keys()) { const w = KK.norm(k); if (!w || w.length < 2 || /[ "'״׳\-]/.test(w)) continue; const o = m.get(w) || ""; if (!o.includes("h")) m.set(w, o + "h"); } ALLWH = [...m].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); }
+    return ALLWH;
   }
   // 4.1: מקור אחד לכל קבוצה — כל לעזי רש"י תחת כפתור אחד, וכל ההגדרות מדיווחים בגיטהאב תחת כפתור אחד
   const srcGroup = x => { x = String(x || "").split(" · ")[0].split(" — ")[0].trim(); return /לעזי רש"י/.test(x) ? 'לעזי רש"י' : /דיווח|#\d|github|issue/i.test(x) ? "דיווחים בגיט" : x; };
@@ -722,7 +729,7 @@
     const MSO = {}, ms = (k, t, opts) => { MSO[k] = opts.map(o => o[0]); const allOn = opts.length && opts.every(([v]) => AF[k].has(v));
       return `<div class="mrow"><span class="mlab">${t}</span><div class="chips"><button class="chip tg${allOn ? " pri" : ""}" data-afall="${k}" title="בחירת כל האפשרויות בשורה (לחיצה נוספת מנקה)">הכל</button>${opts.map(([v, x]) => `<button class="chip tg${AF[k].has(v) ? " pri" : ""}" data-afk="${k}" data-afv="${esc(v)}">${esc(x)}</button>`).join("")}</div></div>`; };
     const az = `<div class="fbar${fOpen ? "" : " hid"}"><div class="az">${LETTERS.map(l => `<button class="chip ${l === allLetter ? "pri" : ""}" data-letter="${l}">${l}</button>`).join("")}</div>
-      ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
+      ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"], ["h", "כל הנטיות (כ-470 אלף צורות)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
       <div class="chips">${sel("aftnk", [["", "תנ\"ך: הכל"], ["1", "נמצאת בתנ\"ך"], ["0", "לא נמצאת בתנ\"ך"]], AF.tnk)}${sel("afname", [["", "שמות: הכל"], ["p", "שמות בני אדם"], ["x", "בלי שמות בני אדם"]], AF.name)}</div><p class="note">אפשר לבחור כמה אפשרויות יחד — מוצגות המילים שמתאימות לאחת מהן. לחיצה נוספת מבטלת.</p></div>`;
     $("#out").classList.add("wide");
     $("#out").innerHTML = `<div class="allhead"><h2>כל המילים</h2><button class="ftoggle ${fOpen ? "" : "on"}" id="ftog" aria-expanded="${fOpen}">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>
@@ -934,22 +941,31 @@
   }
   /* 4.7.0 — תוספים קשורים מהחנות. הם אינם מקבלים param, ולכן המילה מועתקת ללוח והתוסף נפתח. לא מותקן — דף התוסף בחנות */
   const XPLUG = { gematria: { id: "app.lishkod.gematria", name: "גימטריא מתקדמת", store: "https://otzaria.org/plugins/6acd7405b9775d9e1a5cea82" },
-                  parparaot: { id: "com.tzur.tanach-parparaot", name: "פרפראות לתנ״ך", store: "https://otzaria.org/plugins/6a759687995edd3bf893afa4" } };
-  async function openXPlug(k, w) {
+                  parparaot: { id: "com.tzur.tanach-parparaot", name: "פרפראות לתנ״ך", store: "https://otzaria.org/plugins/6a759687995edd3bf893afa4" },
+                  /* 4.17.0 (#178): ״אנצ׳ תורנית״ — מקבל {articleId}: פותח את הערך עצמו (אינדקס הכותרות: data/hamichlol-titles.js) */
+                  hamichlol: { id: "local.hamichlol.torani", name: "אנצ׳ תורנית", store: "https://otzaria.org/plugins/6b1edbb1496767f325ef04fa", art: true } };
+  /* 4.17.0 (#178): ערכי ״אנצ׳ תורנית״ למילה — לפי הכותרת (בלי הסוגריים), עד 3 */
+  const hmNorm = t => String(t || "").replace(/[\u0591-\u05C7]/g, "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/״/g, '"').replace(/׳/g, "'").replace(/[־-]/g, " ").replace(/\s+/g, " ").trim();
+  const hmFind = ws => { const T = window.HAMICHLOL_TITLES, out = [], seen = new Set(); if (!T) return out; ws.forEach(w => (T[hmNorm(w)] || []).forEach(([id, t]) => { if (!seen.has(id)) { seen.add(id); out.push({ id, t: t || hmNorm(w) }); } })); return out.slice(0, 3); };
+  const hmChips = ws => hmFind(ws).map(h => `<button class="chip" data-xplug="hamichlol" data-art="${esc(h.id)}" title="הערך בתוסף ״אנצ׳ תורנית״">📘 ${esc(h.t)} ↗</button>`).join("");
+  async function openXPlug(k, w, art) {
     const p = XPLUG[k]; if (!p) return;
     if (!O) { window.open(p.store, "_blank", "noopener"); return; }
     const li = await call("plugin.listInstalled"), arr = Array.isArray(li && li.data) ? li.data : Array.isArray(li) ? li : [];
     const inst = arr.find(x => x && x.pluginId === p.id);
     if (inst && inst.enabled === false) { call("ui.showMessage", { message: "התוסף ״" + p.name + "״ מותקן אבל כבוי. אפשר להפעיל אותו בפאנל התוספים." }); return; }
     if (inst || !arr.length) {
+      if (p.art) { const r = await call("plugin.openOther", { pluginId: p.id, param: { articleId: art || "", source: "לשון הקודש" } }); if (r && r.success !== false) return; }
+      else {
       if (w) copyText(w);
       const r = await call("plugin.openOther", { pluginId: p.id, param: { word: w || "", source: "לשון הקודש" } });
       if (r && r.success !== false) { if (w) call("ui.showMessage", { message: "המילה \"" + w + "\" הועתקה ללוח — אפשר להדביק אותה ב״" + p.name + "״." }); return; }
+      }
     }
     const c = await call("ui.showConfirm", { title: "התוסף ״" + p.name + "״ אינו מותקן", content: "אפשר להתקין אותו מחנות התוספים של אוצריא. לפתוח את דף התוסף בחנות?" });
     if (c && c.success && c.data && c.data.confirmed === true) { const o = await call("app.openUrl", { url: p.store }); if (!o || o.success === false) call("ui.showMessage", { message: "דף התוסף: " + p.store }); }
   }
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-xplug]"); if (b) { e.preventDefault(); e.stopPropagation(); openXPlug(b.dataset.xplug, b.dataset.w); } }, true);
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-xplug]"); if (b) { e.preventDefault(); e.stopPropagation(); openXPlug(b.dataset.xplug, b.dataset.w, b.dataset.art); } }, true);
   function copyText(t) { const fb = () => { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e2) {} x.remove(); }; try { navigator.clipboard.writeText(t).catch(fb); return; } catch (e) { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e2) {} x.remove(); } }
   /* חיפוש באוצריא: פסוקים ומקורות/מפרשים קשורים, עם קישורים לפתיחה בקורא */
   async function runSearch(q, extra) {
