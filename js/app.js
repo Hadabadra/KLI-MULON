@@ -687,12 +687,19 @@
   let ALLW = null; const AF = { src: new Set(["d"]), tnk: "", def: new Set(), name: "", acr: new Set() }; /* 2.9.0: בחירה מרובה בלחיצה (src/def/acr) */ const isAcrW = w => /"/.test(w) || !!(D.get(w) && D.get(w).s.some(x => /ראשי תיבות/.test(x[2] || ""))); let NAMES = null; const isName = w => { if (!NAMES) { NAMES = new Set(); const M = window.MH_INDEX || {}; for (const g of ["people", "amoraim"]) for (const ns of M[g] || []) for (const x of ns) NAMES.add(KK.norm(String(x).replace(/\s*\(.*\)\s*/g, ""))); } return NAMES.has(w); }; /* 2.5.0: מסנן שמות בני אדם (לפי ערכי האישים והתנאים והאמוראים של עינים למקרא) */ /* 2.4.0: ברירת המחדל — ערכים עם פירוש בלבד; שאר המאגרים בסינון */
   const BLOCKW = ["אונגליון", "אוונגליון"];
   function allWords() {
-    if (ALLW) return ALLW; const m = new Map(), add = (w, c) => { w = KK.norm(w); if (!w || /[ "'״׳\-]/.test(w) || w.length < 2 || (c !== "d" && /^(.)\1+$/.test(w))) return; const o = m.get(w) || ""; if (!o.includes(c)) m.set(w, o + c); };
+    if (ALLW) return allWordsH(); const m = new Map(), add = (w, c) => { w = KK.norm(w); if (!w || /[ "'״׳\-]/.test(w) || w.length < 2 || (c !== "d" && /^(.)\1+$/.test(w))) return; const o = m.get(w) || ""; if (!o.includes(c)) m.set(w, o + c); };
     for (const k of D.keys) add(k, "d"); for (const [src, c] of [[window.KK_MILOG, "g"], [window.KK_WIKT, "w"]]) for (const w of String(src || "").split("|")) add(w, c);
     for (const w of Object.keys(window.KK_ACADEMY || {})) add(w, "a"); if (D.lex) for (const n of D.lex._tnk().keys()) add(n, "t");
     for (const k of D.keys) if (/["״]/.test(k) && !k.includes(" ") && k.length <= 12 && !m.has(k)) m.set(k, "d"); /* 2.9.1: ראשי התיבות עם גרשיים (רמב"ם, א"א) — נדחו קודם בגלל הגרשיים, ולכן "רק ר"ת" לא הציג אותם */
     for (const w of BLOCKW) m.delete(w); /* 3.0.0 (#62) */
-    ALLW = [...m].sort((a, b) => a[0].localeCompare(b[0], "he")); return ALLW;
+    ALLW = [...m].sort((a, b) => a[0].localeCompare(b[0], "he")); return allWordsH();
+  }
+  /* 4.17.0 (#173): ״כל הנטיות״ — כל כ-470 אלף הצורות העבריות (הספל) ברשימה, כשבוחרים מקור זה. נבנה רק כשנבחר (כבד) */
+  let ALLWH = null;
+  function allWordsH() {
+    if (!AF.src.has("h") || !D.lex || !D.lex._hs) return ALLW;
+    if (!ALLWH) { const m = new Map(ALLW); for (const k of D.lex._hs().keys()) { const w = KK.norm(k); if (!w || w.length < 2 || /[ "'״׳\-]/.test(w)) continue; const o = m.get(w) || ""; if (!o.includes("h")) m.set(w, o + "h"); } ALLWH = [...m].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); }
+    return ALLWH;
   }
   // 4.1: מקור אחד לכל קבוצה — כל לעזי רש"י תחת כפתור אחד, וכל ההגדרות מדיווחים בגיטהאב תחת כפתור אחד
   const srcGroup = x => { x = String(x || "").split(" · ")[0].split(" — ")[0].trim(); return /לעזי רש"י/.test(x) ? 'לעזי רש"י' : /דיווח|#\d|github|issue/i.test(x) ? "דיווחים בגיט" : x; };
@@ -722,7 +729,7 @@
     const MSO = {}, ms = (k, t, opts) => { MSO[k] = opts.map(o => o[0]); const allOn = opts.length && opts.every(([v]) => AF[k].has(v));
       return `<div class="mrow"><span class="mlab">${t}</span><div class="chips"><button class="chip tg${allOn ? " pri" : ""}" data-afall="${k}" title="בחירת כל האפשרויות בשורה (לחיצה נוספת מנקה)">הכל</button>${opts.map(([v, x]) => `<button class="chip tg${AF[k].has(v) ? " pri" : ""}" data-afk="${k}" data-afv="${esc(v)}">${esc(x)}</button>`).join("")}</div></div>`; };
     const az = `<div class="fbar${fOpen ? "" : " hid"}"><div class="az">${LETTERS.map(l => `<button class="chip ${l === allLetter ? "pri" : ""}" data-letter="${l}">${l}</button>`).join("")}</div>
-      ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
+      ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"], ["h", "כל הנטיות (כ-470 אלף צורות)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
       <div class="chips">${sel("aftnk", [["", "תנ\"ך: הכל"], ["1", "נמצאת בתנ\"ך"], ["0", "לא נמצאת בתנ\"ך"]], AF.tnk)}${sel("afname", [["", "שמות: הכל"], ["p", "שמות בני אדם"], ["x", "בלי שמות בני אדם"]], AF.name)}</div><p class="note">אפשר לבחור כמה אפשרויות יחד — מוצגות המילים שמתאימות לאחת מהן. לחיצה נוספת מבטלת.</p></div>`;
     $("#out").classList.add("wide");
     $("#out").innerHTML = `<div class="allhead"><h2>כל המילים</h2><button class="ftoggle ${fOpen ? "" : "on"}" id="ftog" aria-expanded="${fOpen}">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>
