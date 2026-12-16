@@ -61,7 +61,13 @@
     side: sv('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>')
   };
   /* 3.0.0 (#66): קישור לערך אחר בתוך פירוש — [[ערך]] או "עי' ערך X" / "ראה ערך X" נעשים לחיצים */
-  const linkDef = d => esc(d).replace(/\[\[([^\]|]{1,40})\]\]/g, (m, w) => `<button class="lnk" data-go="${w}">${w}</button>`).replace(/((?:עי(?:'|׳|ין)?|ע&quot;ע|ראה|ר&#39;)\s+(?:ערך|בערך)\s+)([\u05D0-\u05EA][\u05D0-\u05EA&quot;׳״'-]{1,20})/g, (m, a, w) => `${a}<button class="lnk" data-go="${w.replace(/&quot;/g, '"')}">${w}</button>`);
+  const linkDef0 = d => esc(d).replace(/\[\[([^\]|]{1,40})\]\]/g, (m, w) => `<button class="lnk" data-go="${w}">${w}</button>`).replace(/((?:עי(?:'|׳|ין)?|ע&quot;ע|ראה|ר&#39;)\s+(?:ערך|בערך)\s+)([\u05D0-\u05EA][\u05D0-\u05EA&quot;׳״'-]{1,20})/g, (m, a, w) => `${a}<button class="lnk" data-go="${w.replace(/&quot;/g, '"')}">${w}</button>`);
+  /* 4.19.0 (#149): כל מילה בפירוש שיש לה ערך במילון — לחיצה פותחת את הערך. לא נוגע במה שכבר בתוך כפתור */
+  const wordHasEntry = w => { const n = KK.norm(w); if (n.length < 2) return false; const v = D.lookup(n); return !!(v && realS(v).length); };
+  const linkDef = d => { let inB = 0; return linkDef0(d).split(/(<[^>]*>)/).map((seg, k) => {
+    if (k % 2) { if (/^<button/.test(seg)) inB++; else if (/^<\/button/.test(seg)) inB--; return seg; }
+    return inB ? seg : seg.replace(/[\u05D0-\u05EA][\u05D0-\u05EA\u0591-\u05C7]+/g, w => wordHasEntry(w) ? `<button class="lnk wl" data-go="${w}">${w}</button>` : w);
+  }).join(""); };
   const senseCard = (r, i, best) => {
     const [nk, d, src] = r.s[i], liked = ST.likes.includes(r.n + "#" + i);
     return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}${linkDef(d)}${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
