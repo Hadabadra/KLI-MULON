@@ -412,3 +412,6 @@ section.card:has(.reader),#out:has(.reader){overflow:visible}
 .indefs{position:absolute;inset-inline-end:2.3em;top:50%;transform:translateY(-50%);border:1px solid var(--color-outline-variant);background:var(--color-surface);color:var(--color-on-surface-variant);border-radius:var(--radius-pill);padding:.15em .7em;font-family:var(--font-main);font-size:.78em;cursor:pointer;white-space:nowrap}
 .indefs[aria-pressed="true"]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
 body.compact .indefs{font-size:.72em}
+
+/* 4.21.0 (#195): שורת זכויות קטנה וקבועה בסוף כל מילה — לא מפריעה לקריאה */
+.wordcopy { margin: 1.2em 0 .2em; text-align: center; font-size: .72em; opacity: .55; color: var(--color-on-surface-variant); user-select: none; }
