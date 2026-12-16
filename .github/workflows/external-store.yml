@@ -69,6 +69,24 @@ jobs:
       - name: גרסה
         run: node -p "'${{ matrix.name }} ' + require('./ext/${{ matrix.dir }}/manifest.json').version"
       - name: ולידציה, קיפול ופרסום
+        id: pub
+        continue-on-error: true
+        timeout-minutes: 6
+        uses: Otzaria/otzaria-plugin-validator@v1
+        with:
+          path: ext/${{ matrix.dir }}
+          otzaria-user: ${{ secrets.OTZARIA_USER }}
+          otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          publish: 'auto'
+          force: ${{ github.event.inputs.force || false }}
+          reports-consent: 'true'
+          screenshots: ${{ matrix.shots || '' }}
+      # התחברות לחנות נכשלת לפעמים כשכמה פרסומים רצים יחד ("fetch failed" / "session ריק") — ניסיון חוזר אחד אחרי המתנה
+      - name: המתנה לפני ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
+        run: sleep 120
+      - name: ולידציה, קיפול ופרסום — ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
         timeout-minutes: 6
         uses: Otzaria/otzaria-plugin-validator@v1
         with:

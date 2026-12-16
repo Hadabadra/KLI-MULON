@@ -38,6 +38,24 @@ jobs:
           cp -r manifest.json index.html background.html css js data icon shared dist/plugin/
           node -p "'לשון הקודש ' + require('./dist/plugin/manifest.json').version"
       - name: ולידציה, קיפול ופרסום
+        id: pub
+        continue-on-error: true
+        timeout-minutes: 6
+        uses: Otzaria/otzaria-plugin-validator@v1
+        with:
+          path: dist/plugin
+          otzaria-user: ${{ secrets.OTZARIA_USER }}
+          otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          publish: 'auto'
+          force: ${{ github.event.inputs.force || false }}
+          screenshots: 'store-screenshots/01.png,store-screenshots/02.png'
+          reports-consent: 'true'
+      # התחברות לחנות נכשלת לפעמים כשכמה פרסומים רצים יחד ("fetch failed" / "session ריק") — ניסיון חוזר אחד אחרי המתנה
+      - name: המתנה לפני ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
+        run: sleep 120
+      - name: ולידציה, קיפול ופרסום — ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
         timeout-minutes: 6
         uses: Otzaria/otzaria-plugin-validator@v1
         with:
