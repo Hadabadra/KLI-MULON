@@ -269,7 +269,7 @@
       (isAcr ? "" : `<div id="libhits"></div>`) +
       
       (same.length ? chipRow("מאותו שורש", same.map(x => x.title)).replace(/<\/div><\/div>$/, `<button class="chip pri" data-root="${esc(root)}">כל המילים מהשורש ←</button></div></div>`) : "") + chipRow("מילים דומות", sim.map(x => x.title)) +
-      `<div class="pager">${nb.prev ? chip(nb.prev.title, "", "") .replace(">", ">→ ") : "<span></span>"}${nb.next ? chip(nb.next.title).replace(">", ">← ") : ""}</div>`;
+      `<div class="pager">${nb.prev ? chip(nb.prev.title, "", "") .replace(">", ">→ ") : "<span></span>"}${nb.next ? chip(nb.next.title).replace(">", ">← ") : ""}</div>` + `<p class="wordcopy">© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא · Hadabadra</p>`; /* 4.21.0 (#195) */
     if (!isAcr) fillLibHits(r.title.replace(/[^\u05D0-\u05EA ]/g, ""), $("#libhits")); radakMark(); relMark(r); { const nw = KK.norm(r.title); if (isAcr || isAram || !(r.s || []).length) otzDict(nw, $("#otzd")); if (isName(r.n)) otzBio(nw, $("#otzb")); else if (isAcr || D.get(r.n) && (r.s || []).some(x => /אישים|ראשי תיבות/.test(x[2] || ""))) otzBio(r.title, $("#otzb"), true); /* 2.9.2: גם ר"ת של אדם (רמב"ם) — רק בהתאמה מדויקת לכינוי */ } /* 2.9.0 */
     document.querySelectorAll("[data-vq]").forEach(verseQuote);
     $("#out").scrollTop = 0; window.scrollTo(0, 0);
@@ -833,6 +833,12 @@
      ${window.HBFinal && HBFinal.pauseHtml ? `<section class="card hbpause">${HBFinal.pauseHtml()}</section>` : ""}
      <section class="card"><h3>מה התוסף עושה</h3><dl class="feat">${feat.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
      <section class="card"><h3>במספרים</h3><p>${n(D.keys.length)} ערכים עם פירוש · ${n(D.lex && D.lex._hs().size)} צורות עבריות בכל הנטיות · ${n(D.lex && D.lex._tnk().size)} צורות בתנ"ך · ${n(allWords().length)} מילים בסך הכל${RMETA ? " · " + n(RMETA.size) + " שורשים" : ""}</p></section>
+     <section class="card" id="kkbook"><h3>📖 ״לשון הקודש״ כספר בחלונית המפרשים</h3>
+       <p>זה <b>קובץ נפרד</b> ואינו יורד עם התוסף. הוא מוסיף לאוצריא ספר בשם ״לשון הקודש על &lt;ספר&gt;״, שמופיע בחלונית המפרשים ליד כל פסוק שיש בו מילה מפורשת.</p>
+       <ol><li>מורידים את הקובץ <code>leshon-hakodesh.db</code> — <button class="chip pri" data-url="https://github.com/Hadabadra/KLI-MULON/releases/latest/download/leshon-hakodesh.db">הורדה ישירה של הגרסה העדכנית ↗</button></li>
+       <li>באוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← מצרפים את הקובץ.</li>
+       <li>פותחים פסוק, ובחלונית המפרשים מופיע ״לשון הקודש״.</li></ol>
+       <p class="note">דורש אוצריא 0.9.99 ומעלה (באוצריא 0.9.98 האפשרות הזו עדיין לא קיימת). הקובץ מתעדכן בכל גרסה — הקישור תמיד מוריד את האחרון. אין בו את כל המילון, רק פירושים שנכתבו בתוסף למילה עצמה וכשהניקוד בפסוק זהה.</p></section>
      <section class="card"><h3>מקורות</h3><p>ההגדרות, הנרדפים וראשי התיבות — ממאגר המילון של פרויקט כליקודש (KleiKodeshProject); המקור של כל הגדרה מצוין בערך. רשימות מילים נוספות: מילוג, ויקימילון והאקדמיה ללשון (המילים בלבד). קישורי הכרטסות — לפי שמות הערכים של "עינים למקרא".</p>
      <p class="note"><b>שימו לב:</b> המאגר עדיין בסינון, וייתכנו בו ערכים לא מילוניים, הגדרות כפולות או חסרות. השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.</p></section>
      ${window.AchatPromo ? AchatPromo.aboutHtml() : ""}
