@@ -70,7 +70,10 @@
   }).join(""); };
   const senseCard = (r, i, best) => {
     const [nk, d, src] = r.s[i], liked = ST.likes.includes(r.n + "#" + i);
-    return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}${linkDef(d)}${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
+    const rdk = /ספר השרשים/.test(src || ""), hmc = /אנצ׳ תורנית/.test(src || "");
+    /* 4.22.0 (#201 #196 #199): לשון ספר השרשים היא קטע מקוצר מדברי הרד״ק — מוצגת כציטוט עם הסבר; ״אנצ׳ תורנית״ — אין פירוש מקומי, רק הפניה לערך */
+    const body = rdk ? `<span class="note">לשון הרד״ק בקיצור (כפי שהיא בראש הערך בספר השרשים):</span> ״${linkDef(d)}״` : hmc ? `<span class="note">אין כאן פירוש — יש ערך בשם הזה באנציקלופדיה התורנית${/—/.test(d) ? " (בתחום: " + esc(d.split("—").slice(1).join("—").trim()) + ")" : ""}. לקריאת הערך — הכפתור 📘 למטה.</span>` : linkDef(d);
+    return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}${body}${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
       <button class="ib" data-rep="${i}" title="תיקון או דיווח על הפירוש הזה דווקא" aria-label="תיקון או דיווח על הפירוש הזה דווקא">${IC.down}</button>
       <button class="ib ${liked ? "on" : ""}" data-like="${i}" title="הגדרה טובה" aria-label="הגדרה טובה">${IC.up}</button></div></div>`;
   };
@@ -270,7 +273,7 @@
       
       (same.length ? chipRow("מאותו שורש", same.map(x => x.title)).replace(/<\/div><\/div>$/, `<button class="chip pri" data-root="${esc(root)}">כל המילים מהשורש ←</button></div></div>`) : "") + chipRow("מילים דומות", sim.map(x => x.title)) +
       `<div class="pager">${nb.prev ? chip(nb.prev.title, "", "") .replace(">", ">→ ") : "<span></span>"}${nb.next ? chip(nb.next.title).replace(">", ">← ") : ""}</div>` + `<p class="wordcopy">© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא · Hadabadra</p>`; /* 4.21.0 (#195) */
-    if (!isAcr) fillLibHits(r.title.replace(/[^\u05D0-\u05EA ]/g, ""), $("#libhits")); radakMark(); relMark(r); { const nw = KK.norm(r.title); if (isAcr || isAram || !(r.s || []).length) otzDict(nw, $("#otzd")); if (isName(r.n)) otzBio(nw, $("#otzb")); else if (isAcr || D.get(r.n) && (r.s || []).some(x => /אישים|ראשי תיבות/.test(x[2] || ""))) otzBio(r.title, $("#otzb"), true); /* 2.9.2: גם ר"ת של אדם (רמב"ם) — רק בהתאמה מדויקת לכינוי */ } /* 2.9.0 */
+    if (!isAcr) fillLibHits(r.title.replace(/[^\u05D0-\u05EA ]/g, ""), $("#libhits")); radakMark(); relMark(r); bookMark(r); { const nw = KK.norm(r.title); if (isAcr || isAram || !(r.s || []).length) otzDict(nw, $("#otzd")); if (isName(r.n)) otzBio(nw, $("#otzb")); else if (isAcr || D.get(r.n) && (r.s || []).some(x => /אישים|ראשי תיבות/.test(x[2] || ""))) otzBio(r.title, $("#otzb"), true); /* 2.9.2: גם ר"ת של אדם (רמב"ם) — רק בהתאמה מדויקת לכינוי */ } /* 2.9.0 */
     document.querySelectorAll("[data-vq]").forEach(verseQuote);
     $("#out").scrollTop = 0; window.scrollTo(0, 0);
   }
@@ -647,6 +650,7 @@
      <section class="card"><h3>תצוגה</h3>
       ${opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
       ${opt("מצב קומפקטי", "סרגלים, כותרות ואריחים צפופים יותר — למסכים קטנים", sw("s-cmp", ST.compact))}
+      ${opt("הפירושים כרשימה", "במקום אריחים: כל פירוש בשורה, והמקור לידו משמאל (#202)", sw("s-lst", ST.listView))}
       ${opt("גודל גופן", "", seg("s-fs", [[90, "קטן"], [100, "רגיל"], [115, "גדול"], [130, "גדול מאוד"]], ST.fs || 100))}
       ${opt("חיפוש בספרי הדקדוק לפי שורש", "כבוי: רק הצורה המדויקת. פועל: גם צורות אחרות של השורש שבמילון (איטי יותר)", sw("s-groot", ST.gramRoot))}
       ${opt("הצעת כתיב מלא / חסר", "בערך מוצגות גם צורות בכתיב אחר שקיימות במילון (משל / מושל)", sw("s-plene", ST.plene !== false))}
@@ -686,6 +690,7 @@
     $("#nak-copy").onclick = () => { copyText(KKNakdan.FORUM); call("ui.showMessage", { message: "הקישור הועתק" }); };
     KKNakdan.scan(true).then(p => { const el = $("#nak-st"); if (el) el.textContent = p ? "🟢 הנקדן מחובר" : "⚪ הנקדן לא מחובר — המילון פועל כרגיל"; });
     $("#s-cmp").onchange = e => { ST.compact = e.target.checked; applyFs(); save(); };
+    $("#s-lst").onchange = e => { ST.listView = e.target.checked; applyFs(); save(); };
     $("#s-noacr").onchange = e => { ST.noAcr = e.target.checked; save(); };
     $("#s-fopen").onchange = e => { ST.fOpen = e.target.checked; fOpen = ST.fOpen; save(); };
   }
@@ -926,9 +931,22 @@
       if (w && (I.get(w) || []).length < 120) add(w); }
     const back = I.get(r.n) || []; if (back.length && back.length < 60) back.forEach(add);
     return out.slice(0, 18); }
+  /* 4.22.0 (#200): המילה היא שם של ספר בספריית אוצריא — כפתור לפתיחת הספר */
+  async function bookMark(r) {
+    try {
+      const want = KK.norm(r.title); if (want.length < 3) return;
+      const f = await call("library.findBooks", { query: r.title, limit: 10 }); if (!cur || cur !== r) return;
+      const list = (f && f.success && Array.isArray(f.data) ? f.data : []).filter(x => KK.norm(String(x.title || "").replace(/^ספר /, "")) === want.replace(/^ספר /, "")).slice(0, 3);
+      if (!list.length || $("#bookw")) return;
+      const html = `<div class="row" id="bookw"><b>ספר בספרייה</b><div class="chips">${list.map(x => `<button class="chip" data-openlib="${esc(x.bookId || x.title)}">📖 ${esc(x.title)}${x.author ? " — " + esc(x.author) : ""} ↗</button>`).join("")}</div></div>`;
+      const at = $("#out .hero"); if (at) at.insertAdjacentHTML("afterend", html);
+    } catch (_) {}
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-openlib]"); if (!b) return; call("reader.openBook", { bookId: b.dataset.openlib, index: 0 }); });
   function relMark(r) { setTimeout(() => { if (!cur || cur !== r || mode !== "word" || $("#relw")) return; const a = relWords(r).filter(t => KK.norm(t) !== r.n); if (!a.length) return;
     const html = `<div class="row" id="relw"><b>ערכים קשורים</b><div class="chips">${a.map(t => `<button class="chip" data-go="${esc(t)}">${esc(t)}</button>`).join("")}</div><span class="note">מילים שמוזכרות בפירוש הערך, ומילים שבפירושן מוזכר הערך.</span></div>`;
-    const at = $("#out .senses") || $("#libhits"); if (at) at.insertAdjacentHTML("afterend", html); }, 30); }
+    /* 4.22.0 (#198): אחרי *כל* הפירושים (המילון והמכלול יחד), לא ביניהם */
+    const ss = document.querySelectorAll("#out .senses"), at = ss.length ? ss[ss.length - 1] : $("#libhits"); if (at) at.insertAdjacentHTML("afterend", html); }, 30); }
   function report(r, i) {
     if (!r || (i >= 0 && !r.s[i])) return; const [nk, d, src] = i >= 0 ? r.s[i] : ["", "הוספת פירוש חדש או תיקון לערך", ""];
     const m = document.createElement("div"); m.className = "modal";
@@ -1140,7 +1158,7 @@
     else if (e.key === "Escape") { sugList = []; renderSug(); }
   });
 
-  function applyFs() { document.documentElement.style.fontSize = (ST.fs || 100) + "%"; document.body.classList.toggle("compact", !!ST.compact); hdr(); }
+  function applyFs() { document.documentElement.style.fontSize = (ST.fs || 100) + "%"; document.body.classList.toggle("compact", !!ST.compact); document.body.classList.toggle("listview", !!ST.listView); hdr(); }
   /* גובה הכותרת הצמודה — כדי שתוכן העניינים וסרגל הספר ייצמדו מתחתיה */
   function hdr() { const h = document.querySelector("header"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); }
   window.addEventListener("resize", hdr);

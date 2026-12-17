@@ -415,3 +415,8 @@ body.compact .indefs{font-size:.72em}
 
 /* 4.21.0 (#195): שורת זכויות קטנה וקבועה בסוף כל מילה — לא מפריעה לקריאה */
 .wordcopy { margin: 1.2em 0 .2em; text-align: center; font-size: .72em; opacity: .55; color: var(--color-on-surface-variant); user-select: none; }
+/* 4.22.0 (#202): הפירושים כרשימה — שורה לכל פירוש, המקור משמאל */
+body.listview .senses{display:flex;flex-direction:column;gap:.3em}
+body.listview .senses .sense{display:flex;align-items:flex-start;gap:.6em;padding:.35em .6em}
+body.listview .senses .sense .sbody{flex:1;display:flex;flex-wrap:wrap;gap:.2em .8em;align-items:baseline}
+body.listview .senses .sense .sbody .src{margin-inline-start:auto;font-size:.82em}
