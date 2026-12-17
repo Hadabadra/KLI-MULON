@@ -631,6 +631,20 @@
     $("#out").innerHTML = `<h2>מועדפים</h2>` + (items.length ? `<p><button class="chip" id="favexp">⬇ ייצוא מועדפים</button></p><p class="note">הגדרות שסימנתם <i class=oi data-i=thumb></i>. לחיצה על הכותרת פותחת את הערך.</p><div class="senses">${items.map(x =>
       `<div class="sense"><button class="chip pri" data-go="${esc(x.r.title)}">${esc(x.r.title)}</button><div class="sbody">${esc(x.r.s[x.i][1])}</div><div class="tb"><button class="ib on" data-unfav="${esc(x.k)}" title="הסר ממועדפים" aria-label="הסר ממועדפים">${IC.up}</button></div></div>`).join("")}</div>`
       : `<p class="hint">עדיין אין מועדפים. לחצו <i class=oi data-i=thumb></i> על הגדרה כדי לשמור אותה כאן.</p>`);
+    /* 4.23.0 (#202): ייצוא רשימת מילים — עד 10 מילים נבחרות, או כל המילים שמתחילות באות מסוימת; עם הפירושים, קישורי הורדה וזכויות */
+    $("#out").insertAdjacentHTML("beforeend", `<section class="card"><h3>ייצוא רשימת מילים</h3><p class="note">כתבו עד 10 מילים (מופרדות ברווח או בפסיק), או בחרו אות — וייווצר קובץ עם הפירושים.</p><input id="wlw" type="search" placeholder="למשל: אהבה, שלום, ברכה"> <select id="wll"><option value="">— או אות —</option>${[..."אבגדהוזחטיכלמנסעפצקרשת"].map(c => `<option>${c}</option>`).join("")}</select> <button class="chip pri" id="wlgo">⬇ ייצוא</button></section>`);
+    $("#wlgo").onclick = () => exportWordList($("#wlw").value, $("#wll").value);
+  }
+  function exportWordList(words, letter) {
+    let keys;
+    if (letter) keys = D.keys.filter(k => KK.norm(k).startsWith(letter) && realS(D.map.get(k)).length).sort((a, b) => a.localeCompare(b, "he"));
+    else keys = String(words || "").split(/[\s,،;]+/).map(w => w.trim()).filter(Boolean).slice(0, 10).map(w => { const r = D.find ? D.find(w) : D.get(w); return r ? r.title : w; });
+    if (!keys.length) return call("ui.showMessage", { message: letter ? "לא נמצאו מילים באות זו" : "כתבו מילה אחת לפחות (עד 10)" });
+    const body = keys.map(k => { const r = D.get(k); const ss = r && r.s ? r.s.filter(x => x && x[1]) : []; return `<h3>${esc(r ? r.title : k)}</h3>` + (ss.length ? `<ol>${ss.map(x => `<li>${esc(x[1])}${x[2] ? ` <small>[${esc(x[2])}]</small>` : ""}</li>`).join("")}</ol>` : `<p><i>לא נמצא פירוש במילון.</i></p>`); }).join("");
+    const title = letter ? `מילים באות ${letter}` : "רשימת מילים";
+    const credit = esc((window.HB_CREDIT && HB_CREDIT.line1) || "© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא מאת Hadabadra (חד בדרא).");
+    const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>${title} — לשון הקודש</title></head><body style="font-family:David,serif;max-width:50em;margin:2em auto"><h1>${title} — לשון הקודש</h1><p>${keys.length.toLocaleString("he")} מילים</p>${body}<hr><p>${credit}</p><p>הורדת התוסף: <a href="${LINKS.gh}">GitHub</a> · <a href="${LINKS.store}">חנות התוספים של אוצריא</a></p></body></html>`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + html], { type: "text/html;charset=utf-8" })); a.download = letter ? `leshon-hakodesh-${letter}.html` : "leshon-hakodesh-words.html"; document.body.appendChild(a); a.click(); a.remove();
   }
   function showHist() {
     $("#out").classList.add("wide"); $("#out").innerHTML = ST.hist.length ? `<div class="allhead"><h2>היסטוריה</h2><button class="chip" id="clrh">נקה היסטוריה</button></div><div class="tiles">${ST.hist.map(t => { const r = D.find(t); return `<button class="tile" data-go="${esc(t)}"><b>${esc(t)}</b><small>${esc(r ? (r.s[0] || [])[1] || "" : "")}</small></button>`; }).join("")}</div>` : `<p class="hint">אין היסטוריה עדיין.</p>`;
