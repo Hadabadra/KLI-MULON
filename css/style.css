@@ -420,3 +420,12 @@ body.listview .senses{display:flex;flex-direction:column;gap:.3em}
 body.listview .senses .sense{display:flex;align-items:flex-start;gap:.6em;padding:.35em .6em}
 body.listview .senses .sense .sbody{flex:1;display:flex;flex-wrap:wrap;gap:.2em .8em;align-items:baseline}
 body.listview .senses .sense .sbody .src{margin-inline-start:auto;font-size:.82em}
+
+/* 4.25.0 (#211): רשימת המילים כטבלה ותצוגה מקדימה בצד */
+.tiles.wl-table{display:block}
+.tiles.wl-table .tile{display:grid;grid-template-columns:minmax(7em,14em) 1fr;gap:.8em;align-items:baseline;border-radius:0;border-width:0 0 1px;padding:.35em .6em;transform:none}
+.tiles.wl-table .tile small{max-height:none;font-size:.9em}
+.tiles.wl-table .tile.on{background:var(--color-secondary-container)}
+.wlsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(16em,24em);gap:1em;align-items:start}
+.wlprev{position:sticky;top:.5em;max-height:40em;overflow:auto;background:var(--color-surface-container-low);border:1px solid var(--color-outline-variant);border-radius:var(--radius-md);padding:.8em}
+@media (max-width:50em){.wlsplit{grid-template-columns:1fr}.wlprev{position:static}}
