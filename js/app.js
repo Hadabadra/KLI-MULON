@@ -26,7 +26,7 @@
   function fbAggPending() { const sent = new Set(ST.fbSent || []); return [...ST.likes.map(k => ["✓", k]), ...(ST.dislikes || []).map(k => ["✗", k])].filter(([m, k]) => !sent.has(m + k)); }
   async function sendFbAgg(manual) {
     const P = fbAggPending(); if (!P.length) { if (manual) call("ui.showMessage", { message: "אין סימונים חדשים לשליחה." }); return 0; }
-    const lines = P.slice(0, 200).map(([m, k]) => { const [n, i] = k.split("#"), r = D.get(n), s = r && r.s && r.s[+i]; return `${m} ${r ? r.title : n} — ${s ? String(s[1]).slice(0, 120) : "(הגדרה " + i + ")"}${s && s[2] ? " [" + s[2] + "]" : ""}`; });
+    const lines = P.slice(0, 200).map(([m, k]) => { const [n, i] = k.split("#"), r = D.get(n), s = r && r.s && r.s[+i]; return `${m} ${r ? r.title : n} — ${s ? String(s[1]).slice(0, 120) : ((ST.fbTxt || {})[k] || (+i < 0 ? "(פירוש שאינו מהמילון — פירוש קצר / מאגר חיצוני)" : "(הגדרה " + i + ")"))}${s && s[2] ? " [" + s[2] + "]" : ""}`; });
     const details = `סיכום סימוני הגדרות (✓ טובה / ✗ לא מתאימה) — ${P.length} סימונים חדשים\n` + lines.join("\n") + `\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
     const r = await call("feedback.report", { details, reportType: "content" });
     ST.fbLast = Date.now();
@@ -709,7 +709,7 @@
     $("#s-fopen").onchange = e => { ST.fOpen = e.target.checked; fOpen = ST.fOpen; save(); };
   }
   /* 2.2.0: "מילים" — כל המילים מכל המאגרים, עם סינון לפי אות, מקור, הופעה בתנ"ך ומקור ההגדרה */
-  let ALLW = null; const AF = { src: new Set(["d"]), tnk: "", def: new Set(), name: "", acr: new Set() }; /* 2.9.0: בחירה מרובה בלחיצה (src/def/acr) */ const isAcrW = w => /"/.test(w) || !!(D.get(w) && D.get(w).s.some(x => /ראשי תיבות/.test(x[2] || ""))); let NAMES = null; const isName = w => { if (!NAMES) { NAMES = new Set(); const M = window.MH_INDEX || {}; for (const g of ["people", "amoraim"]) for (const ns of M[g] || []) for (const x of ns) NAMES.add(KK.norm(String(x).replace(/\s*\(.*\)\s*/g, ""))); } return NAMES.has(w); }; /* 2.5.0: מסנן שמות בני אדם (לפי ערכי האישים והתנאים והאמוראים של עינים למקרא) */ /* 2.4.0: ברירת המחדל — ערכים עם פירוש בלבד; שאר המאגרים בסינון */
+  let ALLW = null; const AF = { src: new Set(["d", "a", "g", "w"]), /* 4.24.0 (#210): ברירת המחדל — כל המקורות, כדי שמילה כמו ״אבידה״ (ממילוג/ויקימילון) תופיע */ tnk: "", def: new Set(), name: "", acr: new Set() }; /* 2.9.0: בחירה מרובה בלחיצה (src/def/acr) */ const isAcrW = w => /"/.test(w) || !!(D.get(w) && D.get(w).s.some(x => /ראשי תיבות/.test(x[2] || ""))); let NAMES = null; const isName = w => { if (!NAMES) { NAMES = new Set(); const M = window.MH_INDEX || {}; for (const g of ["people", "amoraim"]) for (const ns of M[g] || []) for (const x of ns) NAMES.add(KK.norm(String(x).replace(/\s*\(.*\)\s*/g, ""))); } return NAMES.has(w); }; /* 2.5.0: מסנן שמות בני אדם (לפי ערכי האישים והתנאים והאמוראים של עינים למקרא) */ /* 2.4.0: ברירת המחדל — ערכים עם פירוש בלבד; שאר המאגרים בסינון */
   const BLOCKW = ["אונגליון", "אוונגליון"];
   function allWords() {
     if (ALLW) return allWordsH(); const m = new Map(), add = (w, c) => { w = KK.norm(w); if (!w || /[ "'״׳\-]/.test(w) || w.length < 2 || (c !== "d" && /^(.)\1+$/.test(w))) return; const o = m.get(w) || ""; if (!o.includes(c)) m.set(w, o + c); };
@@ -1117,9 +1117,9 @@
     if (t.dataset.mhg) openMh(t.dataset.mhg, t.dataset.mhn);
     else if (t.dataset.rdk) openLibTerm("radak", KK.refinal(t.dataset.rdk));
     else if (t.dataset.addw !== undefined) addEntry(t.dataset.addw);
-    else if (t.dataset.rep !== undefined) { const k = cur.n + "#" + t.dataset.rep; if (!(ST.dislikes || []).includes(k)) { ST.dislikes = [...(ST.dislikes || []), k]; save(); } report(cur, +t.dataset.rep); }
+    else if (t.dataset.rep !== undefined) { const k = cur.n + "#" + t.dataset.rep; const _sb = t.closest(".sense") && t.closest(".sense").querySelector(".sbody"); if (_sb) { ST.fbTxt = ST.fbTxt || {}; ST.fbTxt[k] = _sb.textContent.trim().slice(0, 140); } /* 4.24.0 (#209): טקסט הפירוש לסיכום, גם לפירוש שאינו מהמילון */ if (!(ST.dislikes || []).includes(k)) { ST.dislikes = [...(ST.dislikes || []), k]; save(); } report(cur, +t.dataset.rep); }
     else if (t.dataset.copy !== undefined) { const s = cur.s[+t.dataset.copy]; copyText(`${cur.title}: ${s[1]}`); }
-    else if (t.dataset.like !== undefined) { const k = cur.n + "#" + t.dataset.like; ST.likes = ST.likes.includes(k) ? ST.likes.filter(x => x !== k) : [...ST.likes, k]; save(); t.classList.toggle("on"); }
+    else if (t.dataset.like !== undefined) { const k = cur.n + "#" + t.dataset.like; const _sb = t.closest(".sense") && t.closest(".sense").querySelector(".sbody"); if (_sb) { ST.fbTxt = ST.fbTxt || {}; ST.fbTxt[k] = _sb.textContent.trim().slice(0, 140); } /* 4.24.0 (#209): טקסט הפירוש לסיכום, גם לפירוש שאינו מהמילון */ ST.likes = ST.likes.includes(k) ? ST.likes.filter(x => x !== k) : [...ST.likes, k]; save(); t.classList.toggle("on"); }
     else if (t.dataset.unfav) { ST.likes = ST.likes.filter(x => x !== t.dataset.unfav); save(); showFav(); }
     else if (t.dataset.open) { e.preventDefault(); const o = JSON.parse(t.dataset.open); call("reader.openBook", { id: o.id, bookId: o.bookId, type: o.type, index: o.index, searchQuery: o.q }); }
     else if (t.id === "osearch") call("reader.openSearchTab", { query: cur.title.replace(/[^\u05D0-\u05EA ]/g, ""), autoSearch: true });
