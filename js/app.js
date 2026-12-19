@@ -1422,7 +1422,8 @@
     const n = KK.norm(t); if (n && n.split(" ").length <= ST.maxWords) { const r = D.find(n); if (!(cur && r && cur.n === r.n)) applySel(raw); }
   }, 300);
   function go(word, words, raw) { if (!word) return; EXPLT = Date.now(); { const w = $("#welc"); if (w) w.remove(); } if (Array.isArray(words) && words.length > 1) { selWords = words; selCtx = { raw: raw || "", words }; $("#q").value = word; return showCombined(words, raw); } selWords = Array.isArray(words) ? words : []; selCtx = { raw: raw || "", words: selWords.length ? selWords : [word] }; $("#q").value = word; lookup(word); }
-  if (O) {
+  if (O && window.KLI_EMBED) O.on("theme.changed", theme); /* 4.26.0: בהטמעה — בלי מאזינים לקורא (עינים למקרא מטפל בהם) */
+  else if (O) {
     O.on("plugin.boot", p => { if (p && p.theme) theme(p.theme); else call("app.getTheme").then(r => r && r.success && theme(r.data)); const prm = p && (p.param || p.params); if (prm && prm.word) go(prm.word, prm.words, prm.raw); else { const rs = p && p.restore && p.restore.state; if (rs && (rs.word || rs.mode)) { RESTORE = rs; if (LOADED) setTimeout(applyRestore, 50); } } });
     O.on("theme.changed", theme);
     O.on("reader.selection_changed", fromSel);
@@ -1488,5 +1489,16 @@
     setTimeout(() => call("feedback.report", { reportType: "crash", details: `שגיאה בתוסף לשון הקודש ${window.KK_VERSION || ""}\n${String(msg).slice(0, 400)}\n${String(stk || "").slice(0, 1500)}\nמצב: ${mode}` }), 1500); };
   window.addEventListener("error", e => onCrash(e.message, e.error && e.error.stack));
   window.addEventListener("unhandledrejection", e => onCrash(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack));
+  /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
+  const GL = new Map();
+  window.KLI_API = {
+    ready: () => !!LOADED,
+    gloss(word) { const n = KK.norm(String(word || "")); if (!n || n.length < 2) return null; if (GL.has(n)) return GL.get(n);
+      let out = null; try { const r = D.get(n); if (r) { const fs = firstSense(r); let d = fs ? fs[1] : ""; if (!d) { const m = minDef(r); d = m ? m.d : ""; } if (d && !/^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d)) out = { title: r.title || n, d: String(d) }; } } catch (e) { }
+      GL.set(n, out); return out; },
+    go(word, raw) { go(word, null, raw || ""); },
+    page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); },
+    full(on) { document.documentElement.classList.toggle("kli-full", !!on); }
+  };
   load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
 })();
