@@ -429,3 +429,11 @@ body.listview .senses .sense .sbody .src{margin-inline-start:auto;font-size:.82e
 .wlsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(16em,24em);gap:1em;align-items:start}
 .wlprev{position:sticky;top:.5em;max-height:40em;overflow:auto;background:var(--color-surface-container-low);border:1px solid var(--color-outline-variant);border-radius:var(--radius-md);padding:.8em}
 @media (max-width:50em){.wlsplit{grid-template-columns:1fr}.wlprev{position:static}}
+
+/* 4.26.0 (#216): מילים וקישורים — רשימה פשוטה של קישורים במקום כפתורי אליפסה (פעולה ראשית נשארת כפתור); פס דקיק בין קטגוריה לקטגוריה */
+#out .chips>.chip:not(.pri):not(.zero){border:0;background:none;border-radius:0;padding:.05em .1em;color:var(--color-primary);box-shadow:none;font-weight:500}
+#out .chips>.chip:not(.pri):not(.zero):hover{background:none;border:0;text-decoration:underline;transform:none;box-shadow:none}
+#out .chips>.chip[data-go].pri{background:none;border:0;color:var(--color-primary);font-weight:700;padding:.05em .1em}
+#out .chips>.chip:not(.pri):not(:last-child)::after{content:"·";color:var(--color-on-surface-variant);margin-inline-start:.55em;display:inline-block;text-decoration:none}
+#out .row+.row,#out .row+.gh,#out .senses+.row{border-top:1px solid var(--color-outline-variant);padding-top:.6em}
+.kli-embed #modes{display:none}
