@@ -1564,7 +1564,7 @@
   /* 4.27.0 (#222): בהטמעה בתוך עינים למקרא — הודעות postMessage (גישה ישירה בין מסגרות חסומה באוצריא) */
   window.addEventListener("message", ev => { const m = ev.data; if (!m || !m.__kli || m.t === "ready" || m.re) return; const reply = o => { try { (ev.source || parent).postMessage(Object.assign({ __kli: 1, re: 1, id: m.id, t: m.t }, o), "*"); } catch (e) { } };
     try {
-      if (m.t === "gloss") reply({ res: (m.words || []).map(w => window.KLI_API.gloss(w)) });
+      if (m.t === "gloss") reply({ res: (m.words || []).map(x => typeof x === "string" ? glossSmart(x, x, m.exact, m.aram) : glossSmart(x.w, x.r, m.exact, m.aram)) });
       else if (m.t === "go") { window.KLI_API.go(m.word, m.raw); reply({}); }
       else if (m.t === "page") { window.KLI_API.page(m.m); reply({}); }
       else if (m.t === "full") { window.KLI_API.full(m.on); reply({}); }
