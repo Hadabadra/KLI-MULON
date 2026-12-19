@@ -139,7 +139,7 @@
       var go = function () {
         if (opts.mount) { HBFinal.mount(opts.mount); setInterval(function () { HBFinal.mount(opts.mount); }, 1500); }
         sget(KEY_LAST).then(function (last) {
-          if (last && cmp(cfg.version, last) > 0 && opts.whatsNew !== false) HBFinal.showWhatsNew(last);
+          if (last && cmp(cfg.version, last) > 0 && opts.whatsNew !== false && !window.KLI_EMBED) HBFinal.showWhatsNew(last);
           if (!last || cmp(cfg.version, last) !== 0) sset(KEY_LAST, cfg.version);
         });
       };
