@@ -1497,7 +1497,8 @@
       let out = null; try { const r = D.get(n); if (r) { const fs = firstSense(r); let d = fs ? fs[1] : ""; if (!d) { const m = minDef(r); d = m ? m.d : ""; } if (d && !/^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d)) out = { title: r.title || n, d: String(d) }; } } catch (e) { }
       GL.set(n, out); return out; },
     go(word, raw) { go(word, null, raw || ""); },
-    page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); }
+    page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); },
+    full(on) { document.documentElement.classList.toggle("kli-full", !!on); }
   };
   load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
 })();

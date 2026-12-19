@@ -436,4 +436,4 @@ body.listview .senses .sense .sbody .src{margin-inline-start:auto;font-size:.82e
 #out .chips>.chip[data-go].pri{background:none;border:0;color:var(--color-primary);font-weight:700;padding:.05em .1em}
 #out .chips>.chip:not(.pri):not(:last-child)::after{content:"·";color:var(--color-on-surface-variant);margin-inline-start:.55em;display:inline-block;text-decoration:none}
 #out .row+.row,#out .row+.gh,#out .senses+.row{border-top:1px solid var(--color-outline-variant);padding-top:.6em}
-.kli-embed #modes{display:none}
+.kli-embed:not(.kli-full) #modes{display:none}
