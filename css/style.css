@@ -437,3 +437,25 @@ body.listview .senses .sense .sbody .src{margin-inline-start:auto;font-size:.82e
 #out .chips>.chip:not(.pri):not(:last-child)::after{content:"·";color:var(--color-on-surface-variant);margin-inline-start:.55em;display:inline-block;text-decoration:none}
 #out .row+.row,#out .row+.gh,#out .senses+.row{border-top:1px solid var(--color-outline-variant);padding-top:.6em}
 .kli-embed:not(.kli-full) #modes{display:none}
+
+/* 4.27.0 (#222): פירושים — אריחים זה ליד זה (קבוצות בעמודות); טבלה נקייה; כפתורי תצוגה/סינון ליד ההסבר */
+.sgrps{display:flex;flex-wrap:wrap;gap:.8em;align-items:flex-start}
+.sgrp{flex:1 1 16em;min-width:0}
+.sgrp>.senses{grid-template-columns:repeat(auto-fill,minmax(13em,1fr))}
+body.listview .sgrps{display:block}
+body.listview .senses .sense{background:none;border-width:0 0 1px;border-radius:0;box-shadow:none;transform:none;animation:none}
+.tiles.wl-table .wlt{width:100%;border-collapse:collapse;font-size:.95em}
+.wlt th{text-align:start;font-weight:600;color:var(--color-on-surface-variant);border-bottom:1px solid var(--color-outline);padding:.35em .5em;font-size:.88em}
+.wlt td{padding:.3em .5em;border-bottom:1px solid var(--color-outline-variant);vertical-align:top;color:var(--color-on-surface)}
+.wlt td.w{white-space:nowrap}.wlt td.s{color:var(--color-on-surface-variant);font-size:.85em}
+.wlt tr.tile{display:table-row;cursor:pointer;background:none;border:0;box-shadow:none;transform:none}
+.wlt tr.tile:hover td{background:var(--color-surface-container-low)}
+.wlt tr.tile.on td{background:var(--color-surface-container)}
+.ghelp.ghbar{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
+.ghelp.ghbar>button{margin:0}
+.subtabs{display:flex;gap:.2em;border-bottom:1px solid var(--color-outline-variant);margin-bottom:.8em}
+.subtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:.35em .9em;color:var(--color-on-surface-variant);cursor:pointer;font:inherit}
+.subtabs button.on{border-bottom-color:var(--color-primary);color:var(--color-on-surface);font-weight:600}
+.tiles.wl-table .wlt tr.tile{display:table-row;padding:0;border:0;border-radius:0;width:auto;grid-template-columns:none;background:none}
+.tiles.wl-table .wlt tr.tile>td{display:table-cell}
+.tiles.wl-table .wlt b{display:inline;font-weight:600}

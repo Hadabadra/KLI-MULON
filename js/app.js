@@ -17,6 +17,7 @@
     const r = await call("storage.get", { key: "settings" }); let sd = r.success ? r.data : null; if (typeof sd === "string") try { sd = JSON.parse(sd); } catch (e) { sd = null; }
     try { const l = JSON.parse(localStorage.getItem("kk-settings") || "null"); if (l && typeof l === "object" && (!sd || typeof sd !== "object" || (l._ts || 0) > (sd._ts || 0))) sd = l; } catch (e) {}
     r.data = sd; if (sd && typeof sd === "object") ST = { ...ST, ...r.data, hist: Array.isArray(r.data.hist) ? r.data.hist : [], likes: Array.isArray(r.data.likes) ? r.data.likes : [] };
+    if (!ST.lv427) { ST.listView = true; ST.lv427 = 1; } /* 4.27.0 (#222): ברירת המחדל — פירושים בשורות, המקור בסוף; אריחים בהגדרות */
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
     const h = await call("storage.get", { key: "nthHist" }); if (h.success && Array.isArray(h.data)) ST.nthHist = h.data;
     LOADED = true; applyUserDefs();
@@ -108,11 +109,11 @@
     }
     const g = { lex: [], enc: [], laaz: [], acr: [] }; for (const it of rk.items) g[it.kind].push(it.i);
     const present = Object.keys(g).filter(k => g[k].length);
-    return (present.length > 1 ? `<p class="note">לא זוהה פירוש יחיד לפי ההקשר, ולכן מוצגים כל הפירושים.</p>` : "") + present.map(k => {
+    return (present.length > 1 ? `<p class="note">לא זוהה פירוש יחיד לפי ההקשר, ולכן מוצגים כל הפירושים.</p>` : "") + `<div class="sgrps">` + present.map(k => {
       const html = grid(g[k].map(i => senseCard(r, i)).join(""));
       return k === "acr" && g[k].length > 3 ? `<details class="more"><summary>${KIND_NAME[k]} (${g[k].length})</summary>${html}</details>`
-        : (present.length > 1 ? `<h4 class="gh">${KIND_NAME[k]} (${g[k].length})</h4>` : "") + html;
-    }).join("");
+        : `<div class="sgrp">${present.length > 1 ? `<h4 class="gh">${KIND_NAME[k]} (${g[k].length})</h4>` : ""}${html}</div>`;
+    }).join("") + `</div>`;
   }
 
   const mhDefRow = r => { /* 2.5.0: #32 — צורה בלי פירוש במאגר שהיא ערך בעינים למקרא (בעל חי, צמח, מקום, אדם): מציינים מה היא */
@@ -664,7 +665,7 @@
      <section class="card"><h3>תצוגה</h3>
       ${opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
       ${opt("מצב קומפקטי", "סרגלים, כותרות ואריחים צפופים יותר — למסכים קטנים", sw("s-cmp", ST.compact))}
-      ${opt("הפירושים כרשימה", "במקום אריחים: כל פירוש בשורה, והמקור לידו משמאל (#202)", sw("s-lst", ST.listView))}
+      ${opt("הפירושים בשורות (ברירת מחדל)", "כל פירוש בשורה והמקור בסופה. כיבוי — אריחים זה ליד זה (#202, #222)", sw("s-lst", ST.listView))}
       ${opt("גודל גופן", "", seg("s-fs", [[90, "קטן"], [100, "רגיל"], [115, "גדול"], [130, "גדול מאוד"]], ST.fs || 100))}
       ${opt("חיפוש בספרי הדקדוק לפי שורש", "כבוי: רק הצורה המדויקת. פועל: גם צורות אחרות של השורש שבמילון (איטי יותר)", sw("s-groot", ST.gramRoot))}
       ${opt("הצעת כתיב מלא / חסר", "בערך מוצגות גם צורות בכתיב אחר שקיימות במילון (משל / מושל)", sw("s-plene", ST.plene !== false))}
@@ -760,7 +761,7 @@
     $("#out").innerHTML = `<div class="allhead"><h2>כל המילים</h2><button class="chip" id="wlmode" title="מעבר בין מצבי התצוגה: אריחים · טבלה · טבלה עם תצוגה מקדימה בצד">${WLM[wlMode()][1]}</button><button class="ftoggle ${fOpen ? "" : "on"}" id="ftog" aria-expanded="${fOpen}">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>
       ${fOpen ? "" : `<div class="fsum">אות: ${allLetter}${AF.src.size ? " · " + [...AF.src].map(x => SRCN[x]).join(" / ") : ""}${AF.acr.size === 1 ? (AF.acr.has("1") ? " · רק ר\"ת" : " · בלי ר\"ת") : ""}${AF.tnk ? (AF.tnk === "1" ? " · בתנ\"ך" : " · לא בתנ\"ך") : ""}${AF.def.size ? " · " + esc([...AF.def].join(" / ")) : ""}${AF.name ? (AF.name === "p" ? " · שמות בני אדם" : " · בלי שמות") : ""} · ${list.length.toLocaleString("he")} מילים</div>`}
       <div class="${ST.azSide && fOpen ? "allwrap" : ""}">${az}<div class="allbody">${fOpen ? `<p class="note">${list.length.toLocaleString("he")} מילים באות ${allLetter} · חיפוש בשורה למעלה מציג רק את המילה המבוקשת</p>` : ""}
-      <p class="chips"><button class="chip" id="libchk" title="חיפוש כל מילה בעמוד בספריית אוצריא">בדיקה בספרייה למילים בעמוד</button></p><div class="${wlMode() === "preview" ? "wlsplit" : ""}"><div class="tiles${wlMode() === "tiles" ? "" : " wl-table"}">${part.map(([w, c]) => { const r = c.includes("d") ? D.get(w) : null; let md = ""; if (!r) { try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); md = m ? m.d : ""; } catch (e) { } } return `<button class="tile" data-go="${esc(r ? r.title : KK.refinal(w))}"><b>${esc(r ? r.title : KK.refinal(w))}</b><small>${esc(r ? (r.s[0] || [])[1] || "" : md || [...c].map(x => SRCN[x]).join(" · "))}</small></button>`; }).join("")}</div>${wlMode() === "preview" ? `<aside class="wlprev" id="wlprev"><p class="note">לחיצה על מילה מציגה כאן את הפירוש וכל המידע עליה, בלי לצאת מהרשימה.</p></aside>` : ""}</div>` +
+      <p class="chips"><button class="chip" id="libchk" title="חיפוש כל מילה בעמוד בספריית אוצריא">בדיקה בספרייה למילים בעמוד</button></p><div class="${wlMode() === "preview" ? "wlsplit" : ""}"><div class="tiles${wlMode() === "tiles" ? "" : " wl-table"}">${wlMode() !== "tiles" ? wlTable(part) : part.map(([w, c]) => { const r = c.includes("d") ? D.get(w) : null; let md = ""; if (!r) { try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); md = m ? m.d : ""; } catch (e) { } } return `<button class="tile" data-go="${esc(r ? r.title : KK.refinal(w))}"><b>${esc(r ? r.title : KK.refinal(w))}</b><small>${esc(r ? (r.s[0] || [])[1] || "" : md || [...c].map(x => SRCN[x]).join(" · "))}</small></button>`; }).join("")}</div>${wlMode() === "preview" ? `<aside class="wlprev" id="wlprev"><p class="note">לחיצה על מילה מציגה כאן את הפירוש וכל המידע עליה, בלי לצאת מהרשימה.</p></aside>` : ""}</div>` +
       (allShown < list.length ? `<p style="text-align:center"><button class="chip pri" id="more">הצג עוד (${(list.length - allShown).toLocaleString("he")})</button></p>` : "") + `</div></div>`;
     $("#libchk").onclick = async () => { const b = $("#libchk"); b.disabled = true; const tiles = [...document.querySelectorAll(".tiles .tile")]; let k = 0;
       for (const el of tiles) { if (mode !== "word" || !el.isConnected) return; k++; b.textContent = `בודק… ${k}/${tiles.length}`; const w = el.dataset.go.replace(/[^\u05D0-\u05EA]/g, ""); const h = await runSearch(w, { limit: 1 });
@@ -775,6 +776,18 @@
   /* 4.25.0 (#211): שלושה מצבי תצוגה לרשימת המילים — אריחים, טבלה (המילה ולידה הפירוש), וטבלה עם תצוגה מקדימה בצד (ברירת המחדל) */
   const WLM = { preview: ["preview", "▤▯ טבלה + תצוגה מקדימה"], table: ["table", "▤ טבלה"], tiles: ["tiles", "▦ אריחים"] };
   const wlMode = () => WLM[ST.wlMode] ? ST.wlMode : "preview";
+  /* 4.27.0 (#222): טבלה נקייה — מילה · פירוש קצר · פירוש נוסף · מקור */
+  function wlTable(part) {
+    const cut = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+    const rows = part.map(([w, c]) => {
+      const r = c.includes("d") ? D.get(w) : null; let d1 = "", d2 = "", src = "";
+      if (r) { const ss = (r.s || []).filter(x => x[1]); d1 = (ss[0] || [])[1] || ""; d2 = (ss[1] || [])[1] || ""; src = [...new Set(ss.map(x => String(x[2] || "").split(" · ")[0]).filter(Boolean))].slice(0, 3).join(" · "); }
+      else { try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); if (m) { d1 = m.d; src = String(m.src || "").split(" · ")[0]; } } catch (e) { } if (!src) src = [...c].map(x => SRCN[x]).join(" · "); }
+      const t = r ? r.title : KK.refinal(w);
+      return `<tr class="tile" data-go="${esc(t)}"><td class="w"><b>${esc(t)}</b></td><td>${esc(cut(d1, 120))}</td><td>${esc(cut(d2, 90))}</td><td class="s">${esc(cut(src, 60))}</td></tr>`;
+    }).join("");
+    return `<table class="wlt"><thead><tr><th>מילה</th><th>פירוש קצר</th><th>פירוש נוסף</th><th>מקור</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
   function wlPreview(w) {
     const box = $("#wlprev"); if (!box) return; let r = null; try { r = D.get(w) || D.get(KK.norm(w)) || D.virtual(KK.norm(w)); } catch (e) { }
     let body = ""; try { body = r && r.s && r.s.length ? sensesHtml(r) : ""; } catch (e) { body = ""; }
@@ -1087,7 +1100,7 @@
   let KVT = 0; function keepView() { clearTimeout(KVT); KVT = setTimeout(() => call("plugin.setRestoreState", { state: { mode, word: cur ? cur.title : "" } }), 500); }
   function tabs() { keepView();
     $("#out").classList.toggle("entryv", mode === "word" || mode === "root");
-    if (mode !== "all") $("#out").classList.remove("wide"); document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === mode)); }
+    if (mode !== "all") $("#out").classList.remove("wide"); const TM = { pr: "nth", hist: "fav" }; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === (TM[mode] || mode))); }
 
   /* חיפוש תוך כדי הקלדה */
   function renderSug() {
@@ -1248,7 +1261,7 @@
         for (const [bin, re] of PR_PAT) { const m = re.exec(v); if (m && !/[אהחעריו]/.test(m[1] + m[2] + m[3]) && m[2] !== m[3]) return { r, root: KK.refinal(m[1] + m[2] + m[3]), bin }; } } }
     return null;
   }
-  function prTab() { let b = document.querySelector('#modes [data-m="pr"]'); if (!b) { b = document.createElement("button"); b.dataset.m = "pr"; b.textContent = "תרגול"; $("#modes").insertBefore(b, document.querySelector('#modes [data-m="hist"]')); } b.classList.toggle("hid", !ST.practice); }
+  function prTab() { let b = document.querySelector('#modes [data-m="pr"]'); if (!b) { b = document.createElement("button"); b.dataset.m = "pr"; b.textContent = "תרגול"; $("#modes").insertBefore(b, document.querySelector('#modes [data-m="hist"]')); } b.classList.add("hid"); /* 4.27.0 (#222): התרגול עבר ללשונית ״כלים״ כתת־לשונית */ }
   function showPractice() {
     mode = "pr"; tabs(); if (window.KKB && KKB.pr()) return; /* 2.0: כרטיסיות שינון / תרגול ניקוד — js/ideas-b.js */ const it = prItem(), sc = ST.prScore || { ok: 0, n: 0 };
     if (!it) { $("#out").innerHTML = '<p class="hint">לא נמצאה מילה לתרגול. נסו שוב.</p>'; return; }
@@ -1444,7 +1457,14 @@
   /* 2.9.0: בראש כל לשונית — קישור להסבר בספר "כללי הדקדוק" שלנו (נוסף אוטומטית אחרי כל ציור של הלשונית) */
   const GHELP = { word: ["השורש בן שלוש אותיות", "מילים ושורשים"], root: ["השורש בן שלוש אותיות", "השורש ואותיות השימוש"], syn: ["מילים נרדפות", "מילים נרדפות"], loaz: ["כלל: מילים שאולות", "מילים שאולות"], conc: ["שורשים קרובים וחילופי אותיות", "השורש וצורותיו"], nth: ["התחביר — יסודות", "ניתוח המשפט"] };
   new MutationObserver(() => { const o = $("#out"), g = GHELP[mode]; if (!o || !g || o.querySelector(".ghelp") || (mode === "word" && cur) || !o.firstElementChild) return;
-    o.insertAdjacentHTML("afterbegin", `<p class="ghelp"><button class="chip" data-gsec="${esc(g[0])}"><i class=oi data-i=book></i> הסבר בכללי הדקדוק: ${esc(g[1])}</button></p>`); }).observe($("#out"), { childList: true });
+    o.insertAdjacentHTML("afterbegin", `<p class="ghelp"><button class="chip" data-gsec="${esc(g[0])}"><i class=oi data-i=book></i> הסבר בכללי הדקדוק: ${esc(g[1])}</button></p>`);
+    /* 4.27.0 (#222): כפתורי התצוגה והסינון — בשורה אחת עם ההסבר בכללי הדקדוק, למעלה */
+    const gh = o.querySelector(".ghelp"), hb = o.querySelectorAll(".allhead > button"); if (gh && hb.length) { gh.classList.add("ghbar"); hb.forEach(x => gh.appendChild(x)); } }).observe($("#out"), { childList: true });
+  /* 4.27.0 (#222): ״כלים״ = ניתוח + תרגול; ״מועדפים והיסטוריה״ = מועדפים + היסטוריה — תת־לשוניות בראש העמוד */
+  const SUBT = { nth: [["nth", "ניתוח משפט"], ["pr", "תרגול"]], pr: [["nth", "ניתוח משפט"], ["pr", "תרגול"]], fav: [["fav", "מועדפים"], ["hist", "היסטוריה"]], hist: [["fav", "מועדפים"], ["hist", "היסטוריה"]] };
+  new MutationObserver(() => { const o = $("#out"), t = SUBT[mode]; if (!o || !t || o.querySelector(":scope > .subtabs")) return; prTab();
+    o.insertAdjacentHTML("afterbegin", `<div class="subtabs">${t.map(([m, l]) => `<button type="button" class="${m === mode ? "on" : ""}" data-subm="${m}">${l}</button>`).join("")}</div>`); }).observe($("#out"), { childList: true });
+  $("#out").addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-subm]"); if (!b) return; ev.preventDefault(); const nb = document.querySelector(`#modes [data-m="${b.dataset.subm}"]`); if (nb) nb.click(); else if (b.dataset.subm === "pr") showPractice(); });
   /* 2.9.0 (אוצריא 0.9.98.3): מילוני העזר של אוצריא — ראשי תיבות וארבעת מילוני הארמית — משלימים ערך שאין לו פירוש אצלנו או מילה ארמית */
   const OTZ_DICTS = ["מילון פשיטא", "מילון שיח ישראל", "מפירוש אונקלוס על התורה", "מושגים ואישים"];
   async function otzDict(w, el) { if (!el) return; const r = await call("tools.dictionary", { term: w, dictionaries: OTZ_DICTS }); const d = r && r.success !== false ? (r.data || r) : null; if (!d || !el.isConnected) return;
