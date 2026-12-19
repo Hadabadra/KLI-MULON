@@ -459,3 +459,32 @@ body.listview .senses .sense{background:none;border-width:0 0 1px;border-radius:
 .tiles.wl-table .wlt tr.tile{display:table-row;padding:0;border:0;border-radius:0;width:auto;grid-template-columns:none;background:none}
 .tiles.wl-table .wlt tr.tile>td{display:table-cell}
 .tiles.wl-table .wlt b{display:inline;font-weight:600}
+/* 4.27.0 (#222): לשונית ״ספרים״ — קריאה עם פירוש לכל מילה */
+#rdBar{display:flex;flex-wrap:wrap;gap:.35em;align-items:center;padding-bottom:.5em;border-bottom:1px solid var(--color-outline-variant);margin-bottom:.6em}
+#rdBar .rdsp{flex:1}#rdTitle{font-size:1.05em}
+#rdBar .seg{display:inline-flex;border:1px solid var(--color-outline-variant);border-radius:var(--radius-lg);overflow:hidden}
+#rdBar .seg button{background:none;border:0;padding:.25em .7em;font:inherit;font-size:.85em;color:var(--color-on-surface-variant);cursor:pointer}
+#rdBar .seg button.on{background:var(--color-secondary-container);color:var(--color-on-surface)}
+#rdMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(16em,26em);gap:1em;height:calc(100vh - 9em)}
+#rdMain.flip{grid-template-columns:minmax(16em,26em) minmax(0,1fr)}#rdMain.flip #rdSide{order:-1}
+#rdText{overflow:auto;line-height:1.9;padding-inline-end:.5em;font-family:var(--font-main)}
+#rdText .rdh{font-size:1.1em;margin:.8em 0 .3em}#rdText .rdp{margin:0 0 .6em}
+#rdText .rw{cursor:pointer;border-radius:.2em}
+#rdText .rw:hover{background:var(--color-surface-container);text-decoration:underline dotted}
+#rdText .rw.rw-no:hover{background:none;text-decoration:none;cursor:text}
+#rdText .rw.on{background:var(--color-secondary-container)}
+#rdSide{overflow:auto;border:1px solid var(--color-outline-variant);border-radius:var(--radius-lg);padding:.7em .9em;background:var(--color-surface-container-low)}
+#rdSide h3{margin:.1em 0 .5em}#rdSide .rdbest{margin:.3em 0 .7em}
+#rdTip{position:fixed;z-index:50;max-width:22em;background:var(--color-surface);border:1px solid var(--color-outline-variant);border-radius:var(--radius-md);box-shadow:0 .3em 1em var(--color-shadow);padding:.45em .65em;display:flex;flex-direction:column;gap:.15em;pointer-events:none;font-size:.9em}
+#rdTip small{color:var(--color-on-surface-variant)}
+.rdlhead{display:flex;flex-direction:column;gap:.4em;margin-bottom:.6em}
+#rdQ{font:inherit;padding:.45em .8em;border:1px solid var(--color-outline-variant);border-radius:var(--radius-lg);background:var(--color-surface);color:var(--color-on-surface)}
+#rdCrumbs button{background:none;border:0;font:inherit;color:var(--color-primary);cursor:pointer;padding:.1em .2em}
+#rdLib h4{margin:.8em 0 .4em;color:var(--color-on-surface-variant);font-weight:600}
+.rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.5em}
+.rdt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25em;padding:.8em .5em;background:var(--color-surface-container-low);border:1px solid var(--color-outline-variant);border-radius:var(--radius-md);cursor:pointer;font:inherit;color:var(--color-on-surface)}
+.rdt:hover{border-color:var(--color-primary);background:var(--color-surface-container)}
+.rdt .rdic{font-size:1.9em;line-height:1}.rdt b{font-weight:600;font-size:.95em}.rdt small{color:var(--color-on-surface-variant);font-size:.8em}
+.rdtoc{display:flex;flex-direction:column}.rdtoc button{text-align:start;background:none;border:0;border-bottom:1px solid var(--color-outline-variant);padding:.35em .5em;font:inherit;color:var(--color-on-surface);cursor:pointer}
+.rdtoc button:hover{background:var(--color-surface-container-low)}
+@media (max-width:50em){#rdMain,#rdMain.flip{grid-template-columns:1fr;height:auto}#rdText{max-height:60vh}}

@@ -1,5 +1,5 @@
 (function () {
-  const $ = s => document.querySelector(s), O = window.Otzaria;
+  const $ = s => document.querySelector(s), O = window.KLI_EMBED ? null : window.Otzaria; /* 4.27.0 (#222) */
   const D = new KK.Dict(window.KK_DICT).useLex(new KK.Lex({ forms: window.KK_FORMS, hs: window.KK_HS, milog: window.KK_MILOG, wikt: window.KK_WIKT, academy: window.KK_ACADEMY })), MH = new KK.MhIndex(window.MH_INDEX);
   let fOpen = false, allLetter = "א", allShown = 0, mode = "word", cur = null, stack = [], sugList = [], sugIdx = -1;
   let ST = { auto: true, mode: "toast", maxWords: 8, hist: [], likes: [], azSide: false, fOpen: false, noAcr: true, fs: 100, nakdan: true, concAll: false };
@@ -20,7 +20,7 @@
     if (!ST.lv427) { ST.listView = true; ST.lv427 = 1; } /* 4.27.0 (#222): ברירת המחדל — פירושים בשורות, המקור בסוף; אריחים בהגדרות */
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
     const h = await call("storage.get", { key: "nthHist" }); if (h.success && Array.isArray(h.data)) ST.nthHist = h.data;
-    LOADED = true; applyUserDefs();
+    LOADED = true; applyUserDefs(); if (window.KLI_EMBED) try { parent.postMessage({ __kli: 1, t: "ready" }, "*"); } catch (e) { }
     if (ST.fbAuto && Date.now() - (ST.fbLast || 0) > 7 * 864e5) setTimeout(() => sendFbAgg(false), 20000);
   }
   /* #117: סיכום סימוני ✓/✗ — נשלח דרך feedback.report (אוצריא מציגה אישור לכל שליחה); נשלחו — ST.fbSent */
@@ -788,6 +788,18 @@
     }).join("");
     return `<table class="wlt"><thead><tr><th>מילה</th><th>פירוש קצר</th><th>פירוש נוסף</th><th>מקור</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
+  /* 4.27.0 (#222): ממשק פנימי למצב הקריאה (js/reader.js) */
+  function previewHtml(w, raw) {
+    let r = null; try { r = D.get(w) || D.get(KK.norm(w)) || D.virtual(KK.norm(w)); } catch (e) { }
+    const g = glossSmart(w, raw || w, false); if ((!r || !(r.s || []).some(x => x[1] && !/^ניתוחים אפשריים/.test(x[1]))) && g) { try { r = D.get(g.title) || r; } catch (e) { } }
+    const keep = selCtx; selCtx = { raw: raw || "", words: KK.norm(raw || "").split(" ") };
+    let body = ""; try { body = r && r.s && r.s.length ? sensesHtml(r) : ""; } catch (e) { body = ""; } selCtx = keep;
+    const head = g ? `<p class="rdbest"><b>הפירוש המתאים ביותר:</b> ${linkDef(g.d)}${g.src ? ` <span class="src">(${esc(g.src)})</span>` : ""}</p>` : "";
+    if (!body && !head) body = `<p class="note">אין פירוש במילון למילה זו.</p>`;
+    const t = r ? r.title : (g ? g.title : w);
+    return `<h3>${esc(t)}</h3>${head}${body}<p><button class="chip pri" data-go="${esc(t)}">פתיחת הערך המלא ←</button></p>`;
+  }
+  window.KLI_INT = { gloss: glossSmart, previewHtml, esc, call: (m, p) => call(m, p), setMode: m => { mode = m; tabs(); }, st: () => ST, save: () => save() };
   function wlPreview(w) {
     const box = $("#wlprev"); if (!box) return; let r = null; try { r = D.get(w) || D.get(KK.norm(w)) || D.virtual(KK.norm(w)); } catch (e) { }
     let body = ""; try { body = r && r.s && r.s.length ? sensesHtml(r) : ""; } catch (e) { body = ""; }
@@ -1100,7 +1112,7 @@
   let KVT = 0; function keepView() { clearTimeout(KVT); KVT = setTimeout(() => call("plugin.setRestoreState", { state: { mode, word: cur ? cur.title : "" } }), 500); }
   function tabs() { keepView();
     $("#out").classList.toggle("entryv", mode === "word" || mode === "root");
-    if (mode !== "all") $("#out").classList.remove("wide"); const TM = { pr: "nth", hist: "fav" }; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === (TM[mode] || mode))); }
+    if (mode !== "all") $("#out").classList.remove("wide"); const TM = { pr: "nth", hist: "fav" }; if (mode !== "read") document.body.classList.remove("rd-on"); document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === (TM[mode] || mode))); }
 
   /* חיפוש תוך כדי הקלדה */
   function renderSug() {
@@ -1187,7 +1199,7 @@
     else if (t.id === "clrh") { ST.hist = []; save(); showHist(); }
     else if (t.id === "indefs") { ST.inDefs = !ST.inDefs; save(); t.setAttribute("aria-pressed", ST.inDefs ? "true" : "false"); if (KK.norm($("#q").value || "")) { cur = null; showAll(); } $("#q").focus(); }
     else if (t.id === "clr") { if (mode === "root") showRoots(""); $("#q").value = ""; sugList = []; renderSug(); $("#clr").classList.add("hid"); $("#q").focus(); }
-    else if (t.dataset.syn) { $("#q").value = t.dataset.syn; showSyn(t.dataset.syn); } else if (t.closest("#modes")) { mode = t.dataset.m; tabs(); if (mode === "word" || mode === "all") { mode = "word"; showAll(); } else if (mode === "nth") showAnalyze(""); else if (mode === "about") showAbout(); else if (mode === "hist") showHist(); else if (mode === "fav") showFav(); else if (mode === "set") showSet(); else if (mode === "books") showBooks(); else if (mode === "rules") readBook(1); else if (mode === "pr") showPractice(); else if (mode === "loaz") showLoaz(); else if (mode === "syn") showSyn(cur ? cur.title : $("#q").value); else if (mode === "root") showRoots(KK.norm($("#q").value)); }
+    else if (t.dataset.syn) { $("#q").value = t.dataset.syn; showSyn(t.dataset.syn); } else if (t.closest("#modes")) { mode = t.dataset.m; tabs(); if (mode === "word" || mode === "all") { mode = "word"; showAll(); } else if (mode === "read") { if (window.KLIReader) KLIReader.show(); } else if (mode === "nth") showAnalyze(""); else if (mode === "about") showAbout(); else if (mode === "hist") showHist(); else if (mode === "fav") showFav(); else if (mode === "set") showSet(); else if (mode === "books") showBooks(); else if (mode === "rules") readBook(1); else if (mode === "pr") showPractice(); else if (mode === "loaz") showLoaz(); else if (mode === "syn") showSyn(cur ? cur.title : $("#q").value); else if (mode === "root") showRoots(KK.norm($("#q").value)); }
   });
   $("#q").addEventListener("input", onType);
   $("#q").addEventListener("keydown", e => {
@@ -1509,16 +1521,55 @@
     setTimeout(() => call("feedback.report", { reportType: "crash", details: `שגיאה בתוסף לשון הקודש ${window.KK_VERSION || ""}\n${String(msg).slice(0, 400)}\n${String(stk || "").slice(0, 1500)}\nמצב: ${mode}` }), 1500); };
   window.addEventListener("error", e => onCrash(e.message, e.error && e.error.stack));
   window.addEventListener("unhandledrejection", e => onCrash(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack));
+  /* 4.27.0 (#222): מנוע זיהוי משותף למצב הקריאה (כאן ובעינים למקרא) — המילה כמו שהיא, ואחרי הורדת אותיות שימוש (ו/ה/ב/ל/מ/כ/ש);
+     ציון לכל פירוש: מילון רגיל עדיף, ניקוד תואם (כשהטקסט מנוקד) מכריע, ערך אנציקלופדי/שם פרשה/ר״ת — בסוף.
+     exact=true (״זיהוי מדויק״): רק פירוש מילוני ודאי — לא גזירה (״נטייה של״), לא מושג אנציקלופדי, לא ר״ת. */
+  const GLS = new Map();
+  let aramCtx = false; /* ספר בארמית (תלמוד, תרגום, זוהר) — הפירוש הארמי מועדף */
+  function glossSmart(word, raw, exact, aram) { if (aram != null) aramCtx = !!aram;
+    const n = KK.norm(String(word || "")); if (!n || n.length < 2) return null;
+    const vs = String(raw || "").replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""), key = n + "|" + vs + "|" + (exact ? 1 : 0) + (aramCtx ? "a" : "");
+    if (GLS.has(key)) return GLS.get(key);
+    const cands = []; const add = (w, pre) => { if (w.length < 2) return; let r = null; try { r = D.get(w); } catch (e) { } if (r && !cands.some(c => c.r === r)) cands.push({ r, pre }); };
+    add(n, ""); for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
+    const wholeHas = cands.length && cands[0].pre === "" && (cands[0].r.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה)/.test(x[1]));
+    let best = null;
+    for (const { r, pre } of cands) (r.s || []).forEach(([nk, d, src], i) => {
+      if (!d || d.length > 220 || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d)) return;
+      { const bm = /בערך (\S+)/.exec(src || ""); if (bm && /^(\S+' \+ )?(פועל|שם עצם|שם תואר|נטייה של)/.test(d)) { const br = D.get(bm[1]), bs = br && firstSense(br); if (bs && bs[1]) { d = bs[1]; src = String(bs[2] || "") + " · בערך " + br.title; } } } /* צורה ← פירוש הבסיס */
+      const kind = KK.kindOf(src || ""), derived = /^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d);
+      if (exact && (kind !== "lex" || derived || /לא אומת/.test(src || ""))) return;
+      const S = String(src || ""), ar = /ארמי/.test(S);
+      let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: -1.5 }[kind] - (pre ? 0.35 * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
+        + (/^מילון עברי/.test(S) ? 0.7 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0);
+      if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); if (nv && vs.endsWith(nv.slice(-Math.min(nv.length, 4)))) sc += 1.5; else sc -= 0.3; }
+      if (!best || sc > best.sc) best = { sc, r, i, d, src, pre };
+    });
+    if (!exact) for (const { r, pre } of cands) { try { const m = minDef(r); if (m && m.d && !/^ניתוחים אפשריים/.test(m.d)) { const sc = 0.3 - (pre ? 0.35 * pre.length : 0); if (!best || sc > best.sc) best = { sc, r, i: -1, d: m.d, src: m.src || "", pre }; } } catch (e) { } }
+    let out = null;
+    if (best) { const r = best.r, more = (r.s || []).filter((x, j) => j !== best.i && x[1] && x[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(x[1])).slice(0, 2).map(x => String(x[1]));
+      out = { title: r.title || r.n, d: String(best.d), more, src: String(best.src || "").split(" · ")[0], pre: best.pre, sure: best.sc >= 1.5 }; }
+    else if (!exact) { try { let r = null, m = null; for (const w of [n, ...cands.map(c => c.r.n)]) { r = D.get(w) || D.virtual(w); m = r && minDef(r); if (m && m.d && !/^(ניתוחים אפשריים)/.test(m.d)) break; m = null; } if (m && m.d) out = { title: r.title || n, d: String(m.d), more: [], src: String(m.src || "").split(" · ")[0], sure: false }; } catch (e) { } }
+    GLS.set(key, out); return out;
+  }
   /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
   const GL = new Map();
   window.KLI_API = {
     ready: () => !!LOADED,
-    gloss(word) { const n = KK.norm(String(word || "")); if (!n || n.length < 2) return null; if (GL.has(n)) return GL.get(n);
-      let out = null; try { const r = D.get(n); if (r) { const fs = firstSense(r); let d = fs ? fs[1] : ""; if (!d) { const m = minDef(r); d = m ? m.d : ""; } if (d && !/^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d)) out = { title: r.title || n, d: String(d) }; } } catch (e) { }
-      GL.set(n, out); return out; },
+    gloss(word, raw, exact, aram) { return glossSmart(word, raw, exact, aram); },
     go(word, raw) { go(word, null, raw || ""); },
     page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); },
     full(on) { document.documentElement.classList.toggle("kli-full", !!on); }
   };
+  /* 4.27.0 (#222): בהטמעה בתוך עינים למקרא — הודעות postMessage (גישה ישירה בין מסגרות חסומה באוצריא) */
+  window.addEventListener("message", ev => { const m = ev.data; if (!m || !m.__kli || m.t === "ready" || m.re) return; const reply = o => { try { (ev.source || parent).postMessage(Object.assign({ __kli: 1, re: 1, id: m.id, t: m.t }, o), "*"); } catch (e) { } };
+    try {
+      if (m.t === "gloss") reply({ res: (m.words || []).map(w => window.KLI_API.gloss(w)) });
+      else if (m.t === "go") { window.KLI_API.go(m.word, m.raw); reply({}); }
+      else if (m.t === "page") { window.KLI_API.page(m.m); reply({}); }
+      else if (m.t === "full") { window.KLI_API.full(m.on); reply({}); }
+      else if (m.t === "theme" && m.theme) { theme(m.theme); reply({}); }
+      else if (m.t === "ping") reply({ ready: !!LOADED });
+    } catch (e) { reply({ err: String(e && e.message || e) }); } });
   load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
 })();
