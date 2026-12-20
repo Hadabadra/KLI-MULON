@@ -34,10 +34,30 @@ jobs:
         run: |
           python3 tools/commentary-db/fetch-tanakh.py /tmp/tanakh
           node tools/commentary-db/glosses.js /tmp/tanakh/tanakh.json /tmp/kli-gl.json /tmp/tanakh/tanakh-nikud.json
-          python3 tools/commentary-db/build.py /tmp/kli-gl.json leshon-hakodesh.db
+          DB_UPDATE_PUBKEY='xNbU4aMm3x67G7M4Ul84m84ZI9NIeoi50nDNOFUwXH4=' python3 tools/commentary-db/build.py /tmp/kli-gl.json leshon-hakodesh.db
       - name: Release
         if: env.SKIP != '1'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release create "v$V" "milon-klei-kodesh-$V.otzplugin" milon-klei-kodesh-grammar.docx --title "לשון הקודש $V" --notes-file notes.md --target "$GITHUB_SHA"
           if [ -f leshon-hakodesh.db ]; then gh release upload "v$V" leshon-hakodesh.db --clobber; fi
+
+      # #1108: קישור הורדה קבוע (db-latest) + עדכון המסד מתוך אוצריא (מניפסט חתום, docs/personal_databases.md).
+      # בלי הסוד DB_UPDATE_KEY — רק הקישור הקבוע; החתימה מדולגת.
+      - name: מסד — קישור קבוע ועדכון מתוך אוצריא
+        if: env.SKIP != '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DB_UPDATE_KEY: ${{ secrets.DB_UPDATE_KEY }}
+        run: |
+          set -e
+          [ -f leshon-hakodesh.db ] || exit 0
+          gh release view db-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create db-latest --repo "$GITHUB_REPOSITORY" --title "לשון הקודש — מסד אחרון (קישור קבוע)" --notes "הורדה ישירה של המסד העדכני: https://github.com/Hadabadra/KLI-MULON/releases/download/db-latest/leshon-hakodesh.db" --latest=false
+          gh release upload db-latest leshon-hakodesh.db --clobber --repo "$GITHUB_REPOSITORY"
+          if [ -n "$DB_UPDATE_KEY" ]; then
+            pip install -q pynacl
+            python3 tools/commentary-db/db-update.py pack leshon-hakodesh.db dbup "https://github.com/Hadabadra/KLI-MULON/releases/download/v$V" "לשון הקודש v$V"
+            gh release upload "v$V" dbup/*.db.zst --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload db-latest dbup/manifest.json dbup/manifest.json.sig --clobber --repo "$GITHUB_REPOSITORY"
+          fi

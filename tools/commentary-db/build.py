@@ -39,6 +39,11 @@ mj, mn, pt = (int(x) for x in VER.split('.'))
 meta = {'library_id': 'leshon-hakodesh', 'library_name': 'לשון הקודש', 'db_version': str(mj * 10000 + mn * 100 + pt),
         'description': 'לשון הקודש כמפרש על פסוקי התנ״ך: פירוש קצר למילים שבפסוק, מתוך התוסף לשון הקודש (חד בדרא). רק פירושים שנכתבו בתוסף למילה, כשניקודה בפסוק זהה.',
         'author': 'חד בדרא'}
+# #1108: עדכון מתוך אוצריא — מקור עדכונים חתום (tools/commentary-db/db-update.py). המפתח הציבורי והכתובת קבועים לתמיד.
+import os as _os
+if _os.environ.get('DB_UPDATE_PUBKEY'):
+    meta['update_manifest_url'] = _os.environ.get('DB_UPDATE_MANIFEST_URL') or 'https://github.com/Hadabadra/KLI-MULON/releases/download/db-latest/manifest.json'
+    meta['update_public_key'] = _os.environ['DB_UPDATE_PUBKEY']
 c.executemany('INSERT INTO schema_meta VALUES (?,?)', meta.items())
 c.execute('INSERT INTO category VALUES (1, NULL, ?, 0, 1, ?, NULL)', ('לשון הקודש', 'פירוש המילים של התוסף לשון הקודש לפי פסוקי התנ״ך'))
 CREDIT = (f'<small>מתוך התוסף <b>לשון הקודש</b> {VER} (חד בדרא) — כל הזכויות שמורות. <a href="{STORE}">התוסף בחנות אוצריא</a> · <a href="{GH}">GitHub</a>. '
