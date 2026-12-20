@@ -25,10 +25,12 @@
         <button type="button" class="chip" id="rdFlip" title="העברת החלונית לצד השני">⇄</button>
         <button type="button" class="chip" id="rdOtz" title="פתיחת המקום בקורא של אוצריא">↗ באוצריא</button>
       </div>
-      <div id="rdMain"><div id="rdText" tabindex="0"></div><aside id="rdSide"><p class="note">לחצו על מילה — הפירוש יופיע כאן. ריחוף מציג פירוש קצר.</p></aside></div>
+      <div id="rdMain"><nav id="rdTocSide" class="hid" aria-label="ניווט בספר"><div class="rdtoch"><b>ניווט בספר</b><button type="button" class="chip" id="rdTocX" title="סגירה">✕</button></div><div id="rdTocList"></div></nav><div id="rdText" tabindex="0"></div><aside id="rdSide"><p class="note">לחצו על מילה — הפירוש יופיע כאן. ריחוף מציג פירוש קצר.</p></aside></div>
       <div id="rdLib"></div><div id="rdTip" hidden></div>`;
     $("#rdHome").onclick = () => { libPath = []; showLib(); };
-    $("#rdToc").onclick = showToc;
+    $("#rdToc").onclick = () => tocSide(!!$("#rdTocSide").classList.contains("hid"));
+    $("#rdTocX").onclick = () => tocSide(false);
+    $("#rdTocList").addEventListener("click", ev => { const t = ev.target.closest("[data-toc]"); if (t) goTo(+t.dataset.toc); });
     $("#rdPrev").onclick = () => { if (cur) goTo(cur.s > 0 ? sectionOf(cur.s - 1)[0] : 0); };
     $("#rdNext").onclick = () => { if (cur && cur.e < cur.lines.length) goTo(cur.e); };
     $("#rdFsP").onclick = () => { ls.set("fs", Math.min(2.4, ls.get("fs", 1.25) + 0.1)); sync(); };
@@ -88,6 +90,13 @@
     const t = ev.target.closest("[data-toc]"); if (t) { view = "read"; sync(); goTo(+t.dataset.toc); return; }
     const b = ev.target.closest("[data-b]"); if (b) { const r = JSON.parse(b.dataset.b); openBook(r, r.index || 0); }
   }
+  /* 4.29.1 (madaei#1118): ניווט בספר בחלונית צד קבועה, כמו בקורא של אוצריא (לא במסך נפרד); הפרק הנוכחי מסומן */
+  function tocSide(on) { const n = $("#rdTocSide"); if (!n) return; n.classList.toggle("hid", !on); ls.set("tocSide", !!on); if (on) drawTocSide(); }
+  function drawTocSide() {
+    const box = $("#rdTocList"); if (!box || $("#rdTocSide").classList.contains("hid")) return;
+    box.innerHTML = !cur ? '<p class="note">לא נפתח ספר.</p>' : cur.toc.length ? cur.toc.map(t => `<button type="button" class="${t.idx === cur.s ? "on" : ""}" style="padding-inline-start:${0.6 + t.lvl * 1.1}em" data-toc="${t.idx}">${esc(t.text)}</button>`).join("") : '<p class="note">לספר אין תוכן עניינים — ‹ › עוברים בין קטעים.</p>';
+    const on = box.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
+  }
   function showToc() {
     if (!cur) return; view = "lib"; sync(); $("#rdTitle").textContent = cur.title + " — תוכן";
     $("#rdLib").innerHTML = cur.toc.length ? `<div class="rdtoc">${cur.toc.map(t => `<button type="button" style="padding-inline-start:${0.6 + t.lvl * 1.2}em" data-toc="${t.idx}">${esc(t.text)}</button>`).join("")}</div>` : '<p class="note">לספר אין תוכן עניינים.</p>';
@@ -141,7 +150,8 @@
   }
   function goTo(i) {
     if (!cur) return; view = "read"; sync(); i = Math.max(0, Math.min(cur.lines.length - 1, i)); const [s, e] = sectionOf(i); cur.s = s; cur.e = e; cur.i = i;
-    let h = ""; cur.toc.forEach(t => { if (t.idx <= s) h = t.text; }); $("#rdTitle").textContent = cur.title + (h ? " — " + h : "");
+    let h = ""; cur.toc.forEach(t => { if (t.idx <= s) h = t.text; }); $("#rdTitle").textContent = cur.title + (h ? " — " + h : ""); cur.h = h;
+    if (ls.get("tocSide", true)) { const n = $("#rdTocSide"); if (n) n.classList.remove("hid"); } drawTocSide();
     const tx = $("#rdText"), f = document.createDocumentFragment();
     for (let k = s; k < e; k++) { const raw = cur.lines[k]; if (!raw || !raw.trim()) continue; const isH = /^\s*<h\d/i.test(raw);
       const el = document.createElement(isH ? "h3" : "p"); el.className = isH ? "rdh" : "rdp"; el.dataset.i = k; el.appendChild(clean(raw.replace(/<\/?h\d[^>]*>/gi, ""))); if (!isH) wrapWords(el); f.appendChild(el); }
@@ -170,6 +180,7 @@
 
   window.KLIReader = {
     show() { shell(); const l = ls.get("last", null); if (view === "read" && cur) goTo(cur.i || 0); else if (l && l.bookId && view !== "lib" && cur) openBook(l, l.index || 0); else { view = "lib"; showLib(); } },
-    open: openBook
+    open: openBook,
+    where: () => cur && view === "read" ? `${cur.title}${cur.h ? " — " + cur.h : ""} (שורה ${(cur.i || cur.s || 0) + 1}) · bookId: ${cur.bookId}` : ""
   };
 })();

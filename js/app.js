@@ -4,7 +4,10 @@
   let fOpen = false, allLetter = "א", allShown = 0, mode = "word", cur = null, stack = [], sugList = [], sugIdx = -1;
   let ST = { auto: true, mode: "toast", maxWords: 8, hist: [], likes: [], azSide: false, fOpen: false, noAcr: true, fs: 100, nakdan: true, concAll: false };
   let selWords = [], selCtx = { raw: "", words: [] };
-  const call = async (m, p) => { try { return O ? await O.call(m, p || {}) : { success: false }; } catch (e) { return { success: false }; } };
+  const call = async (m, p) => { try {
+    /* 4.29.1 (madaei#1118): דיווח בזמן קריאה בלשונית ״ספרים״ — הספר והמקום המדויק מצורפים אוטומטית */
+    if (m === "feedback.report" && p && window.KLIReader && KLIReader.where) { const w = KLIReader.where(); if (w && !/נכתב בזמן קריאה/.test(p.details || "")) p = { ...p, details: String(p.details || "").slice(0, 4600) + "\nנכתב בזמן קריאה: " + w }; }
+    return O ? await O.call(m, p || {}) : { success: false }; } catch (e) { return { success: false }; } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const deb = (f, t) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => f(...a), t); }; };
   let EXPLT = 0, OPENT = 0; /* 2.5.1: כניסה מפורשת למילה (תפריט הקשר, סרגל, קיצור, הודעה, פרמטר) — רק אז מדלגים על עמוד הכניסה. בחירה פסיבית בספר בזמן פתיחה מתפריט הכלים אינה מבטלת אותו */
