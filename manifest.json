@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "milon-klei-kodesh",
   "name": "לשון הקודש",
-  "version": "4.27.0",
+  "version": "4.28.0",
   "stability": "stable",
   "author": "Hadabadra, חיים אליעזר שלמה",
   "description": "מילון, שורשים, נרדפות ולועזיות; ניתוח משפט וניקוד; כללי הדקדוק וקונקורדנציה לתנ\"ך. פועל במלואו ללא אינטרנט",
@@ -34,7 +34,8 @@
     "library.books.provide",
     "search.dialog",
     "tools.read",
-    "search.field_actions"
+    "search.field_actions",
+    "fs.user_files.write"
   ],
   "contributes": {
     "toolTab": {

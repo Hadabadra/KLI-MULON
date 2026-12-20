@@ -892,12 +892,7 @@
      ${window.HBFinal && HBFinal.pauseHtml ? `<section class="card hbpause">${HBFinal.pauseHtml()}</section>` : ""}
      <section class="card"><h3>מה התוסף עושה</h3><dl class="feat">${feat.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
      <section class="card"><h3>במספרים</h3><p>${n(D.keys.length)} ערכים עם פירוש · ${n(D.lex && D.lex._hs().size)} צורות עבריות בכל הנטיות · ${n(D.lex && D.lex._tnk().size)} צורות בתנ"ך · ${n(allWords().length)} מילים בסך הכל${RMETA ? " · " + n(RMETA.size) + " שורשים" : ""}</p></section>
-     <section class="card" id="kkbook"><h3>📖 ״לשון הקודש״ כספר בחלונית המפרשים</h3>
-       <p>זה <b>קובץ נפרד</b> ואינו יורד עם התוסף. הוא מוסיף לאוצריא ספר בשם ״לשון הקודש על &lt;ספר&gt;״, שמופיע בחלונית המפרשים ליד כל פסוק שיש בו מילה מפורשת.</p>
-       <ol><li>מורידים את הקובץ <code>leshon-hakodesh.db</code> — <button class="chip pri" data-url="https://github.com/Hadabadra/KLI-MULON/releases/latest/download/leshon-hakodesh.db">הורדה ישירה של הגרסה העדכנית ↗</button></li>
-       <li>באוצריא: הגדרות ← ספרייה ← ״מסדי ספרים אישיים״ ← מצרפים את הקובץ.</li>
-       <li>פותחים פסוק, ובחלונית המפרשים מופיע ״לשון הקודש״.</li></ol>
-       <p class="note">דורש אוצריא 0.9.99 ומעלה (באוצריא 0.9.98 האפשרות הזו עדיין לא קיימת). הקובץ מתעדכן בכל גרסה — הקישור תמיד מוריד את האחרון. אין בו את כל המילון, רק פירושים שנכתבו בתוסף למילה עצמה וכשהניקוד בפסוק זהה.</p></section>
+     <section class="card" id="kkbook"></section>
      <section class="card"><h3>מקורות</h3><p>ההגדרות, הנרדפים וראשי התיבות — ממאגר המילון של פרויקט כליקודש (KleiKodeshProject); המקור של כל הגדרה מצוין בערך. רשימות מילים נוספות: מילוג, ויקימילון והאקדמיה ללשון (המילים בלבד). קישורי הכרטסות — לפי שמות הערכים של "עינים למקרא".</p>
      <p class="note"><b>שימו לב:</b> המאגר עדיין בסינון, וייתכנו בו ערכים לא מילוניים, הגדרות כפולות או חסרות. השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.</p></section>
      ${window.AchatPromo ? AchatPromo.aboutHtml() : ""}
@@ -905,6 +900,7 @@
      <p class="note hbcopy">${esc((window.HB_CREDIT && HB_CREDIT.line1) || "© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא מאת Hadabadra (חד בדרא).")}</p>
      <details class="more"><summary>יומן שינויים</summary><div class="rmdoc">${window.KK_CHANGELOG || "<p>היומן אינו זמין.</p>"}</div></details>
      <details class="more"><summary>בתכנון</summary><div class="rmdoc">${window.KK_ROADMAP || "<p>המסמך אינו זמין.</p>"}</div></details></div>`;
+    if (window.PluginDB) PluginDB.render(document.getElementById("kkbook"));   // #1108 — המסד בתוך קבצי התוסף
     if (window.AchatPromo) AchatPromo.bind($("#out"));
     if (window.HBFinal && HBFinal.wire) { const hp = $("#out .hbpause"); if (hp) HBFinal.wire(hp); } /* 4.13.0 */
   }
