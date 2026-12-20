@@ -9,6 +9,7 @@ const must = [
   [/const hasReal = n => realS\(D\.map\.get\(n\)\)\.length > 0;/, 'hasReal משתמש ב-realS'],
   [/if \(!r \|\| hasReal\(r\.n\) \|\| realS\(r\)\.length > 0\) return null;/, 'minDef משתמש ב-realS'],
   [/const WDF = w => \{ const W = window\.KK_WIKDEF \|\| \{\}, L = window\.KK_LOAZDEF \|\| \{\}/, 'הפירוש הלועזי מגיע לכרטיס "פירוש קצר" דרך minDef (#116, #120)'],
+  [/D\.virtual = \(orig => function \(w\) \{[^\n]*\n[^\n]*if \(minDef\(v\)\)/, 'מילה עם "פירוש קצר" אינה מסומנת "מילה שאינה במאגר הפירושים" (#224)'],
 ];
 for (const [re, what] of must) if (!re.test(app)) fail.push('חסר: ' + what);
 const c = { console }; c.window = c; vm.createContext(c);
@@ -20,8 +21,10 @@ const r = vm.runInContext(`(()=>{${rs}
   const out={words:0,shown:0,own:0,hidden:[]};
   for(const w of Object.keys(window.KK_LOAZDEF||{})){out.words++;const e=D.find(w)||D.lookup(w);if(!e)continue;const rl=realS(e);
     if(!rl.length)out.shown++; else if(rl.every(x=>!String(x[1]||'').trim()))out.hidden.push(w); else out.own++;}
+  const sd=D.get('סדו"ע');out.sdou=!!sd&&sd.s.some(x=>/עמורה/.test(x[1]))&&!sd.s.some(x=>/עומרה/.test(x[1])); /* #227 */
   const t=D.find('דיקטטורה')||D.lookup('דיקטטורה');out.dict=!!t&&realS(t).length===0&&!!window.KK_LOAZDEF['דיקטטורה'];
   return out})()`, c);
+if (!r.sdou) fail.push('סדו"ע: תיקון FIX_DEF (#227) לא חל');
 if (!r.dict) fail.push('דיקטטורה: הפירוש הקצר לא היה מוצג');
 if (r.hidden.length) fail.push(r.hidden.length + ' מילים עם פירוש קצר מוסתר (שורות ריקות): ' + r.hidden.slice(0, 10).join(', '));
 console.log(`פירושים לועזיים: ${r.words} — מוצג פירוש קצר ${r.shown}, יש פירוש מלא ${r.own}, מוסתרים ${r.hidden.length}`);
