@@ -74,7 +74,7 @@
     const rdk = /ספר השרשים/.test(src || ""), hmc = /אנצ׳ תורנית/.test(src || "");
     /* 4.22.0 (#201 #196 #199): לשון ספר השרשים היא קטע מקוצר מדברי הרד״ק — מוצגת כציטוט עם הסבר; ״אנצ׳ תורנית״ — אין פירוש מקומי, רק הפניה לערך */
     const body = rdk ? `<span class="note">לשון הרד״ק בקיצור (כפי שהיא בראש הערך בספר השרשים):</span> ״${linkDef(d)}״` : hmc ? `<span class="note">אין כאן פירוש — יש ערך בשם הזה באנציקלופדיה התורנית${/—/.test(d) ? " (בתחום: " + esc(d.split("—").slice(1).join("—").trim()) + ")" : ""}.</span>${hmChips([r.title]) ? ` <span class="chips">${hmChips([r.title])}</span>` : ""}` : linkDef(d); /* 4.26.1 (#220): כפתור 📘 בתוך האריח, למעלה — לא בשורת הקישורים למטה */
-    return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}${body}${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
+    return `<div class="sense${best ? " best" : ""}"><div class="sbody">${nk ? `<span class="nk">${esc(nk)}</span>` : ""}<span class="stext">${body}</span>${src ? (/ספר השרשים/.test(src) ? `<button class="src lnk" data-lib="radak">מקור: ${esc(src)} — פתח בספר ↗</button>` : `<span class="src">מקור: ${esc(src)}</span>`) : ""}</div><div class="tb"><button class="ib" data-copy="${i}" title="העתק" aria-label="העתק">${IC.copy}</button>
       <button class="ib" data-rep="${i}" title="תיקון או דיווח על הפירוש הזה דווקא" aria-label="תיקון או דיווח על הפירוש הזה דווקא">${IC.down}</button>
       <button class="ib ${liked ? "on" : ""}" data-like="${i}" title="הגדרה טובה" aria-label="הגדרה טובה">${IC.up}</button></div></div>`;
   };
@@ -208,7 +208,9 @@
   function minDefRow(r) { const m = minDef(r); return m ? `<div class="mindef"><h4 class="gh">פירוש קצר${m.guess ? " (משוער)" : ""}</h4>${grid(`<div class="sense"><div class="sbody">${esc(m.d)}<span class="src">מקור: ${esc(m.src)}</span></div></div>`)}<p class="note">אפשר לתקן או להוסיף פירוש בכפתור "+ הוספת פירוש".</p></div>` : ""; } /* 4.9.0 (#120): הפירוש הקצר בכרטיס כמו שאר הפירושים, לא בשורה נפרדת */
   /* 4.26.1 (#224): מילה בלי ערך במילון שיש לה ״פירוש קצר״ (גם ממאגר הפירושים הקצרים, מכתיב אחר או מהבסיס) — לא לכתוב ״מילה שאינה במאגר הפירושים״ */
   D.virtual = (orig => function (w) { const v = orig.call(this, w), s0 = v && v.s && v.s[0];
-    if (s0 && s0[1] === "מילה שאינה במאגר הפירושים" && /^צורת המילה/.test(s0[2] || "")) { try { if (minDef(v)) v.s[0] = [s0[0], "אין לה ערך במילון; הפירוש בכרטיס \"פירוש קצר\"", s0[2]]; } catch (e) { } }
+    /* 4.29.0: כשיש פירוש אחר (פירוש קצר, ערך אמיתי או ערך בסיס) — בלי ״אין לה ערך במילון״ ובלי ״מקור: צורת המילה (התוסף)״ */
+    if (s0 && /^צורת המילה/.test(s0[2] || "")) { try { const other = v.s.length > 1 || !!minDef(v);
+      if (other && /^(מילה שאינה במאגר הפירושים|אין לה ערך במילון)/.test(s0[1] || "")) v.s.shift(); else if (other) v.s[0] = [s0[0], s0[1], ""]; } catch (e) { } }
     return v; })(D.virtual);
   /* 4.14.0 (#133, שלב 1 — סמיכות): משמעות נוספת אפשרית כשהמילה היא צורת נסמך של מילה שיש לה פירוש.
      מוצג תמיד (גם כשיש למילה פירוש משלה), כאריח באותו עיצוב של שאר הפירושים — ״ערות (הארץ)״ ← נסמך של ״ערוה״.
@@ -762,7 +764,7 @@
       ${ms("src", "מקור המילה", [["d", "המילון (עם פירוש)"], ["a", "האקדמיה ללשון"], ["g", "מילוג"], ["w", "ויקימילון"], ["t", "צורות התנ\"ך (התוסף)"], ["h", "כל הנטיות (כ-470 אלף צורות)"]])}${ms("acr", "ראשי תיבות", [["1", "רק ר\"ת"], ["0", "בלי ר\"ת"]])}${ms("def", "מקור ההגדרה", defSrcs().map(x => [x, x]))}
       <div class="chips">${sel("aftnk", [["", "תנ\"ך: הכל"], ["1", "נמצאת בתנ\"ך"], ["0", "לא נמצאת בתנ\"ך"]], AF.tnk)}${sel("afname", [["", "שמות: הכל"], ["p", "שמות בני אדם"], ["x", "בלי שמות בני אדם"]], AF.name)}</div><p class="note">אפשר לבחור כמה אפשרויות יחד — מוצגות המילים שמתאימות לאחת מהן. לחיצה נוספת מבטלת.</p></div>`;
     $("#out").classList.add("wide");
-    $("#out").innerHTML = `<div class="allhead"><h2>כל המילים</h2><button class="chip" id="wlmode" title="מעבר בין מצבי התצוגה: אריחים · טבלה · טבלה עם תצוגה מקדימה בצד">${WLM[wlMode()][1]}</button><button class="ftoggle ${fOpen ? "" : "on"}" id="ftog" aria-expanded="${fOpen}">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>
+    $("#out").innerHTML = `<div class="allhead"><h2>כל המילים</h2><button class="chip" id="wlmode" title="מעבר בין מצבי התצוגה: אריחים · טבלה · טבלה עם תצוגה מקדימה בצד">${WLM[wlMode()][1]}</button>${wlMode() !== "tiles" ? wlCols() : ""}<button class="ftoggle ${fOpen ? "" : "on"}" id="ftog" aria-expanded="${fOpen}">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>
       ${fOpen ? "" : `<div class="fsum">אות: ${allLetter}${AF.src.size ? " · " + [...AF.src].map(x => SRCN[x]).join(" / ") : ""}${AF.acr.size === 1 ? (AF.acr.has("1") ? " · רק ר\"ת" : " · בלי ר\"ת") : ""}${AF.tnk ? (AF.tnk === "1" ? " · בתנ\"ך" : " · לא בתנ\"ך") : ""}${AF.def.size ? " · " + esc([...AF.def].join(" / ")) : ""}${AF.name ? (AF.name === "p" ? " · שמות בני אדם" : " · בלי שמות") : ""} · ${list.length.toLocaleString("he")} מילים</div>`}
       <div class="${ST.azSide && fOpen ? "allwrap" : ""}">${az}<div class="allbody">${fOpen ? `<p class="note">${list.length.toLocaleString("he")} מילים באות ${allLetter} · חיפוש בשורה למעלה מציג רק את המילה המבוקשת</p>` : ""}
       <p class="chips"><button class="chip" id="libchk" title="חיפוש כל מילה בעמוד בספריית אוצריא">בדיקה בספרייה למילים בעמוד</button></p><div class="${wlMode() === "preview" ? "wlsplit" : ""}"><div class="tiles${wlMode() === "tiles" ? "" : " wl-table"}">${wlMode() !== "tiles" ? wlTable(part) : part.map(([w, c]) => { const r = c.includes("d") ? D.get(w) : null; let md = ""; if (!r) { try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); md = m ? m.d : ""; } catch (e) { } } return `<button class="tile" data-go="${esc(r ? r.title : KK.refinal(w))}"><b>${esc(r ? r.title : KK.refinal(w))}</b><small>${esc(r ? (r.s[0] || [])[1] || "" : md || [...c].map(x => SRCN[x]).join(" · "))}</small></button>`; }).join("")}</div>${wlMode() === "preview" ? `<aside class="wlprev" id="wlprev"><p class="note">לחיצה על מילה מציגה כאן את הפירוש וכל המידע עליה, בלי לצאת מהרשימה.</p></aside>` : ""}</div>` +
@@ -771,8 +773,7 @@
       for (const el of tiles) { if (mode !== "word" || !el.isConnected) return; k++; b.textContent = `בודק… ${k}/${tiles.length}`; const w = el.dataset.go.replace(/[^\u05D0-\u05EA]/g, ""); const h = await runSearch(w, { limit: 1 });
         el.classList.toggle("inlib", h.length > 0); el.classList.toggle("nolib", !h.length); el.querySelector("b").insertAdjacentHTML("beforeend", h.length ? ' <span class="lib-ok">✓</span>' : ' <span class="lib-no">✗</span>'); }
       b.textContent = "✓ נמצאה בספרייה · ✗ לא נמצאה (בכתיב זה)"; };
-    $("#wlmode").onclick = () => { const ks = Object.keys(WLM); ST.wlMode = ks[(ks.indexOf(wlMode()) + 1) % ks.length]; save(); showAll(null, true); };
-    if (wlMode() === "preview") { const tl = $("#out").querySelector(".tiles"); if (tl) tl.addEventListener("click", ev => { const el = ev.target.closest(".tile"); if (!el) return; ev.preventDefault(); ev.stopPropagation(); tl.querySelectorAll(".tile.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); wlPreview(el.dataset.go); }, true); }
+    wlBind(() => showAll(null, true));
     $("#out").querySelectorAll("[data-afall]").forEach(b => b.onclick = () => { const k = b.dataset.afall, S = AF[k], all = MSO[k] || []; if (all.every(v => S.has(v))) S.clear(); else all.forEach(v => S.add(v)); allShown = 0; showAll(null); });
     $("#out").querySelectorAll("[data-afv]").forEach(b => b.onclick = () => { const S = AF[b.dataset.afk], v = b.dataset.afv; S.has(v) ? S.delete(v) : S.add(v); allShown = 0; showAll(null); });
     for (const [id, k] of [["aftnk", "tnk"], ["afname", "name"]]) { const el = $("#" + id); if (el) el.onchange = e => { AF[k] = e.target.value; allShown = 0; showAll(null); }; }
@@ -780,17 +781,34 @@
   /* 4.25.0 (#211): שלושה מצבי תצוגה לרשימת המילים — אריחים, טבלה (המילה ולידה הפירוש), וטבלה עם תצוגה מקדימה בצד (ברירת המחדל) */
   const WLM = { preview: ["preview", "▤▯ טבלה + תצוגה מקדימה"], table: ["table", "▤ טבלה"], tiles: ["tiles", "▦ אריחים"] };
   const wlMode = () => WLM[ST.wlMode] ? ST.wlMode : "preview";
-  /* 4.27.0 (#222): טבלה נקייה — מילה · פירוש קצר · פירוש נוסף · מקור */
-  function wlTable(part) {
-    const cut = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
-    const rows = part.map(([w, c]) => {
-      const r = c.includes("d") ? D.get(w) : null; let d1 = "", d2 = "", src = "";
-      if (r) { const ss = (r.s || []).filter(x => x[1]); d1 = (ss[0] || [])[1] || ""; d2 = (ss[1] || [])[1] || ""; src = [...new Set(ss.map(x => String(x[2] || "").split(" · ")[0]).filter(Boolean))].slice(0, 3).join(" · "); }
-      else { try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); if (m) { d1 = m.d; src = String(m.src || "").split(" · ")[0]; } } catch (e) { } if (!src) src = [...c].map(x => SRCN[x]).join(" · "); }
-      const t = r ? r.title : KK.refinal(w);
-      return `<tr class="tile" data-go="${esc(t)}"><td class="w"><b>${esc(t)}</b></td><td>${esc(cut(d1, 120))}</td><td>${esc(cut(d2, 90))}</td><td class="s">${esc(cut(src, 60))}</td></tr>`;
-    }).join("");
-    return `<table class="wlt"><thead><tr><th>מילה</th><th>פירוש קצר</th><th>פירוש נוסף</th><th>מקור</th></tr></thead><tbody>${rows}</tbody></table>`;
+  /* 4.29.0: הטבלה כמו ליד הספר — ״הפירוש המתאים ביותר״ (אותו מנוע של מצב הקריאה), פירוש נוסף ומקור;
+     ובכל טבלה (כל המילים, לועזיות, נרדפות) אפשר להוסיף עמודות ״לועזית״ ו״נרדפות״ */
+  const cutT = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  function rowOf(w, c) {
+    const r = (c || "d").includes("d") ? D.get(w) : null; let best = "", more = "", src = "";
+    try { const g = glossSmart(r ? r.title : KK.refinal(w), r ? r.title : KK.refinal(w), false); if (g && g.d) { best = g.d; src = String(g.src || "").split(" · ")[0]; } } catch (e) { }
+    if (r) { const ss = (r.s || []).filter(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה|אין לה ערך)/.test(x[1])); if (!best) best = (ss[0] || [])[1] || ""; more = ((ss.find(x => x[1] !== best) || [])[1]) || ""; if (!src) src = [...new Set(ss.map(x => String(x[2] || "").split(" · ")[0]).filter(Boolean))].slice(0, 2).join(" · "); }
+    if (!best || /^אין לה ערך/.test(best)) { best = ""; try { const v = D.get(w) || D.virtual(w), m = v && minDef(v); if (m) { best = m.d; src = String(m.src || "").split(" · ")[0]; } } catch (e) { } }
+    if (!src && c && c !== "d") src = [...c].map(x => SRCN[x] || "").filter(Boolean).join(" · ");
+    return { t: r ? r.title : KK.refinal(w), n: KK.norm(w), best, more, src };
+  }
+  function wlCols() { return `<span class="chips wlcols"><button class="chip tg${ST.wlLz ? " pri" : ""}" data-wlcol="wlLz" title="עמודת שפת המקור למילים לועזיות">+ לועזית</button><button class="chip tg${ST.wlSyn ? " pri" : ""}" data-wlcol="wlSyn" title="עמודת מילים נרדפות">+ נרדפות</button></span>`; }
+  function tableOf(rows, data) {
+    const LZ0 = window.KK_LOAZ || {}, lz = ST.wlLz, sy = ST.wlSyn;
+    const body = rows.map(x => { const syn = sy ? (() => { try { return synOf(x.n).slice(0, 5).join(" · "); } catch (e) { return ""; } })() : "";
+      return `<tr class="tile" ${data || "data-go"}="${esc(x.t)}"><td class="w"><b>${esc(x.t)}</b></td><td class="best">${esc(cutT(x.best, 200))}</td><td>${esc(cutT(x.more, 120))}</td>${lz ? `<td class="lz">${esc(String(x.lang || LZ0[x.n] || LZ0[x.t] || "").replace(/,/g, " · "))}</td>` : ""}${sy ? `<td>${esc(syn)}</td>` : ""}<td class="s">${esc(cutT(x.src, 60))}</td></tr>`; }).join("");
+    return `<table class="wlt"><thead><tr><th>מילה</th><th>הפירוש המתאים ביותר</th><th>פירוש נוסף</th>${lz ? "<th>לועזית</th>" : ""}${sy ? "<th>נרדפות</th>" : ""}<th>מקור</th></tr></thead><tbody>${body}</tbody></table>`;
+  }
+  function wlTable(part) { return tableOf(part.map(([w, c]) => rowOf(w, c))); }
+  /* מחבר את כפתורי מצב התצוגה והעמודות בכל עמוד שיש בו טבלה; rerender — ציור העמוד מחדש */
+  function wlBind(rerender) {
+    const m = $("#out").querySelector("#wlmode"); if (m) m.onclick = () => { const ks = Object.keys(WLM); ST.wlMode = ks[(ks.indexOf(wlMode()) + 1) % ks.length]; save(); rerender(); };
+    $("#out").querySelectorAll("[data-wlcol]").forEach(b => b.onclick = () => { const k = b.dataset.wlcol; ST[k] = !ST[k]; save(); rerender(); });
+    if (wlMode() === "preview") $("#out").querySelectorAll(".wl-table").forEach(tl => tl.addEventListener("click", ev => { const el = ev.target.closest("tr.tile"); if (!el) return; ev.preventDefault(); ev.stopPropagation(); tl.querySelectorAll(".tile.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); wlPreview(el.dataset.go || el.dataset.syn); }, true));
+  }
+  function wlBlock(rows, data) { /* טבלה (עם תצוגה מקדימה בצד במצב ״preview״) */
+    const t = `<div class="tiles wl-table">${tableOf(rows, data)}</div>`;
+    return wlMode() === "preview" ? `<div class="wlsplit">${t}<aside class="wlprev" id="wlprev"><p class="note">לחיצה על מילה מציגה כאן את הפירוש.</p></aside></div>` : t;
   }
   /* 4.27.0 (#222): ממשק פנימי למצב הקריאה (js/reader.js) */
   function previewHtml(w, raw) {
@@ -852,14 +870,15 @@
     mode = "syn"; tabs(); const w = KK.norm(v || ""), e = w ? D.get(w) : null, syn = w ? synOf(w) : [];
     if (w && synStack[synStack.length - 1] !== (e ? e.title : v)) synStack.push(e ? e.title : v); PV = [];
     const T = w ? (e ? e.title : v) : "", gl = x => { const r = D.get(KK.norm(x)); return r ? ((r.s[0] || [])[1] || "") : ""; }; /* 2.9.1: פריסה מסודרת — נרדפים וספרים כאריחים ברשת */
-    $("#out").innerHTML = `<div class="allhead"><h2>מילים נרדפות${w ? ": " + esc(T) : ""}</h2>${synStack.length > 1 || w ? `<button class="chip" id="synback">→ חזרה</button>` : ""}</div>` +
-      (w ? `<section class="card"><h3>נרדפים במאגר${syn.length ? ` <small>(${syn.length})</small>` : ""}</h3>${syn.length ? `<div class="tiles">${syn.map(x => `<button class="tile" data-syn="${esc(x)}"><b>${esc(x)}</b><small>${esc(gl(x))}</small></button>`).join("")}</div>` : `<p class="note">לא נמצאו נרדפים במאגר למילה זו.</p>`}</section>` : `<p class="hint">הקלידו מילה בשורת החיפוש, או פתחו מילה ובחרו בלשונית זו.</p>`) +
+    $("#out").innerHTML = `<div class="allhead"><h2>מילים נרדפות${w ? ": " + esc(T) : ""}</h2><button class="chip" id="wlmode" title="אריחים · טבלה · טבלה עם תצוגה מקדימה">${WLM[wlMode()][1]}</button>${wlMode() !== "tiles" ? wlCols() : ""}${synStack.length > 1 || w ? `<button class="chip" id="synback">→ חזרה</button>` : ""}</div>` +
+      (w ? `<section class="card"><h3>נרדפים במאגר${syn.length ? ` <small>(${syn.length})</small>` : ""}</h3>${syn.length ? (wlMode() === "tiles" ? `<div class="tiles">${syn.map(x => `<button class="tile" data-syn="${esc(x)}"><b>${esc(x)}</b><small>${esc(gl(x))}</small></button>`).join("")}</div>` : wlBlock(syn.map(x => { const r = rowOf(KK.norm(x), "d"); r.t = x; return r; }), "data-syn")) : `<p class="note">לא נמצאו נרדפים במאגר למילה זו.</p>`}</section>` : `<p class="hint">הקלידו מילה בשורת החיפוש, או פתחו מילה ובחרו בלשונית זו.</p>`) +
       `<section class="card"><h3>ספרי הנרדפות שבספרייה</h3><div class="tiles bk3">${SYNB.map(([k, t, d]) => `<div class="tile static"><b>${esc(t)}</b><small>${esc(d)}</small><span class="chips">${w ? `<button class="chip pri" data-libw="${k}" data-w="${esc(e ? e.title.replace(/[^\u05D0-\u05EA ]/g, "") : w)}">חפש "${esc(T)}"</button>` : ""}<button class="chip" data-libopen="${k}">פתיחת הספר</button></span></div>`).join("")}</div><p class="note">הספרים נפתחים מספריית אוצריא; ספר שלא נמצא — אינו בספרייה שלך.</p></section>`;
     if (w) { $("#out").insertAdjacentHTML("beforeend", `<section class="card"><h3>"${esc(e ? e.title : v)}" בספרי הנרדפות — מתוך ספריית אוצריא</h3><div id="synwrap" class="synwrap"><div id="synlib" class="synbooks"><p class="note"><span class="spin"></span>מחפש בספרים…</p></div><aside id="synpv" class="synpv"></aside></div></section>`); synLib(e ? e.title.replace(/[^\u05D0-\u05EA ]/g, "") : w); }
     if ($("#synback")) $("#synback").onclick = () => { synStack.pop(); const p = synStack.pop() || ""; $("#q").value = p; showSyn(p); };
     if (!w) synStack = [];
     if (!w) { synOf(""); const all = [...SYNR.keys()].filter(x => D.get(x)).sort((a, b) => a.localeCompare(b, "he")); /* 2.6.0: רשימה מובנית של כל המילים שיש להן נרדפים במאגר */
-      $("#out").insertAdjacentHTML("afterbegin", `<section class="card"><h3>רשימת המילים הנרדפות במאגר (${all.length.toLocaleString("he")})</h3><div class="tiles">${all.map(x => `<button class="tile" data-syn="${esc(D.get(x).title)}"><b>${esc(D.get(x).title)}</b><small>${esc([...SYNR.get(x)].slice(0, 4).join(" · "))}</small></button>`).join("")}</div></section>`); }
+      $("#out").insertAdjacentHTML("afterbegin", `<section class="card"><h3>רשימת המילים הנרדפות במאגר (${all.length.toLocaleString("he")})</h3>${wlMode() === "tiles" ? `<div class="tiles">${all.map(x => `<button class="tile" data-syn="${esc(D.get(x).title)}"><b>${esc(D.get(x).title)}</b><small>${esc([...SYNR.get(x)].slice(0, 4).join(" · "))}</small></button>`).join("")}</div>` : wlBlock(all.slice(0, 600).map(x => rowOf(x, "d")), "data-syn")}</section>`); }
+    wlBind(() => showSyn(v));
   }
   /* 2.5.3: לשונית "לועזיות" — מילים לועזיות שנכנסו לעברית ושפת המקור (data/loaz.js, מקטגוריות המקור בוויקימילון; tools/fetch_wordlists.py loaz) */
   let LZ = { lang: "", shown: 120, let: "", def: "" };
@@ -871,13 +890,13 @@
     let list = all.filter(([w, l]) => (!LZ.lang || l.split(",").includes(LZ.lang)) && (!q || KK.norm(w).startsWith(q)) && (!LZ.let || unf(w[0]) === LZ.let) && (!LZ.def || !!gl(w) === (LZ.def === "1")));
     const part = list.slice(0, LZ.shown), sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
     $("#out").classList.add("wide");
-    $("#out").innerHTML = `<div class="allhead"><h2>מילים לועזיות</h2>${online ? `<button class="chip" data-url="${esc(LOAZ_URL)}">חלופות עבריות — האקדמיה ללשון ↗</button>` : ""}<button class="ftoggle ${fOpen ? "" : "on"}" id="lztog">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>` + (all.length ?
+    $("#out").innerHTML = `<div class="allhead"><h2>מילים לועזיות</h2><button class="chip" id="wlmode" title="אריחים · טבלה · טבלה עם תצוגה מקדימה">${WLM[wlMode()][1]}</button>${wlMode() !== "tiles" ? wlCols() : ""}${online ? `<button class="chip" data-url="${esc(LOAZ_URL)}">חלופות עבריות — האקדמיה ללשון ↗</button>` : ""}<button class="ftoggle ${fOpen ? "" : "on"}" id="lztog">${fOpen ? "✕ סגירת הסינון" : "☰ סינון"}</button></div>` + (all.length ?
       `${fOpen ? "" : `<div class="fsum">${LZ.let ? "אות: " + LZ.let + " · " : ""}${LZ.lang ? esc(LZ.lang) + " · " : ""}${list.length.toLocaleString("he")} מילים</div>`}<div class="fbar${fOpen ? "" : " hid"}"><div class="az"><button class="chip ${LZ.let ? "" : "pri"}" data-lzl="">הכל</button>${LETTERS.map(l => `<button class="chip ${l === LZ.let ? "pri" : ""}" data-lzl="${l}">${l}</button>`).join("")}</div>
        <div class="chips">${sel("lzlang", [["", "כל השפות"], ...langs.map(l => [l, l])], LZ.lang)}${sel("lzdef", [["", "פירוש: הכל"], ["1", "עם פירוש"], ["0", "בלי פירוש"]], LZ.def)}<span class="note">${list.length.toLocaleString("he")} מילים</span></div></div>
        <p class="note">מילים שנכנסו לעברית משפות אחרות ושפת המקור שלהן (ויקימילון). למילים לועזיות אין שורש לפי כללי העברית, ולכן לא מוצג להן שורש.</p>
-       <div class="tiles">${part.map(([w, l]) => `<button class="tile" data-go="${esc(w)}"><b>${esc(w)}</b><small class="lzlang">${esc(l.replace(/,/g, " · "))}</small><small>${esc(gl(w))}</small></button>`).join("")}</div>${list.length > part.length ? `<p style="text-align:center"><button class="chip pri" id="lzmore">הצג עוד (${(list.length - part.length).toLocaleString("he")})</button></p>` : ""}`
+       ${wlMode() === "tiles" ? `<div class="tiles">${part.map(([w, l]) => `<button class="tile" data-go="${esc(w)}"><b>${esc(w)}</b><small class="lzlang">${esc(l.replace(/,/g, " · "))}</small><small>${esc(gl(w))}</small></button>`).join("")}</div>` : wlBlock(part.map(([w, l]) => { const x = rowOf(w, "d"); x.t = w; x.lang = l; if (!x.best) x.best = gl(w); return x; }))}${list.length > part.length ? `<p style="text-align:center"><button class="chip pri" id="lzmore">הצג עוד (${(list.length - part.length).toLocaleString("he")})</button></p>` : ""}`
       : `<p class="hint">הרשימה עדיין לא נטענה לגרסה זו.</p>`);
-    $("#lztog").onclick = () => { fOpen = !fOpen; ST.fOpen = fOpen; save(); showLoaz(); };
+    $("#lztog").onclick = () => { fOpen = !fOpen; ST.fOpen = fOpen; save(); showLoaz(); }; wlBind(() => showLoaz());
     const sl = $("#lzlang"); if (sl) sl.onchange = e => { LZ.lang = e.target.value; showLoaz(); };
     const sd = $("#lzdef"); if (sd) sd.onchange = e => { LZ.def = e.target.value; showLoaz(); };
     $("#out").querySelectorAll("[data-lzl]").forEach(b => b.onclick = () => { LZ.let = b.dataset.lzl; showLoaz(); });
@@ -1413,7 +1432,7 @@
   /* 2.5.0: מספרים — משותף לאודות ולעמוד הכניסה */
   const stats = () => { const n = x => Number(x || 0).toLocaleString("he"); return [[n(D.keys.length), "ערכים עם פירוש"], [n(allWords().length), "מילים בסך הכל"], [n(D.lex && D.lex._hs().size), "צורות בכל הנטיות"], [n(D.lex && D.lex._tnk().size), "צורות בתנ\"ך"]].concat(RMETA ? [[n(RMETA.size), "שורשים"]] : []); };
   function welcome() {
-    if (ST.noWelcome || $("#welc")) return; const box = document.createElement("section"); box.className = "welc wpage"; box.id = "welc"; /* 2.4.6: עמוד כניסה נפרד (לא מעל התוצאות) */
+    if (ST.noWelcome || $("#welc") || document.documentElement.classList.contains("kli-host-eyes") || window.KLI_EMBED) return; /* 4.29.0: לא מתוך עינים למקרא */ const box = document.createElement("section"); box.className = "welc wpage"; box.id = "welc"; /* 2.4.6: עמוד כניסה נפרד (לא מעל התוצאות) */
     box.innerHTML = `<div class="chead"><h2>ברוכים הבאים ל"לשון הקודש"</h2></div><div class="wsl"></div><div class="wdots">${WSL.map((_, i) => `<button class="wdot" data-ws="${i}" aria-label="${esc(WSL[i][0])}"></button>`).join("")}</div><div class="wstat">${stats().map(([a, b]) => `<span><b>${a}</b>${esc(b)}</span>`).join("")}</div><div class="wfeat">${FEAT.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}</div><p class="note wtip">טיפ: סמנו מילה בכל ספר באוצריא — הפירוש קופץ מעצמו. אפשר גם Ctrl+Alt+M או הכפתור בסרגל הקורא.</p><div class="wgo"><button class="chip pri" id="welgo">כניסה ←</button><label class="note"><input type="checkbox" id="welno"> לא להציג שוב</label></div>`;
     document.body.appendChild(box); let k = 0;
     const show = i => { k = (i + WSL.length) % WSL.length; const el = box.querySelector(".wsl"); el.classList.remove("in"); void el.offsetWidth; el.innerHTML = `<b>${esc(WSL[k][0])}</b><p>${esc(WSL[k][1])}</p>`; el.classList.add("in"); box.querySelectorAll(".wdot").forEach((d, j) => d.classList.toggle("on", j === k)); };
