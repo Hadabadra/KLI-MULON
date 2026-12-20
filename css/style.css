@@ -501,3 +501,12 @@ button.lnk.wl:hover,button.lnk.wl:focus-visible{text-decoration:underline dotted
 .kli-back-eyes{display:block;padding:.45em 1em;background:var(--color-surface-container);color:var(--color-primary);border-bottom:1px solid var(--color-outline-variant);text-decoration:none;font-family:var(--font-ui);font-weight:600}
 .kli-back-eyes:hover{background:var(--color-surface-container-high)}
 .sbody .stext{flex:1 1 auto;min-width:0} /* 4.29.0: גוף הפירוש כיחידה אחת — בלי רווחים בין המילים בתצוגת שורות */
+/* 4.29.1 (madaei#1118): ניווט בספר בחלונית צד קבועה */
+#rdMain:has(#rdTocSide:not(.hid)){grid-template-columns:minmax(11em,15em) minmax(0,1fr) minmax(16em,26em)}
+#rdTocSide{overflow:auto;border-inline-end:1px solid var(--color-outline-variant);background:var(--color-surface-container-low);font-family:var(--font-ui)}
+#rdTocSide.hid{display:none}
+#rdTocSide .rdtoch{display:flex;justify-content:space-between;align-items:center;padding:.4em .6em;border-bottom:1px solid var(--color-outline-variant);position:sticky;top:0;background:var(--color-surface-container-low)}
+#rdTocList button{display:block;width:100%;text-align:start;border:0;background:none;padding:.3em .6em;font:inherit;font-size:.9em;color:var(--color-on-surface);cursor:pointer}
+#rdTocList button:hover{background:var(--color-surface-container-high)}
+#rdTocList button.on{background:var(--color-secondary-container);color:var(--color-on-secondary-container);font-weight:600}
+#rdMain.flip:has(#rdTocSide:not(.hid)){grid-template-columns:minmax(16em,26em) minmax(11em,15em) minmax(0,1fr)}
