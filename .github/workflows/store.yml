@@ -36,7 +36,7 @@ jobs:
           python3 tools/build_roadmap.py docs/ROADMAP.md data/roadmap.js && python3 tools/build_roadmap.py CHANGELOG.md data/changelog.js KK_CHANGELOG
           # #1108 — המסד בתוך קבצי התוסף (data/plugin-db-data.js, בסיס 64, נטען רק בלחיצה)
           ( set -e; python3 tools/commentary-db/fetch-tanakh.py /tmp/tanakh && node tools/commentary-db/glosses.js /tmp/tanakh/tanakh.json /tmp/kli-gl.json /tmp/tanakh/tanakh-nikud.json \
-            && DB_UPDATE_PUBKEY='xNbU4aMm3x67G7M4Ul84m84ZI9NIeoi50nDNOFUwXH4=' python3 tools/commentary-db/build.py /tmp/kli-gl.json /tmp/leshon-hakodesh.db \
+            && DB_UPDATE_PUBKEY='8V8YfeIxzuev31v+wQYNLcuO15f+UTSY4z5caGdMuPE=' python3 tools/commentary-db/build.py /tmp/kli-gl.json /tmp/leshon-hakodesh.db \
             && python3 -c "import base64;open('data/plugin-db-data.js','w').write('window.PLUGIN_DB_B64=\"'+base64.b64encode(open('/tmp/leshon-hakodesh.db','rb').read()).decode()+'\";\n')" ) || echo "::warning::המסד לא נבנה — התוסף ייפול לקישור ההורדה"
           mkdir -p dist/plugin
           cp -r manifest.json index.html background.html css js data icon shared dist/plugin/
