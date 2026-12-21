@@ -852,9 +852,9 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   const unf = s => s.replace(/[ךםןףץ]/g, c => ({ ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" }[c]));
   async function genReport() {
     const note = await new Promise(res => { const d = document.createElement("div"); d.className = "modal";
-      d.innerHTML = `<div class="mbox"><h3>משוב או דיווח כללי</h3><textarea id="gtxt" rows="6" placeholder="כתבו כאן הצעה, תקלה או הערה…"></textarea><div class="chips"><button class="chip pri" id="gok">שליחה</button><button class="chip" id="gno">ביטול</button></div></div>`;
+      d.innerHTML = `<div class="mbox"><h3>משוב או דיווח כללי</h3><textarea id="gtxt" rows="6" placeholder="כתבו כאן הצעה, תקלה או הערה…"></textarea><label class="note"><input type="checkbox" id="gurg"> באג מיידי — התוסף לא נפתח, קורס או נתקע (השאר ייכלל בעדכון השבועי)</label><div class="chips"><button class="chip pri" id="gok">שליחה</button><button class="chip" id="gno">ביטול</button></div></div>`;
       document.body.appendChild(d); d.querySelector("#gtxt").focus();
-      d.onclick = e => { if (e.target.id === "gok") { res(d.querySelector("#gtxt").value.trim()); d.remove(); } else if (e.target.id === "gno" || e.target === d) { res(""); d.remove(); } }; });
+      d.onclick = e => { if (e.target.id === "gok") { const t = d.querySelector("#gtxt").value.trim(); res(t && d.querySelector("#gurg").checked ? "דחיפות: מיידי\n" + t : t); d.remove(); } else if (e.target.id === "gno" || e.target === d) { res(""); d.remove(); } }; });
     if (!note) return;
     const details = `משוב כללי:\n${note}\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
     let r = await call("feedback.report", { details, reportType: "general" });
