@@ -510,3 +510,10 @@ button.lnk.wl:hover,button.lnk.wl:focus-visible{text-decoration:underline dotted
 #rdTocList button:hover{background:var(--color-surface-container-high)}
 #rdTocList button.on{background:var(--color-secondary-container);color:var(--color-on-secondary-container);font-weight:600}
 #rdMain.flip:has(#rdTocSide:not(.hid)){grid-template-columns:minmax(16em,26em) minmax(11em,15em) minmax(0,1fr)}
+
+/* 4.31.0 (#237): טבלה נקייה בכל הלשוניות — קווים דקים לאורך ולרוחב, בלי רקע, גם כשהיא בתוך כרטיס */
+.tiles.wl-table .wlt{border:1px solid var(--color-outline-variant);background:none}
+.wlt th,.wlt td{border:1px solid var(--color-outline-variant)}
+section.card:has(.wlt){background:none;box-shadow:none;padding-inline:0}
+section.card:has(.wlt):hover{transform:none}
+.rtw{line-height:1.9}
