@@ -1,5 +1,8 @@
 (function () {
-  const $ = s => document.querySelector(s), O = window.KLI_EMBED ? null : window.Otzaria; /* 4.27.0 (#222) */
+  /* 4.30.0 (madaei#1123): מצב מנוע — התוסף המארח (עינים למקרא) טוען את הקבצים לתוך המסמך שלו, בלי מסגרת ובלי ניווט,
+     ומגדיר window.KLI_ENGINE = {doc}: מסמך מנותק (createHTMLDocument) שבו חיה התצוגה הפנימית, כך שלא נוגעים בעמוד המארח. */
+  const ENG = window.KLI_ENGINE || null, document = ENG ? ENG.doc : window.document;
+  const $ = s => document.querySelector(s), O = window.KLI_EMBED || ENG ? null : window.Otzaria; /* 4.27.0 (#222) */
   const D = new KK.Dict(window.KK_DICT).useLex(new KK.Lex({ forms: window.KK_FORMS, hs: window.KK_HS, milog: window.KK_MILOG, wikt: window.KK_WIKT, academy: window.KK_ACADEMY })), MH = new KK.MhIndex(window.MH_INDEX);
   let fOpen = false, allLetter = "א", allShown = 0, mode = "word", cur = null, stack = [], sugList = [], sugIdx = -1;
   let ST = { auto: true, mode: "toast", maxWords: 8, hist: [], likes: [], azSide: false, fOpen: false, noAcr: true, fs: 100, nakdan: true, concAll: false };
@@ -12,13 +15,13 @@
   const deb = (f, t) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => f(...a), t); }; };
   let EXPLT = 0, OPENT = 0; /* 2.5.1: כניסה מפורשת למילה (תפריט הקשר, סרגל, קיצור, הודעה, פרמטר) — רק אז מדלגים על עמוד הכניסה. בחירה פסיבית בספר בזמן פתיחה מתפריט הכלים אינה מבטלת אותו */
   let LOADED = false; /* 2.4.5: לא שומרים לפני הטעינה — שמירה מוקדמת דרסה הגדרות (הודעה קצרה) והיסטוריה */
-  const saveNow = async () => { if (!LOADED) return; const { nthHist, ...rest } = ST; rest._ts = Date.now(); try { localStorage.setItem("kk-settings", JSON.stringify(rest)); } catch (e) {} /* 2.4.6: גיבוי מקומי — ההגדרות נשמרות גם אם storage של אוצריא לא החזיר אותן */ const r = await call("storage.set", { key: "settings", value: rest }); call("storage.set", { key: "nthHist", value: nthHist || [] }); if (r && r.success === false) call("ui.showMessage", { message: "שמירת ההגדרות נכשלה" }); };
+  const saveNow = async () => { if (!LOADED) return; const { nthHist, ...rest } = ST; rest._ts = Date.now(); if (!ENG) try { localStorage.setItem("kk-settings", JSON.stringify(rest)); } catch (e) {} /* 2.4.6: גיבוי מקומי — ההגדרות נשמרות גם אם storage של אוצריא לא החזיר אותן */ const r = await call("storage.set", { key: "settings", value: rest }); call("storage.set", { key: "nthHist", value: nthHist || [] }); if (r && r.success === false) call("ui.showMessage", { message: "שמירת ההגדרות נכשלה" }); };
   const save = deb(saveNow, 400);
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); }); window.addEventListener("pagehide", saveNow);
 
   async function load() {
     const r = await call("storage.get", { key: "settings" }); let sd = r.success ? r.data : null; if (typeof sd === "string") try { sd = JSON.parse(sd); } catch (e) { sd = null; }
-    try { const l = JSON.parse(localStorage.getItem("kk-settings") || "null"); if (l && typeof l === "object" && (!sd || typeof sd !== "object" || (l._ts || 0) > (sd._ts || 0))) sd = l; } catch (e) {}
+    if (!ENG) try { const l = JSON.parse(localStorage.getItem("kk-settings") || "null"); if (l && typeof l === "object" && (!sd || typeof sd !== "object" || (l._ts || 0) > (sd._ts || 0))) sd = l; } catch (e) {}
     r.data = sd; if (sd && typeof sd === "object") ST = { ...ST, ...r.data, hist: Array.isArray(r.data.hist) ? r.data.hist : [], likes: Array.isArray(r.data.likes) ? r.data.likes : [] };
     if (!ST.lv427) { ST.listView = true; ST.lv427 = 1; } /* 4.27.0 (#222): ברירת המחדל — פירושים בשורות, המקור בסוף; אריחים בהגדרות */
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
@@ -1538,14 +1541,14 @@
   (async () => { const g = await call("app.getDivineNamesDisplay", {}).catch(() => null), smp = g && g.success && g.data && g.data.filtered ? g.data.holyNameSample : ""; if (!smp || smp === "יהוה") return;
     const RE = /י[\u0591-\u05C7]*ה[\u0591-\u05C7]*ו[\u0591-\u05C7]*ה(?![\u05D0-\u05EA])/g, fix = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (RE.test(n.nodeValue)) { RE.lastIndex = 0; n.nodeValue = n.nodeValue.replace(RE, smp); } };
     new MutationObserver(ms => { for (const m of ms) for (const x of m.addedNodes) if (x.nodeType === 1 && !x.closest("textarea,input")) fix(x); }).observe(document.body, { childList: true, subtree: true }); fix(document.body); })();
-  checkOnline(); { const an0 = D.analyze.bind(D); D.analyze = w => { const f = ST.rootFix && ST.rootFix[KK.norm(w)]; return f && f.r ? { root: f.r, binyan: f.b || "—", ok: true, src: "user", alts: [] } : an0(w); }; } /* 2.2.1: תיקוני שורש של המשתמש (מחלון הדיווח) חלים אצלו מיד */
-  fetch("manifest.json").then(r => r.json()).then(m => { if (m && m.version) window.KK_VERSION = m.version; }).catch(() => {}); /* 2.2.0: הגרסה תמיד מהמניפסט */
+  if (!ENG) checkOnline(); { const an0 = D.analyze.bind(D); D.analyze = w => { const f = ST.rootFix && ST.rootFix[KK.norm(w)]; return f && f.r ? { root: f.r, binyan: f.b || "—", ok: true, src: "user", alts: [] } : an0(w); }; } /* 2.2.1: תיקוני שורש של המשתמש (מחלון הדיווח) חלים אצלו מיד */
+  if (!ENG) fetch("manifest.json").then(r => r.json()).then(m => { if (m && m.version) window.KK_VERSION = m.version; }).catch(() => {}); /* 2.2.0: הגרסה תמיד מהמניפסט */
   if (window.AchatPromo) AchatPromo.init({ call, plugin: "לשון הקודש", links: LINKS, isOnline: async () => { await checkOnline(); return online; } }); /* 2.5.0: המלצה על "אחת שאלתי" */
   /* 2.7.0: דיווח קריסה דרך מערכת הדיווחים של אוצריא (feedback.report, reportType "crash") — פעם אחת בהפעלה, תמיד באישור המשתמש בדיאלוג של אוצריא */
   let CRASHED = false; const onCrash = (msg, stk) => { if (CRASHED || ST.noCrashRep) return; CRASHED = true;
     setTimeout(() => call("feedback.report", { reportType: "crash", details: `שגיאה בתוסף לשון הקודש ${window.KK_VERSION || ""}\n${String(msg).slice(0, 400)}\n${String(stk || "").slice(0, 1500)}\nמצב: ${mode}` }), 1500); };
-  window.addEventListener("error", e => onCrash(e.message, e.error && e.error.stack));
-  window.addEventListener("unhandledrejection", e => onCrash(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack));
+  if (!ENG) window.addEventListener("error", e => onCrash(e.message, e.error && e.error.stack));
+  if (!ENG) window.addEventListener("unhandledrejection", e => onCrash(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack));
   /* 4.27.0 (#222): מנוע זיהוי משותף למצב הקריאה (כאן ובעינים למקרא) — המילה כמו שהיא, ואחרי הורדת אותיות שימוש (ו/ה/ב/ל/מ/כ/ש);
      ציון לכל פירוש: מילון רגיל עדיף, ניקוד תואם (כשהטקסט מנוקד) מכריע, ערך אנציקלופדי/שם פרשה/ר״ת — בסוף.
      exact=true (״זיהוי מדויק״): רק פירוש מילוני ודאי — לא גזירה (״נטייה של״), לא מושג אנציקלופדי, לא ר״ת. */
@@ -1579,15 +1582,35 @@
   }
   /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
   const GL = new Map();
+  /* 4.30.0 (madaei#1123): כרטיס מילה כנתונים (בלי HTML) — התוסף המארח מציג אותו בעיצוב שלו */
+  function cardData(word, raw) {
+    const w0 = KK.norm(String(word || "")); if (!w0) return null;
+    const r = D.get(w0) || D.find(w0) || (w0.includes(" ") ? null : D.lookup(w0));
+    const best = glossSmart(word, raw || word, false), plene = pleneAlts(r ? r.title : w0).map(x => ({ w: x.title, d: String((firstSense(x) || [])[1] || "") }));
+    if (!r) return { word: w0, title: w0, found: false, best, senses: [], plene, similar: D.similar(w0, 10).map(k => (D.get(k) || {}).title).filter(Boolean) };
+    const ctx = { raw: String(raw || ""), words: KK.norm(raw || "").split(" ").filter(Boolean) }, rk = KK.rank(r, ctx), top = new Set(rk.confident ? rk.best.map(x => x.i) : []);
+    const senses = rk.items.map(x => { const [nk, d, src] = r.s[x.i]; return { i: x.i, nk: nk || "", d: String(d || ""), src: String(src || ""), kind: x.kind, best: top.has(x.i) }; }).filter(x => x.d && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(x.d));
+    const isAcr = /["'״׳]/.test(r.title), an = D.analyze(r.n), lz = lzOf(r), aram = (r.s || []).some(x => /ארמ/.test(x[2] || "")), name = isName(r.n), f = r.form || {}, t = f.t || D.firstRef(r.n);
+    const root = isAcr || lz || name || aram || r.n.includes(" ") || (r.virtual && !f.t && !an.ok) ? null : { root: KK.refinal(an.root), binyan: an.binyan, sure: !!an.ok, alts: (an.alts || []).map(x => KK.refinal(x)) };
+    const links = {}; for (const [k, v] of r.l || []) (links[String(k).replace("_", " ")] = links[String(k).replace("_", " ")] || []).push(v);
+    const cons = []; if (!isAcr) for (const [lab, v] of constructCands(KK.refinal(r.n))) { const e = D.map.get(v), x = firstSense(e), g = x ? x[1] : WDF(v); if (g && v !== r.title && cons.length < 2) cons.push({ lab, w: e ? e.title : v, d: String(g) }); }
+    const m = minDef(r);
+    return { word: w0, title: r.title, found: true, best, senses, min: m ? { d: String(m.d), src: String(m.src || "") } : null, lang: lz || (aram ? "ארמית" : ""), name, root,
+      same: root ? rootWords(an.root).filter(x => x !== r.n).slice(0, 24).map(x => KK.refinal(x)) : [], tnk: t ? { ref: t.ref, count: t.c, v: t.v || "" } : null, morph: (f.morph || []).map(String),
+      bases: [...new Set((f.bases || []).filter(b => b.how !== "~").map(b => b.r.title))].filter(x => x !== r.title), splits: D.splits(r.n).map(x => ({ p: x.p, w: KK.refinal(x.rest) })), construct: cons, plene, links,
+      similar: D.similar(r.n, 12).map(k => (D.get(k) || {}).title).filter(Boolean) };
+  }
+  function suggest(q, n) { const v = KK.norm(q); return v.length < 2 ? [] : D.keys.filter(k => k.startsWith(v)).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, n || 12).map(k => (D.get(k) || {}).title).filter(Boolean); }
   window.KLI_API = {
     ready: () => !!LOADED,
+    version: () => window.KK_VERSION || "", card: cardData, suggest,
     gloss(word, raw, exact, aram) { return glossSmart(word, raw, exact, aram); },
     go(word, raw) { go(word, null, raw || ""); },
     page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); },
     full(on) { document.documentElement.classList.toggle("kli-full", !!on); }
   };
   /* 4.27.0 (#222): בהטמעה בתוך עינים למקרא — הודעות postMessage (גישה ישירה בין מסגרות חסומה באוצריא) */
-  window.addEventListener("message", ev => { const m = ev.data; if (!m || !m.__kli || m.t === "ready" || m.re) return; const reply = o => { try { (ev.source || parent).postMessage(Object.assign({ __kli: 1, re: 1, id: m.id, t: m.t }, o), "*"); } catch (e) { } };
+  if (!ENG) window.addEventListener("message", ev => { const m = ev.data; if (!m || !m.__kli || m.t === "ready" || m.re) return; const reply = o => { try { (ev.source || parent).postMessage(Object.assign({ __kli: 1, re: 1, id: m.id, t: m.t }, o), "*"); } catch (e) { } };
     try {
       if (m.t === "gloss") reply({ res: (m.words || []).map(x => typeof x === "string" ? glossSmart(x, x, m.exact, m.aram) : glossSmart(x.w, x.r, m.exact, m.aram)) });
       else if (m.t === "go") { window.KLI_API.go(m.word, m.raw); reply({}); }
@@ -1596,5 +1619,5 @@
       else if (m.t === "theme" && m.theme) { theme(m.theme); reply({}); }
       else if (m.t === "ping") reply({ ready: !!LOADED });
     } catch (e) { reply({ err: String(e && e.message || e) }); } });
-  load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
+  if (ENG) load(); else load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
 })();
