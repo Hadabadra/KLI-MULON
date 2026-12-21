@@ -1,5 +1,6 @@
 /* 2.0 (רעיונות ב): כרטיסיות שינון בחזרה במרווחים. נטען אחרי app.js ומשתמש בממשק window.KKAPP */
 (function () {
+  const document = window.KLI_ENGINE && window.KLI_ENGINE.full ? window.KLI_ENGINE.doc : window.document; /* 4.32.0 — js/host.js */
   const A = window.KKAPP; if (!A) return;
   const $ = s => document.querySelector(s), esc = A.esc, D = A.D, ST = () => A.st();
   const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);

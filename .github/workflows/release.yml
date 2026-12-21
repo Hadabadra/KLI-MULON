@@ -34,7 +34,7 @@ jobs:
         run: |
           python3 tools/commentary-db/fetch-tanakh.py /tmp/tanakh
           node tools/commentary-db/glosses.js /tmp/tanakh/tanakh.json /tmp/kli-gl.json /tmp/tanakh/tanakh-nikud.json
-          DB_UPDATE_PUBKEY='xNbU4aMm3x67G7M4Ul84m84ZI9NIeoi50nDNOFUwXH4=' python3 tools/commentary-db/build.py /tmp/kli-gl.json leshon-hakodesh.db
+          DB_UPDATE_PUBKEY='+kCq3qyCyozxkj1/rumc1IEOM7GhRgkz0mJibOEb0Hc=' python3 tools/commentary-db/build.py /tmp/kli-gl.json leshon-hakodesh.db
       - name: Release
         if: env.SKIP != '1'
         env: { GH_TOKEN: '${{ github.token }}' }

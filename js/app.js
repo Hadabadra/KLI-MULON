@@ -2,7 +2,8 @@
   /* 4.30.0 (madaei#1123): מצב מנוע — התוסף המארח (עינים למקרא) טוען את הקבצים לתוך המסמך שלו, בלי מסגרת ובלי ניווט,
      ומגדיר window.KLI_ENGINE = {doc}: מסמך מנותק (createHTMLDocument) שבו חיה התצוגה הפנימית, כך שלא נוגעים בעמוד המארח. */
   const ENG = window.KLI_ENGINE || null, document = ENG ? ENG.doc : window.document;
-  const $ = s => document.querySelector(s), O = window.KLI_EMBED || ENG ? null : window.Otzaria; /* 4.27.0 (#222) */
+  const HOST = !!(ENG && ENG.full); /* 4.32.0 (madaei#1135): הממשק המלא בתוך תוסף מארח — js/host.js */
+  const $ = s => document.querySelector(s), O = HOST ? ENG.otz : window.KLI_EMBED || ENG ? null : window.Otzaria; /* 4.27.0 (#222) */
   const D = new KK.Dict(window.KK_DICT).useLex(new KK.Lex({ forms: window.KK_FORMS, hs: window.KK_HS, milog: window.KK_MILOG, wikt: window.KK_WIKT, academy: window.KK_ACADEMY })), MH = new KK.MhIndex(window.MH_INDEX);
   let fOpen = false, allLetter = "א", allShown = 0, mode = "word", cur = null, stack = [], sugList = [], sugIdx = -1;
   let ST = { auto: true, mode: "toast", maxWords: 8, hist: [], likes: [], azSide: false, fOpen: false, noAcr: true, fs: 100, nakdan: true, concAll: false };
@@ -11,17 +12,18 @@
     /* 4.29.1 (madaei#1118): דיווח בזמן קריאה בלשונית ״ספרים״ — הספר והמקום המדויק מצורפים אוטומטית */
     if (m === "feedback.report" && p && window.KLIReader && KLIReader.where) { const w = KLIReader.where(); if (w && !/נכתב בזמן קריאה/.test(p.details || "")) p = { ...p, details: String(p.details || "").slice(0, 4600) + "\nנכתב בזמן קריאה: " + w }; }
     return O ? await O.call(m, p || {}) : { success: false }; } catch (e) { return { success: false }; } };
+  const selText = () => HOST ? ENG.sel() : String(window.getSelection() || "");
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const deb = (f, t) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => f(...a), t); }; };
   let EXPLT = 0, OPENT = 0; /* 2.5.1: כניסה מפורשת למילה (תפריט הקשר, סרגל, קיצור, הודעה, פרמטר) — רק אז מדלגים על עמוד הכניסה. בחירה פסיבית בספר בזמן פתיחה מתפריט הכלים אינה מבטלת אותו */
   let LOADED = false; /* 2.4.5: לא שומרים לפני הטעינה — שמירה מוקדמת דרסה הגדרות (הודעה קצרה) והיסטוריה */
-  const saveNow = async () => { if (!LOADED) return; const { nthHist, ...rest } = ST; rest._ts = Date.now(); if (!ENG) try { localStorage.setItem("kk-settings", JSON.stringify(rest)); } catch (e) {} /* 2.4.6: גיבוי מקומי — ההגדרות נשמרות גם אם storage של אוצריא לא החזיר אותן */ const r = await call("storage.set", { key: "settings", value: rest }); call("storage.set", { key: "nthHist", value: nthHist || [] }); if (r && r.success === false) call("ui.showMessage", { message: "שמירת ההגדרות נכשלה" }); };
+  const saveNow = async () => { if (!LOADED) return; const { nthHist, ...rest } = ST; rest._ts = Date.now(); if (!ENG || HOST) try { localStorage.setItem("kk-settings", JSON.stringify(rest)); } catch (e) {} /* 2.4.6: גיבוי מקומי — ההגדרות נשמרות גם אם storage של אוצריא לא החזיר אותן */ const r = await call("storage.set", { key: "settings", value: rest }); call("storage.set", { key: "nthHist", value: nthHist || [] }); if (r && r.success === false) call("ui.showMessage", { message: "שמירת ההגדרות נכשלה" }); };
   const save = deb(saveNow, 400);
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); }); window.addEventListener("pagehide", saveNow);
 
   async function load() {
     const r = await call("storage.get", { key: "settings" }); let sd = r.success ? r.data : null; if (typeof sd === "string") try { sd = JSON.parse(sd); } catch (e) { sd = null; }
-    if (!ENG) try { const l = JSON.parse(localStorage.getItem("kk-settings") || "null"); if (l && typeof l === "object" && (!sd || typeof sd !== "object" || (l._ts || 0) > (sd._ts || 0))) sd = l; } catch (e) {}
+    if (!ENG || HOST) try { const l = JSON.parse(localStorage.getItem("kk-settings") || "null"); if (l && typeof l === "object" && (!sd || typeof sd !== "object" || (l._ts || 0) > (sd._ts || 0))) sd = l; } catch (e) {}
     r.data = sd; if (sd && typeof sd === "object") ST = { ...ST, ...r.data, hist: Array.isArray(r.data.hist) ? r.data.hist : [], likes: Array.isArray(r.data.likes) ? r.data.likes : [] };
     if (!ST.lv427) { ST.listView = true; ST.lv427 = 1; } /* 4.27.0 (#222): ברירת המחדל — פירושים בשורות, המקור בסוף; אריחים בהגדרות */
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
@@ -288,7 +290,7 @@
       `<div class="pager">${nb.prev ? chip(nb.prev.title, "", "") .replace(">", ">→ ") : "<span></span>"}${nb.next ? chip(nb.next.title).replace(">", ">← ") : ""}</div>` + `<p class="wordcopy">© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא · Hadabadra</p>`; /* 4.21.0 (#195) */
     if (!isAcr) fillLibHits(r.title.replace(/[^\u05D0-\u05EA ]/g, ""), $("#libhits")); radakMark(); relMark(r); bookMark(r); { const nw = KK.norm(r.title); if (isAcr || isAram || !(r.s || []).length) otzDict(nw, $("#otzd")); if (isName(r.n)) otzBio(nw, $("#otzb")); else if (isAcr || D.get(r.n) && (r.s || []).some(x => /אישים|ראשי תיבות/.test(x[2] || ""))) otzBio(r.title, $("#otzb"), true); /* 2.9.2: גם ר"ת של אדם (רמב"ם) — רק בהתאמה מדויקת לכינוי */ } /* 2.9.0 */
     document.querySelectorAll("[data-vq]").forEach(verseQuote);
-    $("#out").scrollTop = 0; window.scrollTo(0, 0);
+    $("#out").scrollTop = 0; if (HOST) ENG.top(); else window.scrollTo(0, 0);
   }
   /* מילונים מתוך ספריית אוצריא (רד"ק, ספר הבחור): מאתרים את הספר ופותחים אותו על השורש/המילה */
   const LOAZ_URL = "https://hebrew-academy.org.il/%d7%90%d7%99%d7%9a-%d7%90%d7%95%d7%9e%d7%a8%d7%99%d7%9d-%d7%91%d7%a2%d7%91%d7%a8%d7%99%d7%aa/"; /* 2.5.2: כפתור "לועזית" — כרגע קישור בלבד (האתר חוסם שאיבת רשימה) */
@@ -438,7 +440,7 @@
       const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob(["\ufeff" + h], { type: "text/html;charset=utf-8" })); el.download = b.title.replace(/[\\/:*?"<>|]/g, "") + ".html"; document.body.appendChild(el); el.click(); el.remove();
       copyText(`${LINKS.gh}\n${LINKS.store}`); call("ui.showMessage", { message: "הספר הורד; קישורי ההורדה של התוסף הועתקו" }); };
     { const rb = document.createElement("button"); rb.className = "chip"; rb.id = "bkrep"; rb.title = "סמנו קטע בספר ולחצו כדי לדווח עליו"; rb.textContent = "דיווח על קטע"; const tb = document.querySelector(".rbar .expm"); if (tb) tb.before(rb); else document.querySelector(".rbar").appendChild(rb); /* 2.4.6: היה בתוך תפריט הייצוא ולא נמצא */
-      rb.onclick = async () => { const q = String(window.getSelection() || "").trim(); if (!q) return call("ui.showMessage", { message: "סמנו תחילה בספר את הקטע שצריך תיקון, ואז לחצו שוב." });
+      rb.onclick = async () => { const q = String(selText() || "").trim(); if (!q) return call("ui.showMessage", { message: "סמנו תחילה בספר את הקטע שצריך תיקון, ואז לחצו שוב." });
         const note = await askNote(q); if (note === null) return; /* prompt() חוסם באוצריא */
         const res = await call("feedback.report", { details: `ספר הדקדוק (${b.title}) — קטע לתיקון:\n«${q.slice(0, 600)}»\nהערה: ${note}\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`, reportType: "content" });
         call("ui.showMessage", { message: res && res.success && res.data === "sent" ? "הדיווח נשלח. תודה!" : res && res.success && res.data === "queued" ? "הדיווח יישלח כשיהיה חיבור." : "הדיווח לא נשלח." }); }; }
@@ -447,7 +449,7 @@
       const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/plain;charset=utf-8" })); el.download = b.title.replace(/[\\/:*?"<>|]/g, "") + ".txt"; document.body.appendChild(el); el.click(); el.remove(); call("ui.showMessage", { message: "הספר הורד כקובץ טקסט" }); };
     $("#bkpdf").onclick = async () => { $("#bq").value = ""; render(""); document.body.classList.add("printing"); const f = document.createElement("p"); f.className = "pfoot"; f.textContent = `הורדת התוסף "לשון הקודש": ${LINKS.gh} · ${LINKS.store}`; $("#bview").appendChild(f);
       const r = await call("ui.exportPdf", { fileName: b.title, pageSize: "a4", marginMm: 15 }); if (!r || r.success === false) await call("ui.print", { pageSize: "a4", marginMm: 15 }); document.body.classList.remove("printing"); f.remove(); };
-    $("#bview").addEventListener("dblclick", () => { const w = String(window.getSelection() || "").trim().replace(/[^\u0591-\u05C7\u05D0-\u05EA"'״׳]/g, ""); if (/[\u05D0-\u05EA]{2,}/.test(w)) go(w); }); /* 1.10.0: ניתוח מילה מתוך הספר */
+    $("#bview").addEventListener("dblclick", () => { const w = String(selText() || "").trim().replace(/[^\u0591-\u05C7\u05D0-\u05EA"'״׳]/g, ""); if (/[\u05D0-\u05EA]{2,}/.test(w)) go(w); }); /* 1.10.0: ניתוח מילה מתוך הספר */
     $("#bview").addEventListener("click", e => { const t = e.target.closest("[data-bm]"); if (!t) return; e.preventDefault(); const sid = t.dataset.bm, x = secs.find(y => y.id === sid);
       ST.bmarks = isBm(sid) ? (ST.bmarks || []).filter(m => !(m.id === +id && m.sec === sid)) : [...(ST.bmarks || []), { id: +id, sec: sid, title: x ? x.title : sid }]; save();
       t.classList.toggle("on", isBm(sid)); t.textContent = isBm(sid) ? "★" : "☆"; $("#bml").innerHTML = bmList(); });
@@ -456,7 +458,7 @@
     if (go2) setTimeout(() => { const el = document.getElementById(go2.id); if (el) el.scrollIntoView({ block: "start" }); }, 50);
   }
   /* הצגת הספרים בספריית אוצריא (libraryBooks), כדי שיופיעו באיתור הספרים */
-  function syncLibrary() { call("library.setProviderBooks", { provider: "klikodesh-dikduk", books: bookList().map(b => ({ id: b.id, title: b.title, categoryPath: "/דקדוק", author: b.builtin ? "לשון הקודש (תוסף)" : "", tags: ["דקדוק", "לשון הקודש", "ניקוד", "טעמים"] })) }); }
+  function syncLibrary() { if (HOST) return; call("library.setProviderBooks", { provider: "klikodesh-dikduk", books: bookList().map(b => ({ id: b.id, title: b.title, categoryPath: "/דקדוק", author: b.builtin ? "לשון הקודש (תוסף)" : "", tags: ["דקדוק", "לשון הקודש", "ניקוד", "טעמים"] })) }); }
   /* 2.8.0 (#49 #51): ספר השרשים לרד"ק — אינדקס כותרות הערכים מתוכן העניינים של הספר (library.getBookToc), וקישור כל שורש לערך שלו בדיוק.
      שורש שאין לו ערך בספר — בלי קישור. הכלל חל על כל השורשים (לא תיקון של ערך בודד). אם האינדקס אינו זמין (גרסת אוצריא ישנה) — חוזרים לחיפוש בספר */
   let RDK = null; const RDK_STOP = new Set(["שרש", "שורש", "אות", "ערכ", "הקדמה", "פתיחה", "שער", "חלק"]);
@@ -679,15 +681,15 @@
     const seg = (id, opts, val) => `<div class="seg" id="${id}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(val) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
     const opt = (t, sub, ctl) => `<div class="opt"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span>${ctl}</div>`;
     $("#out").innerHTML = `<h2>הגדרות</h2><div class="set">
-     <section class="card"><h3>זיהוי בזמן לימוד</h3>
+${HOST ? `<section class="card"><h3>זיהוי בזמן לימוד</h3><p class="note">הזיהוי בזמן לימוד, הכפתורים בקורא וקיצורי המקלדת הם של עינים למקרא, ונקבעים בהגדרות שלו.</p></section>` : `     <section class="card"><h3>זיהוי בזמן לימוד</h3>
       ${opt("זיהוי אוטומטי", "מילה שמסמנים בספר מזוהה מעצמה", sw("s-auto", ST.auto))}
       ${opt("אופן הצגה", "מה קורה כשמילה מזוהה", seg("s-mode", [["toast", "הודעה"], ["panel", "פתיחת המילון"], ["off", "כבוי"]], ST.mode))}
       ${opt("אורך ההודעה הקופצת", "הודעה קצרה נעלמת מהר יותר. אוצריא קובעת את זמן ההצגה ואינה מאפשרת לתוסף לשנותו", seg("s-tlen", [["short", "קצרה"], ["normal", "רגילה"]], ST.tLen || "normal"))}
       ${opt("השמטת ראשי תיבות מההודעה", "מונע הצפה בערכים כמו א\"א", sw("s-noacr", ST.noAcr))}
       ${opt("מקסימום מילים בבחירה", "", seg("s-max", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [6, "6"], [8, "8"]], ST.maxWords))}
-     </section>
+     </section>`}
      <section class="card"><h3>תצוגה</h3>
-      ${opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
+      ${HOST ? "" : opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${HOST ? "" : opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
       ${opt("מצב קומפקטי", "סרגלים, כותרות ואריחים צפופים יותר — למסכים קטנים", sw("s-cmp", ST.compact))}
       ${opt("הפירושים בשורות (ברירת מחדל)", "כל פירוש בשורה והמקור בסופה. כיבוי — אריחים זה ליד זה (#202, #222)", sw("s-lst", ST.listView))}
       ${opt("גודל גופן", "", seg("s-fs", [[90, "קטן"], [100, "רגיל"], [115, "גדול"], [130, "גדול מאוד"]], ST.fs || 100))}
@@ -708,14 +710,14 @@
       <div class="opt"><span id="fbagg-st"></span><span class="chips"><button class="chip" id="fbagg-now">שליחת הסיכום עכשיו</button></span></div>
      </section>
      <section class="card"><h3>הפירושים שהוספתי</h3><div id="mine-box">${KKMine.html(ST, esc)}</div></section>
-     <section class="card"><h3>המלצות</h3>${window.AchatPromo ? AchatPromo.settingsHtml() : ""}</section>
-     <section class="card"><h3>קיצורים</h3><p class="note">Ctrl+Alt+M על מילה מסומנת פותח את המילון. אפשר לשנות במסך ההגדרות של אוצריא ← קיצורי מקשים. יש גם כפתור בסרגל הקורא.</p></section></div>`;
+${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPromo ? AchatPromo.settingsHtml() : ""}</section>
+     <section class="card"><h3>קיצורים</h3><p class="note">Ctrl+Alt+M על מילה מסומנת פותח את המילון. אפשר לשנות במסך ההגדרות של אוצריא ← קיצורי מקשים. יש גם כפתור בסרגל הקורא.</p></section>`}</div>`;
     const segOn = (id, f) => $("#" + id).onclick = e => { const b = e.target.closest("button"); if (!b) return; $("#" + id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(b.dataset.v); save(); };
-    segOn("s-mode", v => ST.mode = v); segOn("s-tlen", v => ST.tLen = v); segOn("s-max", v => ST.maxWords = +v);
+    if (!HOST) { segOn("s-mode", v => ST.mode = v); segOn("s-tlen", v => ST.tLen = v); segOn("s-max", v => ST.maxWords = +v); }
     segOn("s-fs", v => { ST.fs = +v; applyFs(); }); segOn("s-side", v => ST.azSide = v === "1");
-    $("#s-welc").onchange = e => { ST.noWelcome = !e.target.checked; save(); };
-    $("#s-nmr").onchange = e => { ST.nameRoot = e.target.checked; save(); }; $("#s-crash").onchange = e => { ST.noCrashRep = !e.target.checked; save(); }; $("#s-lzr").onchange = e => { ST.loazRoot = e.target.checked; save(); }; $("#s-arr").onchange = e => { ST.aramRoot = e.target.checked; save(); };
-    $("#s-auto").onchange = e => { ST.auto = e.target.checked; save(); };
+    if (!HOST) $("#s-welc").onchange = e => { ST.noWelcome = !e.target.checked; save(); };
+    $("#s-nmr").onchange = e => { ST.nameRoot = e.target.checked; save(); }; if (!HOST) $("#s-crash").onchange = e => { ST.noCrashRep = !e.target.checked; save(); }; $("#s-lzr").onchange = e => { ST.loazRoot = e.target.checked; save(); }; $("#s-arr").onchange = e => { ST.aramRoot = e.target.checked; save(); };
+    if (!HOST) $("#s-auto").onchange = e => { ST.auto = e.target.checked; save(); };
     $("#s-nak").onchange = e => { ST.nakdan = e.target.checked; save(); };
     $("#s-fbagg").onchange = e => { ST.fbAuto = e.target.checked; save(); };
     $("#fbagg-st").textContent = "סימונים חדשים שטרם נשלחו: " + fbAggPending().length;
@@ -725,12 +727,12 @@
     $("#s-conc").onchange = e => { ST.concAll = e.target.checked; save(); };
     $("#s-pr").onchange = e => { ST.practice = e.target.checked; save(); prTab(); };
     bindMine();
-    if (window.AchatPromo) AchatPromo.bind($("#out")); /* 2.5.0: מתג "הצג המלצות" (רכיב משותף shared/promo) */
+    if (!HOST && window.AchatPromo) AchatPromo.bind($("#out")); /* 2.5.0: מתג "הצג המלצות" (רכיב משותף shared/promo) */
     $("#nak-copy").onclick = () => { copyText(KKNakdan.FORUM); call("ui.showMessage", { message: "הקישור הועתק" }); };
     KKNakdan.scan(true).then(p => { const el = $("#nak-st"); if (el) el.textContent = p ? "🟢 הנקדן מחובר" : "⚪ הנקדן לא מחובר — המילון פועל כרגיל"; });
     $("#s-cmp").onchange = e => { ST.compact = e.target.checked; applyFs(); save(); };
     $("#s-lst").onchange = e => { ST.listView = e.target.checked; applyFs(); save(); };
-    $("#s-noacr").onchange = e => { ST.noAcr = e.target.checked; save(); };
+    if (!HOST) $("#s-noacr").onchange = e => { ST.noAcr = e.target.checked; save(); };
     $("#s-fopen").onchange = e => { ST.fOpen = e.target.checked; fOpen = ST.fOpen; save(); };
   }
   /* 2.2.0: "מילים" — כל המילים מכל המאגרים, עם סינון לפי אות, מקור, הופעה בתנ"ך ומקור ההגדרה */
@@ -927,20 +929,21 @@
     mode = "about"; tabs(); const n = x => Number(x || 0).toLocaleString("he");
 
     $("#out").innerHTML = `<div class="about"><div class="hero"><h2>לשון הקודש</h2><p class="note">פירוש וניתוח לשון הקודש · גרסה ${esc(window.KK_VERSION || "")}</p></div>
-     ${window.HBFinal && HBFinal.pauseHtml ? `<section class="card hbpause">${HBFinal.pauseHtml()}</section>` : ""}
+     ${!HOST && window.HBFinal && HBFinal.pauseHtml ? `<section class="card hbpause">${HBFinal.pauseHtml()}</section>` : ""}
      <section class="card"><h3>מה התוסף עושה</h3><dl class="feat">${feat.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
      <section class="card"><h3>במספרים</h3><p>${n(D.keys.length)} ערכים עם פירוש · ${n(D.lex && D.lex._hs().size)} צורות עבריות בכל הנטיות · ${n(D.lex && D.lex._tnk().size)} צורות בתנ"ך · ${n(allWords().length)} מילים בסך הכל${RMETA ? " · " + n(RMETA.size) + " שורשים" : ""}</p></section>
      <section class="card" id="kkbook"></section>
      <section class="card"><h3>מקורות</h3><p>ההגדרות, הנרדפים וראשי התיבות — ממאגר המילון של פרויקט כליקודש (KleiKodeshProject); המקור של כל הגדרה מצוין בערך. רשימות מילים נוספות: מילוג, ויקימילון והאקדמיה ללשון (המילים בלבד). קישורי הכרטסות — לפי שמות הערכים של "עינים למקרא".</p>
      <p class="note"><b>שימו לב:</b> המאגר עדיין בסינון, וייתכנו בו ערכים לא מילוניים, הגדרות כפולות או חסרות. השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.</p></section>
-     ${window.AchatPromo ? AchatPromo.aboutHtml() : ""}
+     ${!HOST && window.AchatPromo ? AchatPromo.aboutHtml() : ""}
      <p class="chips"><button class="chip pri" id="genrep"><i class=oi data-i=mail></i> שליחת משוב או דיווח כללי</button><button class="chip" data-url="${esc(LINKS.gh)}">GitHub ↗</button><button class="chip" data-url="${esc(LINKS.store)}">חנות התוספים ↗</button></p>
      <p class="note hbcopy">${esc((window.HB_CREDIT && HB_CREDIT.line1) || "© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא מאת Hadabadra (חד בדרא).")}</p>
      <details class="more"><summary>יומן שינויים</summary><div class="rmdoc">${window.KK_CHANGELOG || "<p>היומן אינו זמין.</p>"}</div></details>
      <details class="more"><summary>בתכנון</summary><div class="rmdoc">${window.KK_ROADMAP || "<p>המסמך אינו זמין.</p>"}</div></details></div>`;
-    if (window.PluginDB) PluginDB.render(document.getElementById("kkbook"));   // #1108 — המסד בתוך קבצי התוסף
-    if (window.AchatPromo) AchatPromo.bind($("#out"));
-    if (window.HBFinal && HBFinal.wire) { const hp = $("#out .hbpause"); if (hp) HBFinal.wire(hp); } /* 4.13.0 */
+    if (HOST) $("#kkbook").innerHTML = `<h3>לשון הקודש כמפרש על התנ"ך</h3><p>מסד הפירושים להצמדה לספרי התנ"ך באוצריא.</p><p class="chips"><button class="chip pri" data-url="https://github.com/Hadabadra/KLI-MULON/releases/download/db-latest/leshon-hakodesh.db">⬇ הורדת המסד</button></p>`;
+    else if (window.PluginDB) PluginDB.render(document.getElementById("kkbook"));   // #1108 — המסד בתוך קבצי התוסף
+    if (!HOST && window.AchatPromo) AchatPromo.bind($("#out"));
+    if (!HOST && window.HBFinal && HBFinal.wire) { const hp = $("#out .hbpause"); if (hp) HBFinal.wire(hp); } /* 4.13.0 */
   }
 
   /* 2.8.0 (#48 #51): הוספת ערך ידנית — נשמר אצל המשתמש מיד (ST.userDefs) ומוצג כהגדרה "הוספה שלך", ונשלח למפתח (feedback.report) עם המקור וההסבר.
@@ -1069,7 +1072,7 @@
                   zim: { id: "com.otzaria.zim-reader", name: "קורא ZIM", store: "https://otzaria.org/plugins/6a046c40ac3cf8ffe1582035" } };
   /* 4.17.0 (#178): ערכי ״אנצ׳ תורנית״ למילה — לפי הכותרת (בלי הסוגריים), עד 3 */
   const hmNorm = t => String(t || "").replace(/[\u0591-\u05C7]/g, "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/״/g, '"').replace(/׳/g, "'").replace(/[־-]/g, " ").replace(/\s+/g, " ").trim();
-  const hmFind = ws => { const T = window.HAMICHLOL_TITLES, out = [], seen = new Set(); if (!T) return out; ws.forEach(w => (T[hmNorm(w)] || []).forEach(([id, t]) => { if (!seen.has(id)) { seen.add(id); out.push({ id, t: t || hmNorm(w) }); } })); return out.slice(0, 3); };
+  const hmFind = ws => { const T = (HOST && ENG.titles) || window.HAMICHLOL_TITLES, out = [], seen = new Set(); if (!T) return out; ws.forEach(w => (T[hmNorm(w)] || []).forEach(([id, t]) => { if (!seen.has(id)) { seen.add(id); out.push({ id, t: t || hmNorm(w) }); } })); return out.slice(0, 3); };
   const hmChips = (ws, skip) => hmFind(ws).filter(h => !(skip && skip.has(h.id))).map(h => `<button class="chip" data-xplug="hamichlol" data-art="${esc(h.id)}" title="הערך בתוסף ״אנצ׳ תורנית״">📘 ${esc(h.t)} ↗</button>`).join("");
   async function openXPlug(k, w, art) {
     const p = XPLUG[k]; if (!p) return;
@@ -1150,7 +1153,7 @@
       (!v.length && !others.length ? '<p class="hint">לא נמצאו תוצאות, או שהחיפוש אינו זמין כרגע.</p>' : "");
   }
   /* 2.9.1 (0.9.98.1+): שמירת המסך אצל אוצריא — חזרה לאותה מילה/לשונית אחרי פינוי הלשונית, נפילה או הפעלה מחדש */
-  let KVT = 0; function keepView() { clearTimeout(KVT); KVT = setTimeout(() => call("plugin.setRestoreState", { state: { mode, word: cur ? cur.title : "" } }), 500); }
+  let KVT = 0; function keepView() { if (HOST) return; clearTimeout(KVT); KVT = setTimeout(() => call("plugin.setRestoreState", { state: { mode, word: cur ? cur.title : "" } }), 500); }
   function tabs() { keepView();
     $("#out").classList.toggle("entryv", mode === "word" || mode === "root");
     if (mode !== "all") $("#out").classList.remove("wide"); const TM = { pr: "nth", hist: "fav" }; if (mode !== "read") document.body.classList.remove("rd-on"); document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === (TM[mode] || mode))); }
@@ -1454,7 +1457,7 @@
   /* 2.5.0: מספרים — משותף לאודות ולעמוד הכניסה */
   const stats = () => { const n = x => Number(x || 0).toLocaleString("he"); return [[n(D.keys.length), "ערכים עם פירוש"], [n(allWords().length), "מילים בסך הכל"], [n(D.lex && D.lex._hs().size), "צורות בכל הנטיות"], [n(D.lex && D.lex._tnk().size), "צורות בתנ\"ך"]].concat(RMETA ? [[n(RMETA.size), "שורשים"]] : []); };
   function welcome() {
-    if (ST.noWelcome || $("#welc") || document.documentElement.classList.contains("kli-host-eyes") || window.KLI_EMBED) return; /* 4.29.0: לא מתוך עינים למקרא */ const box = document.createElement("section"); box.className = "welc wpage"; box.id = "welc"; /* 2.4.6: עמוד כניסה נפרד (לא מעל התוצאות) */
+    if (ST.noWelcome || $("#welc") || document.documentElement.classList.contains("kli-host-eyes") || window.KLI_EMBED || HOST) return; /* 4.29.0: לא מתוך עינים למקרא */ const box = document.createElement("section"); box.className = "welc wpage"; box.id = "welc"; /* 2.4.6: עמוד כניסה נפרד (לא מעל התוצאות) */
     box.innerHTML = `<div class="chead"><h2>ברוכים הבאים ל"לשון הקודש"</h2></div><div class="wsl"></div><div class="wdots">${WSL.map((_, i) => `<button class="wdot" data-ws="${i}" aria-label="${esc(WSL[i][0])}"></button>`).join("")}</div><div class="wstat">${stats().map(([a, b]) => `<span><b>${a}</b>${esc(b)}</span>`).join("")}</div><div class="wfeat">${FEAT.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}</div><p class="note wtip">טיפ: סמנו מילה בכל ספר באוצריא — הפירוש קופץ מעצמו. אפשר גם Ctrl+Alt+M או הכפתור בסרגל הקורא.</p><div class="wgo"><button class="chip pri" id="welgo">כניסה ←</button><label class="note"><input type="checkbox" id="welno"> לא להציג שוב</label></div>`;
     document.body.appendChild(box); let k = 0;
     const show = i => { k = (i + WSL.length) % WSL.length; const el = box.querySelector(".wsl"); el.classList.remove("in"); void el.offsetWidth; el.innerHTML = `<b>${esc(WSL[k][0])}</b><p>${esc(WSL[k][1])}</p>`; el.classList.add("in"); box.querySelectorAll(".wdot").forEach((d, j) => d.classList.toggle("on", j === k)); };
@@ -1492,7 +1495,7 @@
   }, 300);
   function go(word, words, raw) { if (!word) return; EXPLT = Date.now(); { const w = $("#welc"); if (w) w.remove(); } if (Array.isArray(words) && words.length > 1) { selWords = words; selCtx = { raw: raw || "", words }; $("#q").value = word; return showCombined(words, raw); } selWords = Array.isArray(words) ? words : []; selCtx = { raw: raw || "", words: selWords.length ? selWords : [word] }; $("#q").value = word; lookup(word); }
   if (O && window.KLI_EMBED) O.on("theme.changed", theme); /* 4.26.0: בהטמעה — בלי מאזינים לקורא (עינים למקרא מטפל בהם) */
-  else if (O) {
+  else if (O && !HOST) {
     O.on("plugin.boot", p => { if (p && p.theme) theme(p.theme); else call("app.getTheme").then(r => r && r.success && theme(r.data)); const prm = p && (p.param || p.params); if (prm && prm.word) go(prm.word, prm.words, prm.raw); else { const rs = p && p.restore && p.restore.state; if (rs && (rs.word || rs.mode)) { RESTORE = rs; if (LOADED) setTimeout(applyRestore, 50); } } });
     O.on("theme.changed", theme);
     O.on("reader.selection_changed", fromSel);
@@ -1557,9 +1560,9 @@
   (async () => { const g = await call("app.getDivineNamesDisplay", {}).catch(() => null), smp = g && g.success && g.data && g.data.filtered ? g.data.holyNameSample : ""; if (!smp || smp === "יהוה") return;
     const RE = /י[\u0591-\u05C7]*ה[\u0591-\u05C7]*ו[\u0591-\u05C7]*ה(?![\u05D0-\u05EA])/g, fix = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (RE.test(n.nodeValue)) { RE.lastIndex = 0; n.nodeValue = n.nodeValue.replace(RE, smp); } };
     new MutationObserver(ms => { for (const m of ms) for (const x of m.addedNodes) if (x.nodeType === 1 && !x.closest("textarea,input")) fix(x); }).observe(document.body, { childList: true, subtree: true }); fix(document.body); })();
-  if (!ENG) checkOnline(); { const an0 = D.analyze.bind(D); D.analyze = w => { const f = ST.rootFix && ST.rootFix[KK.norm(w)]; return f && f.r ? { root: f.r, binyan: f.b || "—", ok: true, src: "user", alts: [] } : an0(w); }; } /* 2.2.1: תיקוני שורש של המשתמש (מחלון הדיווח) חלים אצלו מיד */
+  if (!ENG || HOST) checkOnline(); { const an0 = D.analyze.bind(D); D.analyze = w => { const f = ST.rootFix && ST.rootFix[KK.norm(w)]; return f && f.r ? { root: f.r, binyan: f.b || "—", ok: true, src: "user", alts: [] } : an0(w); }; } /* 2.2.1: תיקוני שורש של המשתמש (מחלון הדיווח) חלים אצלו מיד */
   if (!ENG) fetch("manifest.json").then(r => r.json()).then(m => { if (m && m.version) window.KK_VERSION = m.version; }).catch(() => {}); /* 2.2.0: הגרסה תמיד מהמניפסט */
-  if (window.AchatPromo) AchatPromo.init({ call, plugin: "לשון הקודש", links: LINKS, isOnline: async () => { await checkOnline(); return online; } }); /* 2.5.0: המלצה על "אחת שאלתי" */
+  if (!HOST && window.AchatPromo) AchatPromo.init({ call, plugin: "לשון הקודש", links: LINKS, isOnline: async () => { await checkOnline(); return online; } }); /* 2.5.0: המלצה על "אחת שאלתי" */
   /* 2.7.0: דיווח קריסה דרך מערכת הדיווחים של אוצריא (feedback.report, reportType "crash") — פעם אחת בהפעלה, תמיד באישור המשתמש בדיאלוג של אוצריא */
   let CRASHED = false; const onCrash = (msg, stk) => { if (CRASHED || ST.noCrashRep) return; CRASHED = true;
     setTimeout(() => call("feedback.report", { reportType: "crash", details: `שגיאה בתוסף לשון הקודש ${window.KK_VERSION || ""}\n${String(msg).slice(0, 400)}\n${String(stk || "").slice(0, 1500)}\nמצב: ${mode}` }), 1500); };
@@ -1637,5 +1640,8 @@
       else if (m.t === "theme" && m.theme) { theme(m.theme); reply({}); }
       else if (m.t === "ping") reply({ ready: !!LOADED });
     } catch (e) { reply({ err: String(e && e.message || e) }); } });
+  /* 4.32.0: במארח — הנתונים נטענים מיד (הפירוש הקצר צריך אותם), והתצוגה מצוירת רק בפתיחה הראשונה של העמוד */
+  let STARTED = false;
+  if (HOST) window.KLI_API.start = () => { if (STARTED || !LOADED) return; STARTED = true; fOpen = !!ST.fOpen; applyFs(); prTab(); if (!cur && mode === "word" && !$("#q").value) showAll(); setTimeout(() => rootIndex(), 1500); };
   if (ENG) load(); else load().then(() => { setTimeout(() => rootIndex(), 4000); applyRestore(); if (!cur && mode === "word" && !$("#q").value) { showAll(); setTimeout(() => { if (!EXPLT) welcome(); }, 700); if (window.AchatPromo) setTimeout(() => { if (!cur && !selWords.length) AchatPromo.maybeShow(); }, 4000); } syncLibrary(); fOpen = !!ST.fOpen; applyFs(); prTab(); $("#q").focus(); });
 })();

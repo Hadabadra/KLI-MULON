@@ -1,5 +1,6 @@
 /* 2.0 — רעיונות (א): התפלגות שורש בתנ"ך, קרי וכתיב, טבלת נטייה אוטומטית, הכנה לפרק. נקודות החיבור ב-app.js: KKA / IA(...) */
 (function () {
+  const document = window.KLI_ENGINE && window.KLI_ENGINE.full ? window.KLI_ENGINE.doc : window.document; /* 4.32.0 — js/host.js */
   const A = window.KKA; if (!A) return;
   const $ = s => document.querySelector(s), esc = A.esc;
   document.head.insertAdjacentHTML("beforeend", `<style>

@@ -4,6 +4,7 @@
    אותו מנוע זיהוי (glossSmart ב-js/app.js) משמש גם את עינים למקרא במצב הקריאה שלו. */
 (function () {
   "use strict";
+  const document = window.KLI_ENGINE && window.KLI_ENGINE.full ? window.KLI_ENGINE.doc : window.document; /* 4.32.0 — js/host.js */
   const I = window.KLI_INT; if (!I) return;
   const $ = (s, r) => (r || document).querySelector(s), esc = I.esc;
   const ls = { get(k, d) { try { const v = localStorage.getItem("kk.rd." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
