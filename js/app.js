@@ -271,7 +271,7 @@
     const same = isAcr ? [] : rootWords(root).filter(x => x !== r.n).slice(0, 30).map(x => ({ title: KK.refinal(x) }));
     const sim = D.similar(r.n, 14).map(k => D.get(k)).filter(Boolean);
     const nb = D.neighbors(r.n);
-    const links = {}; for (const [k, t] of r.l || []) (links[k] = links[k] || []).push(t);
+    const links = {}; for (const [k, t] of r.l || []) if (!(k === "נרדף" && (ACR.test(t) || ACR.test(r.title)))) (links[k] = links[k] || []).push(t);
     $("#out").innerHTML =
       `<div class="pager"><span>${stack.length ? `<button class="chip" id="back">→ חזרה</button>` : ""}</span><button class="chip" id="allback" title="חזרה לרשימת כל המילים">כל המילים ←</button></div>
        <div class="hero"><h2>${esc(r.title)}</h2>${lzLang ? `<p class="lzbadge">מילה לועזית · ${esc(lzLang.replace(/,/g, " / "))}</p>` : isAram ? `<p class="lzbadge">ארמית</p>` : ""}${window.KKB ? KKB.hero(r) : ""}</div>` + formRow(r) + (isAcr ? "" : pleneRow(r.title)) + (isAcr ? "" : noRoot ? `<div class="row"><b>שורש</b><span class="note">${noRoot}</span>${nmNo ? ` <button class="chip" id="nmroot" title="אפשר לשנות גם בהגדרות">הצגת שורש לשמות</button>` : ""}</div>` :       `<div class="row"><b>${an.src === "user" ? "שורש (לפי התיקון שלך)" : an.ok ? (an.src === "rd" ? "שורש (מאומת מול ספר השרשים) · בניין משוער" : "שורש (נמצא במילון) · בניין משוער") : "שורש משוער, לא מאומת"}</b><div class="chips"><button class="chip pri" data-root="${esc(root)}">שורש: ${esc(KK.refinal(root))}</button>${(an.alts || []).map(x => `<button class="chip" data-root="${esc(x)}">או: ${esc(KK.refinal(x))}</button>`).join("")}<button class="chip" data-gram="הבניינים"><i class=oi data-i=book></i> ${esc(bin)} — בדקדוק</button>${IA("conjBtn", r, an)}</div>
@@ -606,18 +606,30 @@
     if (RF.len === "2") list = list.filter(r => r.length === 3 && !!core2(r)); else if (RF.len) list = list.filter(r => r.length === +RF.len); if (RF.gz) list = list.filter(GZF[RF.gz]);
     if (RF.src !== "guess" && RF.src !== "all") list = list.filter(r => !RMETA.get(r).guess); if (RF.src === "rd") list = list.filter(r => D.radak.has(r)); else if (RF.src === "dict") list = list.filter(r => !D.radak.has(r)); else if (RF.src === "guess") list = list.filter(r => RMETA.get(r).guess); else if (RF.src === "alt") list = list.filter(r => RMETA.get(r).alt);
     list.sort((a, b) => a.localeCompare(b, "he")); RF.shown = Math.max(RF.shown, 200); const part = list.slice(0, RF.shown);
-    $("#out").innerHTML = `<div class="allhead"><h2>${RF.q ? "שורשים המתחילים ב־" + esc(KK.refinal(RF.q)) : "כל השורשים"}</h2><button class="ftoggle ${RF.open ? "" : "on"}" id="rftog">${RF.open ? "✕ סגירת הסינון" : "☰ סינון"}</button><button class="chip" data-addw="" title="הוספת מילה ופירוש (ואפשר גם תיקון שורש)">+ הוספת ערך</button>${RF.q ? `<button class="chip" id="rall">כל השורשים ←</button>` : ""}</div>
+    $("#out").innerHTML = `<div class="allhead"><h2>${RF.q ? "שורשים המתחילים ב־" + esc(KK.refinal(RF.q)) : "כל השורשים"}</h2><button class="chip" id="wlmode" title="אריחים · טבלה · טבלה עם תצוגה מקדימה">${WLM[wlMode()][1]}</button><button class="ftoggle ${RF.open ? "" : "on"}" id="rftog">${RF.open ? "✕ סגירת הסינון" : "☰ סינון"}</button><button class="chip" data-addw="" title="הוספת מילה ופירוש (ואפשר גם תיקון שורש)">+ הוספת ערך</button>${RF.q ? `<button class="chip" id="rall">כל השורשים ←</button>` : ""}</div>
       ${RF.open ? "" : `<div class="fsum">${[RF.letter && "אות: " + RF.letter, RF.len && { 2: "בן שתיים", 3: "בן שלוש", 4: "מרובע" }[RF.len], RF.gz, RF.src && { rd: "רד\"ק", dict: "מן המילון", alt: "במחלוקת", guess: "משוער", all: "הכל" }[RF.src]].filter(Boolean).join(" · ") || "ללא סינון"}</div>`}
       <div class="fbar rf${RF.open ? "" : " hid"}"><div class="az"><button class="chip ${RF.letter ? "" : "pri"}" data-rl="">הכל</button>${LETTERS.map(l => `<button class="chip ${l === RF.letter ? "pri" : ""}" data-rl="${l}">${l}</button>`).join("")}</div>
       <div class="chips">${sel("rflen", [["", "כל האורכים"], ["3", "שורש בן שלוש"], ["4", "שורש מרובע"], ["2", "שורש בן שתיים (גרעין דו־עיצורי)"]], RF.len)}${sel("rfgz", [["", "כל הגזרות"], ...Object.keys(GZF).map(k => [k, k])], RF.gz)}${sel("rfsrc", [["", "כל המקורות (ללא משוער)"], ["all", "הכל — מאומת ומשוער"], ["rd", "בספר השרשים לרד\"ק"], ["dict", "מזוהה מן המילון בלבד"], ["alt", "במחלוקת / כמה אפשרויות"], ["guess", "משוער — לא אומת (מילים לועזיות וחדשות)"]], RF.src)}</div></div>
       <p class="note">${list.length.toLocaleString("he")} שורשים · ${RF.src === "guess" ? "שורשים משוערים — זוהו לפי משקל בלבד ולא אומתו; רובם מילים לועזיות או חדשות שאין להן שורש עברי" : RF.len === "2" ? "השורשים החלשים לפי הגרעין הדו־עיצורי שלהם (כשיטת מנחם ודונש); בשורש ע\"ו ול\"ה הגרעין הוא שתי האותיות היציבות" : "רק שורשים שאומתו (ספר השרשים לרד\"ק, המילון או צורות התנ\"ך); השורשים המשוערים — בסינון \"משוער\""}; השיוך של כל מילה לשורש אוטומטי. לחיצה פותחת את כל המילים מהשורש מכל המאגרים. <button class="chip pri" data-addw="${esc(KK.refinal(RF.q || ""))}" title="הוספת שורש או מילה שחסרים (נשמר אצלך ונשלח למפתח)">+ הוספת שורש</button></p>${RF.q && !list.length ? `<p class="hint">השורש "${esc(KK.refinal(RF.q))}" לא נמצא באינדקס. אפשר להוסיף אותו בכפתור "+ הוספת שורש".</p>` : ""}
-      <div class="tiles">${part.map(r => { const m = RMETA.get(r); return `<button class="tile" data-root="${esc(r)}"><b>${esc(KK.refinal(r))}</b><small>${RF.len === "2" ? "גרעין " + esc(KK.refinal(core2(r))) + " · " : ""}${m.n} מילים${D.radak.has(r) ? " · רד\"ק" : m.guess ? " · משוער" : ""}${m.alt ? " · במחלוקת" : ""}</small></button>`; }).join("")}</div>` +
+      ${wlMode() !== "tiles" ? rootTable(part) : `<div class="tiles">` + part.map(r => { const m = RMETA.get(r); return `<button class="tile" data-root="${esc(r)}"><b>${esc(KK.refinal(r))}</b><small>${RF.len === "2" ? "גרעין " + esc(KK.refinal(core2(r))) + " · " : ""}${m.n} מילים${D.radak.has(r) ? " · רד\"ק" : m.guess ? " · משוער" : ""}${m.alt ? " · במחלוקת" : ""}</small></button>`; }).join("") + `</div>`}` +
       (!list.length ? `<p class="hint">לא נמצא שורש כזה. <button class="chip" data-addw="">+ הוספת ערך עם השורש</button></p>` : "") + (RF.shown < list.length ? `<p style="text-align:center"><button class="chip pri" id="rmore">הצג עוד (${(list.length - RF.shown).toLocaleString("he")})</button></p>` : "");
     $("#out").querySelectorAll("[data-rl]").forEach(b => b.onclick = () => { RF.letter = b.dataset.rl; RF.shown = 0; showRoots(); });
     for (const [id, k] of [["rflen", "len"], ["rfgz", "gz"], ["rfsrc", "src"]]) $("#" + id).onchange = e => { RF[k] = e.target.value; RF.shown = 0; showRoots(); };
-    $("#rftog").onclick = () => { RF.open = !RF.open; showRoots(); };
+    $("#rftog").onclick = () => { RF.open = !RF.open; showRoots(); }; wlBind(() => showRoots());
     if ($("#rmore")) $("#rmore").onclick = () => { RF.shown += 200; showRoots(); };
     if ($("#rall")) $("#rall").onclick = () => { $("#q").value = ""; showRoots(""); };
+  }
+  /* 4.31.0 (#237, #230): השורשים בטבלה, כמו רשימת המילים — השורש, מילים לדוגמה עם פירוש, מספר המילים והמקור */
+  function rootTable(part) {
+    const row = r => { const m = RMETA.get(r), ws = [...(RIX.get(r) || new Map())].filter(([, c]) => c.includes("d")).map(([w]) => w).sort((a, b) => a.length - b.length), ex = ws.slice(0, 5).map(w => (D.get(w) || {}).title || KK.refinal(w));
+      const g = ws.map(w => D.map.get(w)).map(e => e && firstSense(e)).find(x => x && !/^(פועל|שם עצם|שם תואר|בתנ"ך)/.test(x[1])); const hit = g && ws.find(w => { const e = D.map.get(w); return e && firstSense(e) === g; });
+      return `<tr class="tile" data-root="${esc(r)}"><td class="w"><b>${esc(KK.refinal(r))}</b></td><td>${esc(ex.join(" · "))}</td><td class="best">${g ? `<b>${esc((D.map.get(hit) || {}).title || "")}</b> — ${esc(cutT(g[1], 120))}` : ""}</td><td class="s">${m.n.toLocaleString("he")}</td><td class="s">${D.radak.has(r) ? "רד\"ק" : m.guess ? "משוער" : "המילון"}${m.alt ? " · במחלוקת" : ""}</td></tr>`; };
+    const t = `<div class="tiles wl-table"><table class="wlt"><thead><tr><th>שורש</th><th>מילים מהשורש</th><th>פירוש לדוגמה</th><th>מספר המילים</th><th>מקור</th></tr></thead><tbody>${part.map(row).join("")}</tbody></table></div>`;
+    return wlMode() === "preview" ? `<div class="wlsplit">${t}<aside class="wlprev" id="wlprev"><p class="note">לחיצה על שורש מציגה כאן את המילים שלו.</p></aside></div>` : t;
+  }
+  function rootPreview(root) {
+    const box = $("#wlprev"); if (!box) return; const ws = [...(RIX.get(root) || new Map()).keys()].sort((a, b) => a.length - b.length);
+    box.innerHTML = `<h3>שורש: ${esc(KK.refinal(root))}</h3><p class="note">${ws.length.toLocaleString("he")} מילים</p><p class="rtw">${ws.slice(0, 80).map(w => `<button class="lnk" data-go="${esc(KK.refinal(w))}">${esc(KK.refinal(w))}</button>`).join(" · ")}${ws.length > 80 ? " …" : ""}</p><p><button class="chip pri" data-root="${esc(root)}">לדף השורש המלא ←</button></p>`; box.scrollTop = 0;
   }
   /* 2.8.0 (#53): המחלוקת בדף השורש — מילים מהשורש שיש להן שורש חלופי (ראשונים/מילונים חלוקים), ושורשים שהשורש הזה חלופה להם */
   function rootAlts(root, m) { const g = new Map(), by = (k, w) => { const a = g.get(k) || g.set(k, []).get(k); if (a.length < 12 && !a.includes(w)) a.push(w); };
@@ -810,7 +822,7 @@
   function wlBind(rerender) {
     const m = $("#out").querySelector("#wlmode"); if (m) m.onclick = () => { const ks = Object.keys(WLM); ST.wlMode = ks[(ks.indexOf(wlMode()) + 1) % ks.length]; save(); rerender(); };
     $("#out").querySelectorAll("[data-wlcol]").forEach(b => b.onclick = () => { const k = b.dataset.wlcol; ST[k] = !ST[k]; save(); rerender(); });
-    if (wlMode() === "preview") $("#out").querySelectorAll(".wl-table").forEach(tl => tl.addEventListener("click", ev => { const el = ev.target.closest("tr.tile"); if (!el) return; ev.preventDefault(); ev.stopPropagation(); tl.querySelectorAll(".tile.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); wlPreview(el.dataset.go || el.dataset.syn); }, true));
+    if (wlMode() === "preview") $("#out").querySelectorAll(".wl-table").forEach(tl => tl.addEventListener("click", ev => { const el = ev.target.closest("tr.tile"); if (!el) return; ev.preventDefault(); ev.stopPropagation(); tl.querySelectorAll(".tile.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); if (el.dataset.root) rootPreview(el.dataset.root); else wlPreview(el.dataset.go || el.dataset.syn); }, true));
   }
   function wlBlock(rows, data) { /* טבלה (עם תצוגה מקדימה בצד במצב ״preview״) */
     const t = `<div class="tiles wl-table">${tableOf(rows, data)}</div>`;
@@ -820,7 +832,7 @@
   function previewHtml(w, raw) {
     let r = null; try { r = D.get(w) || D.get(KK.norm(w)) || D.virtual(KK.norm(w)); } catch (e) { }
     const g = glossSmart(w, raw || w, false); if ((!r || !(r.s || []).some(x => x[1] && !/^ניתוחים אפשריים/.test(x[1]))) && g) { try { r = D.get(g.title) || r; } catch (e) { } }
-    const keep = selCtx; selCtx = { raw: raw || "", words: KK.norm(raw || "").split(" ") };
+    PVR = r; const keep = selCtx; selCtx = { raw: raw || "", words: KK.norm(raw || "").split(" ") };
     let body = ""; try { body = r && r.s && r.s.length ? sensesHtml(r) : ""; } catch (e) { body = ""; } selCtx = keep;
     const head = g ? `<p class="rdbest"><b>הפירוש המתאים ביותר:</b> ${linkDef(g.d)}${g.src ? ` <span class="src">(${esc(g.src)})</span>` : ""}</p>` : "";
     if (!body && !head) body = `<p class="note">אין פירוש במילון למילה זו.</p>`;
@@ -857,8 +869,9 @@
       ["מועדפים, היסטוריה ודיווח", "שמירת הגדרות, ייצוא, ודיווח על טעות בהגדרה או בשורש ישירות למפתח"]];
   /* 2.5.0: לשונית "נרדפות" — הנרדפים שבמאגר (בשני הכיוונים) וחיפוש המילה בספרי הנרדפות שבספרייה */
   let SYNR = null; const SYNB = [["karmel", "הכרמל", "המלבי\"ם — ההבדל בין מילים נרדפות במקרא"], ["nirdafim", "באור שמות הנרדפים שבתנ\"ך", "ביאור שמות נרדפים במקרא"], ["gra", "אבן שלמה", "בסופו — ביאור הגר\"א לשמות נרדפים"]];
-  function synOf(n) { if (!SYNR) { SYNR = new Map(); for (const k of D.keys) { const e = D.map.get(k); for (const [t, w] of e.l || []) if (t === "נרדף") { const m = KK.norm(w); (SYNR.get(m) || SYNR.set(m, new Set()).get(m)).add(e.title); } } }
-    const e = D.get(n), out = new Set(); for (const [t, w] of (e && e.l) || []) if (t === "נרדף") out.add(w); for (const w of SYNR.get(n) || []) out.add(w); out.delete(e ? e.title : n); return [...out]; }
+  const ACR = /["״'׳]/; /* 4.31.0 (#237): ראשי תיבות אינם נרדפים — הוסרו מכל רשימות הנרדפות (א"י ~ ארץ ישראל וכד׳) */
+  function synOf(n) { if (ACR.test(n)) return []; if (!SYNR) { SYNR = new Map(); for (const k of D.keys) { const e = D.map.get(k); if (ACR.test(e.title)) continue; for (const [t, w] of e.l || []) if (t === "נרדף" && !ACR.test(w)) { const m = KK.norm(w); (SYNR.get(m) || SYNR.set(m, new Set()).get(m)).add(e.title); } } }
+    const e = D.get(n), out = new Set(); for (const [t, w] of (e && e.l) || []) if (t === "נרדף" && !ACR.test(w)) out.add(w); for (const w of SYNR.get(n) || []) out.add(w); out.delete(e ? e.title : n); return [...out]; }
   document.addEventListener("click", e => { if (e.target.closest("#nmroot")) { ST.nameRoot = true; save(); if (cur) go(cur.title); } });
   const deEnt = s => { const t = document.createElement("textarea"); let v = s; for (let k = 0; k < 3 && /&(#x?[0-9a-f]+|[a-z]+);/i.test(v); k++) { t.innerHTML = v; v = t.value; } return v; }; let PV = [], synStack = [];
   document.addEventListener("click", e => { const b = e.target.closest("[data-pv]"); if (!b) return; const p = PV[+b.dataset.pv], box = $("#synpv"); if (!p || !box) return; $("#synwrap").classList.add("pvon");
@@ -1175,9 +1188,12 @@
     sugList = moreSug(v, D.suggest(v, 12)); sugIdx = -1; renderSug(); if (mode === "word" && !cur && !$("#welc")) showAll();
   }, 60);
 
+  let PVR = null; /* 4.31.0 (#234): המילה שמוצגת בחלונית הצד (קריאה בספר, תצוגה מקדימה) — שם אין ערך פתוח (cur ריק), והכפתורים שבאריח קרסו */
   document.addEventListener("click", e => {
     if (!e.target.closest(".search")) { sugList = []; renderSug(); }
     const t = e.target.closest("[data-go],[data-rconc],[data-root],[data-i],[data-mhg],[data-rep],[data-copy],[data-like],[data-open],[data-unfav],[data-comb],[data-lib],[data-book],[data-delbook],[data-delgram],[data-libopen],[data-libw],[data-syn],[data-gram],[data-ext],[data-ext2],[data-url],[data-m2],[data-srch],[data-lib2],[data-rdk],[data-addw],[data-rel],[data-even],[data-lt],[data-cf],[data-gsec],[data-psk],[data-mhs],#genrep,#oconc,#ofirst,#libchk,#oeven,#favexp,#osearch,#orel,#ftog,[data-letter],#more,#back,#clrh,#modes button,#clr,#indefs,#allback"); if (!t) return;
+    if (PVR && t.closest("#rdSide,#wlprev") && ["rep", "copy", "like", "lib"].some(k => t.dataset[k] !== undefined)) { const keep = cur; cur = PVR; queueMicrotask(() => { if (cur === PVR) cur = keep; }); }
+    else if (!cur && ["rep", "copy", "like", "lib"].some(k => t.dataset[k] !== undefined)) return;
     if (t.dataset.mhg) openMh(t.dataset.mhg, t.dataset.mhn);
     else if (t.dataset.rdk) openLibTerm("radak", KK.refinal(t.dataset.rdk));
     else if (t.dataset.addw !== undefined) addEntry(t.dataset.addw);
@@ -1560,6 +1576,8 @@
     if (GLS.has(key)) return GLS.get(key);
     const cands = []; const add = (w, pre) => { if (w.length < 2) return; let r = null; try { r = D.get(w); } catch (e) { } if (r && !cands.some(c => c.r === r)) cands.push({ r, pre }); };
     add(n, ""); for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
+    /* 4.31.0 (#236): ״ביאת״ = נסמך של ״ביאה״, לא ב׳ + ״יאת״. רק כשלמילה עצמה אין פירוש, ולמילה בה״א יש */
+    if (n.length >= 4 && /ת$/.test(n) && !(D.map.has(n) && firstSense(D.map.get(n)))) { const b = D.map.get(n.slice(0, -1) + "ה"); if (b && firstSense(b)) { for (let i = cands.length - 1; i >= 0; i--) if (cands[i].pre === "" || cands[i].r.n.length < n.length) cands.splice(i, 1); cands.push({ r: D.get(b.n) || b, pre: "" }); } }
     const wholeHas = cands.length && cands[0].pre === "" && (cands[0].r.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה)/.test(x[1]));
     let best = null;
     for (const { r, pre } of cands) (r.s || []).forEach(([nk, d, src], i) => {
@@ -1569,7 +1587,7 @@
       if (exact && (kind !== "lex" || derived || /לא אומת/.test(src || ""))) return;
       const S = String(src || ""), ar = /ארמי/.test(S);
       let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: -1.5 }[kind] - (pre ? 0.35 * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
-        + (/^מילון עברי/.test(S) ? 0.7 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0);
+        + (/^מילון עברי/.test(S) ? 0.7 : 0) + (/^תוספת התוסף/.test(S) ? 0.8 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0);
       if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); if (nv && vs.endsWith(nv.slice(-Math.min(nv.length, 4)))) sc += 1.5; else sc -= 0.3; }
       if (!best || sc > best.sc) best = { sc, r, i, d, src, pre };
     });
@@ -1592,7 +1610,7 @@
     const senses = rk.items.map(x => { const [nk, d, src] = r.s[x.i]; return { i: x.i, nk: nk || "", d: String(d || ""), src: String(src || ""), kind: x.kind, best: top.has(x.i) }; }).filter(x => x.d && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(x.d));
     const isAcr = /["'״׳]/.test(r.title), an = D.analyze(r.n), lz = lzOf(r), aram = (r.s || []).some(x => /ארמ/.test(x[2] || "")), name = isName(r.n), f = r.form || {}, t = f.t || D.firstRef(r.n);
     const root = isAcr || lz || name || aram || r.n.includes(" ") || (r.virtual && !f.t && !an.ok) ? null : { root: KK.refinal(an.root), binyan: an.binyan, sure: !!an.ok, alts: (an.alts || []).map(x => KK.refinal(x)) };
-    const links = {}; for (const [k, v] of r.l || []) (links[String(k).replace("_", " ")] = links[String(k).replace("_", " ")] || []).push(v);
+    const links = {}; for (const [k, v] of r.l || []) if (!(k === "נרדף" && (ACR.test(v) || ACR.test(r.title)))) (links[String(k).replace("_", " ")] = links[String(k).replace("_", " ")] || []).push(v);
     const cons = []; if (!isAcr) for (const [lab, v] of constructCands(KK.refinal(r.n))) { const e = D.map.get(v), x = firstSense(e), g = x ? x[1] : WDF(v); if (g && v !== r.title && cons.length < 2) cons.push({ lab, w: e ? e.title : v, d: String(g) }); }
     const m = minDef(r);
     return { word: w0, title: r.title, found: true, best, senses, min: m ? { d: String(m.d), src: String(m.src || "") } : null, lang: lz || (aram ? "ארמית" : ""), name, root,

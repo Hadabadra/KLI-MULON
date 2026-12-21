@@ -176,6 +176,22 @@
     const p = plain(w), para = w.closest("[data-i]"), g = glossOf(w);
     const side = $("#rdSide"); if (!g && exact()) { side.innerHTML = `<h3>${esc(p)}</h3><p class="note">בזיהוי מדויק לא נמצא פירוש מילוני ודאי למילה זו. אפשר לעבור ל״זיהוי מלא״ בסרגל.</p>`; return; }
     side.innerHTML = I.previewHtml(g ? g.title : p, para ? para.textContent.slice(0, 400) : w.textContent); side.scrollTop = 0;
+    /* 4.31.0 (#235): דיווח על הזיהוי עצמו — המילה בספר זוהתה כמילה אחרת — בנפרד מדיווח על הפירוש */
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "🚩 שגיאה בזיהוי — זו לא המילה"; b.onclick = () => idReport(w.textContent, g, para ? para.textContent : ""); side.appendChild(b);
+  }
+  function idReport(raw, g, ctx) {
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = `<div class="box"><h3>שגיאה בזיהוי: ״${esc(raw)}״</h3><p class="note">${g ? `זוהתה כ: <b>${esc(g.title)}</b> — ${esc(g.d.slice(0, 160))}` : "לא זוהתה."}</p>
+      <textarea id="irn" rows="3" placeholder="מה המילה הנכונה כאן, או מה הפירוש המתאים?"></textarea><p class="note" id="irm">הספר, המקום והמשפט מצורפים לבד. השליחה — רק אחרי אישור שלך בחלון של אוצריא.</p>
+      <div class="pager"><button class="chip" id="irc">סגירה</button><button class="chip pri" id="irs">שליחה</button></div></div>`;
+    document.body.appendChild(m); m.querySelector("#irn").focus(); m.querySelector("#irc").onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
+    m.querySelector("#irs").onclick = async () => {
+      const q = ctx.replace(/\s+/g, " ").trim(), at = Math.max(0, q.indexOf(raw) - 80), note = m.querySelector("#irn").value.trim();
+      const details = `שגיאה בזיהוי בקריאה בספר\nהמילה בספר: ${raw}\nזוהתה כ: ${g ? g.title + " — " + g.d.slice(0, 200) + (g.src ? " [" + g.src + "]" : "") : "לא זוהתה"}\nהמשפט: ${q.slice(at, at + 200)}\nהערה: ${note || "—"}\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
+      const res = await I.call("feedback.report", { details, reportType: "content" }), st = res && res.success ? res.data : null;
+      m.querySelector("#irm").textContent = st === "sent" ? "הדיווח נשלח. תודה!" : st === "queued" ? "הדיווח נשמר ויישלח כשיהיה חיבור." : st === "cancelled" ? "השליחה בוטלה." : "לא ניתן לשלוח כרגע.";
+      if (st === "sent" || st === "queued") setTimeout(() => m.remove(), 1600);
+    };
   }
 
   window.KLIReader = {
