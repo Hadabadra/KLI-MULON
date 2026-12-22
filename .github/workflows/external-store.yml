@@ -49,6 +49,10 @@ jobs:
             shots: ext/docs/screens/home.png,ext/docs/screens/hesbon.png,ext/docs/screens/ol.png,ext/docs/screens/sedarim.png,ext/docs/screens/plan.png
             desc: ext/docs/store-description.txt
             upd: 'true' # גם בעדכון גרסה: להחליף בחנות את התיאור ואת צילומי המסך
+          - name: כיוון תפילה
+            repo: Hadabadra/Prayer-pointA
+            ref: כיוון-תפילה
+            dir: kivun-tefila
           - name: שומר מסך
             repo: achat-shaalti/achat-shaalti
             ref: screensaver
