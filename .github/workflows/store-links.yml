@@ -25,9 +25,9 @@ jobs:
                 const h = { cookie: typeof c.jar.header === 'function' ? c.jar.header() : [...(c.jar.cookies || c.jar.map || c.jar)].map(([k, v]) => k + '=' + v).join('; ') }
                 const r = fetchWithCookies ? await fetchWithCookies(c.jar, 'https://otzaria.org' + u) : await fetch('https://otzaria.org' + u, { headers: h })
                 let j = null; try { j = await r.json() } catch (e) {}
-                const pick = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => /status|approv|reject|reason|hidden|visib|publish|version|review|deleted|error|name$/i.test(k) && !/user|email/i.test(k))) : o
+                const pick = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => /status|approv|reject|reason|hidden|visib|publish|version|review|deleted|error|name$/i.test(k) && !/user|email|^versions$/i.test(k))) : o
                 const arr = Array.isArray(j) ? j : (j && (j.plugins || j.data))
-                console.log('STATUS', id, u, r.status, JSON.stringify(Array.isArray(arr) ? arr.filter(x => (x._id || x.id) === id).map(pick) : pick((j && j.plugin) || j)).slice(0, 900))
+                console.log('STATUS', id, u, r.status, JSON.stringify(Array.isArray(arr) ? arr.filter(x => (x._id || x.id) === id).map(pick) : pick((j && j.plugin) || j)), 'KEYS', Object.keys((j && j.plugin) || j || {}).join().slice(0, 900))
               } catch (e) { console.log('STATUS', id, u, 'ERR ' + e.message) }
             }
           }
