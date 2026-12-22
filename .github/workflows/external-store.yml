@@ -42,6 +42,12 @@ jobs:
             repo: Hadabadra/Prayer-pointA
             ref: ברכת-המזון
             dir: src
+          - name: אברך
+            repo: Hadabadra/Prayer-pointA
+            ref: כולל
+            dir: src
+            shots: ext/docs/screens/home.png,ext/docs/screens/sedarim.png,ext/docs/screens/hesbon.png,ext/docs/screens/plan.png,ext/docs/screens/ol.png,ext/docs/screens/date.png
+            desc: ext/docs/store-description.txt
           - name: שומר מסך
             repo: achat-shaalti/achat-shaalti
             ref: screensaver
@@ -68,6 +74,10 @@ jobs:
           path: ext
       - name: גרסה
         run: node -p "'${{ matrix.name }} ' + require('./ext/${{ matrix.dir }}/manifest.json').version"
+      # ״אברך״: בעותק של החנות התגובות נשלחות דרך אוצריא, ובעותק של GitHub — ל-Issues
+      - name: ערוץ הדיווח של החנות
+        if: matrix.name == 'אברך'
+        run: sed -i "s/AVRECH_CHANNEL = 'github'/AVRECH_CHANNEL = 'store'/" ext/src/js/channel.js && grep -q "= 'store'" ext/src/js/channel.js
       - name: ולידציה, קיפול ופרסום
         id: pub
         continue-on-error: true
@@ -81,6 +91,7 @@ jobs:
           force: ${{ github.event.inputs.force || false }}
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
+          description-file: ${{ matrix.desc || '' }}
       # התחברות לחנות נכשלת לפעמים כשכמה פרסומים רצים יחד ("fetch failed" / "session ריק") — ניסיון חוזר אחד אחרי המתנה
       - name: המתנה לפני ניסיון חוזר
         if: steps.pub.outcome == 'failure'
@@ -97,3 +108,4 @@ jobs:
           force: ${{ github.event.inputs.force || false }}
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
+          description-file: ${{ matrix.desc || '' }}
