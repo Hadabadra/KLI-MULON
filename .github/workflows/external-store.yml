@@ -1,12 +1,12 @@
 name: פרסום תוספים מריפו אחר לחנות אוצריא
 
 # מפרסם לחנות תוספים שהריפו שלהם אינו מחזיק את פרטי החנות (OTZARIA_USER / OTZARIA_PASSWORD).
-# הסודות שמורים כאן, ולכן הפרסום רץ מכאן: כל 3 שעות, או ידנית מלשונית Actions.
+# הסודות שמורים כאן, ולכן הפרסום רץ מכאן: פעמיים בשבוע (ראשון ורביעי בערב, שלושה ניסיונות), או ידנית מלשונית Actions.
 # גרסה שכבר קיימת בחנות לא מתפרסמת שוב (publish: auto), כך שמספיק להעלות את הגרסה ב-manifest.json במקור.
 
 on:
   schedule:
-    - cron: '41 */3 * * *'
+    - cron: '47 16,18,20 * * 0,3'
   workflow_dispatch:
     inputs:
       force:
@@ -56,6 +56,7 @@ jobs:
             repo: Hadabadra/pdf-ocr-library
             ref: main
             dir: .
+            shots: ext/screenshots/main.png
           - name: הגדרות מערכת
             repo: achat-shaalti/achat-shaalti
             ref: next

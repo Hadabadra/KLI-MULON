@@ -204,7 +204,8 @@
   };
   const firstSense = e => { const x = e && (e.s || []).find(y => y[1] && y[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(y[1])); return x || null; };
   function minDef(r) {
-    if (!r || hasReal(r.n) || realS(r).length > 0) return null;
+    if (!r) return null; { const n0 = r.n.replace(/ ה(?=[א-ת]{2})/g, " "), e0 = n0 !== r.n && !(r.s || []).some(x => x[1] && !/^(ערך באנצ׳|ניתוחים אפשריים|מילה שאינה|אין לה ערך)/.test(x[1])) && D.map.get(n0), x0 = e0 && firstSense(e0); if (x0) return { d: x0[1], src: (x0[2] || "") + " · בערך " + e0.title }; } /* 4.34.0 (madaei#1154) */
+    if (hasReal(r.n) || realS(r).length > 0) return null;
     let d = WDF(r.title) || WDF(r.n); if (d) return { d, src: "ויקימילון — ההגדרה הראשונה בערך" };
     /* 4.3.0 (#108): פירוש שנכתב בלי מקור (data/mindef.js), וכתיב מלא/חסר של מילה שיש לה פירוש */
     const md = MDF(r.title) || MDF(r.n); if (md) return md;
@@ -661,6 +662,7 @@
     /* 4.23.0 (#202): ייצוא רשימת מילים — עד 10 מילים נבחרות, או כל המילים שמתחילות באות מסוימת; עם הפירושים, קישורי הורדה וזכויות */
     $("#out").insertAdjacentHTML("beforeend", `<section class="card"><h3>ייצוא רשימת מילים</h3><p class="note">כתבו עד 10 מילים (מופרדות ברווח או בפסיק), או בחרו אות — וייווצר קובץ עם הפירושים.</p><input id="wlw" type="search" placeholder="למשל: אהבה, שלום, ברכה"> <select id="wll"><option value="">— או אות —</option>${[..."אבגדהוזחטיכלמנסעפצקרשת"].map(c => `<option>${c}</option>`).join("")}</select> <button class="chip pri" id="wlgo">⬇ ייצוא</button></section>`);
     $("#wlgo").onclick = () => exportWordList($("#wlw").value, $("#wll").value);
+    if (HOST) { $("#out").insertAdjacentHTML("beforeend", `<section class="card"><h3>הפירושים שהוספתי</h3><div id="mine-box">${KKMine.html(ST, esc)}</div></section>`); bindMine(); }
   }
   function exportWordList(words, letter) {
     let keys;
@@ -947,6 +949,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
      <p class="note"><b>שימו לב:</b> המאגר עדיין בסינון, וייתכנו בו ערכים לא מילוניים, הגדרות כפולות או חסרות. השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.</p></section>
      ${!HOST && window.AchatPromo ? AchatPromo.aboutHtml() : ""}
      <p class="chips"><button class="chip pri" id="genrep"><i class=oi data-i=mail></i> שליחת משוב או דיווח כללי</button><button class="chip" data-url="${esc(LINKS.gh)}">GitHub ↗</button><button class="chip" data-url="${esc(LINKS.store)}">חנות התוספים ↗</button></p>
+     ${HOST ? "" : `<section class="card"><h3>עדכונים</h3><p>גרסה חדשה יוצאת מיד בגיטהאב. כדי לא להכביד, לחנות היא עולה אוטומטית פעמיים בשבוע, ורק אם היה עדכון; הקצב תלוי גם בשאר המפתחים.</p><p class="chips"><button class="chip" data-url="https://github.com/Hadabadra/KLI-MULON/releases">הגרסאות בגיטהאב ↗</button></p></section>`}
      <p class="note hbcopy">${esc((window.HB_CREDIT && HB_CREDIT.line1) || "© כל הזכויות שמורות — לשון הקודש, תוסף לאוצריא מאת Hadabadra (חד בדרא).")}</p>
      <details class="more"><summary>יומן שינויים</summary><div class="rmdoc">${window.KK_CHANGELOG || "<p>היומן אינו זמין.</p>"}</div></details>
      <details class="more"><summary>בתכנון</summary><div class="rmdoc">${window.KK_ROADMAP || "<p>המסמך אינו זמין.</p>"}</div></details></div>`;
@@ -1164,7 +1167,9 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   }
   /* 2.9.1 (0.9.98.1+): שמירת המסך אצל אוצריא — חזרה לאותה מילה/לשונית אחרי פינוי הלשונית, נפילה או הפעלה מחדש */
   let KVT = 0; function keepView() { if (HOST) return; clearTimeout(KVT); KVT = setTimeout(() => call("plugin.setRestoreState", { state: { mode, word: cur ? cur.title : "" } }), 500); }
-  function tabs() { keepView();
+  /* 4.34.0 (madaei#1149): המארח מציג את הלשוניות, החיפוש, ההגדרות והאודות אצלו */
+  const navTell = () => { if (HOST && ENG.onNav) ENG.onNav({ m: mode, w: mode === "word" && cur ? cur.title : "" }); };
+  function tabs() { keepView(); if (HOST) setTimeout(navTell, 0);
     $("#out").classList.toggle("entryv", mode === "word" || mode === "root");
     if (mode !== "all") $("#out").classList.remove("wide"); const TM = { pr: "nth", hist: "fav" }; if (mode !== "read") document.body.classList.remove("rd-on"); document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === (TM[mode] || mode))); }
 
@@ -1487,6 +1492,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     st.innerHTML = `<p class="note"><span class="spin"></span>מנקד…</p>`; let voc = text, src = "";
     if (!/[\u0591-\u05AF]/.test(text)) { const vl = await verseFromLib(text).catch(() => null); if (vl) { voc = vl.text; src = "התנ\"ך שבספרייה" + (vl.ref ? " · " + vl.ref : ""); } }
     if (!NIK.test(voc)) { const v = await KKNakdan.voc(text, ST.nakdan !== false).catch(() => text); if (v !== text && NIK.test(v)) { voc = v; src = "הנקדן"; } }
+    if (!st.isConnected) return; /* 4.34.0 (#245): עברו לשונית בזמן הניקוד — הכפתורים כבר אינם בעמוד */
     if (!NIK.test(voc)) { st.innerHTML = `<p class="note">לא נמצא ניקוד: הטקסט אינו פסוק מהתנ"ך, והנקדן ${ST.nakdan === false ? "כבוי בהגדרות" : "אינו מחובר"}.</p>`; return; }
     st.innerHTML = `<b>הטקסט המנוקד</b> <small class="note">(${esc(src)} · אפשר לתקן כאן ישירות)</small><textarea id="nknik" rows="4" dir="rtl">${esc(voc)}</textarea><div class="chips"><button class="chip pri" id="nkcopy"><i class=oi data-i=clip></i> העתקה</button><button class="chip" id="nkan">ניתוח מלא ←</button></div>`;
     $("#nkcopy").onclick = () => { copyText($("#nknik").value); call("ui.showMessage", { message: "הועתק" }); }; $("#nkan").onclick = () => showAnalyze($("#nknik").value);
@@ -1588,11 +1594,14 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     const vs = String(raw || "").replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""), key = n + "|" + vs + "|" + (exact ? 1 : 0) + (aramCtx ? "a" : "");
     if (GLS.has(key)) return GLS.get(key);
     const cands = []; const add = (w, pre) => { if (w.length < 2) return; let r = null; try { r = D.get(w); } catch (e) { } if (r && !cands.some(c => c.r === r)) cands.push({ r, pre }); };
-    add(n, ""); for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
+    add(n, ""); if (n.includes(" ")) add(n.replace(/ ה(?=[א-ת]{2})/g, " "), ""); /* 4.34.0 (madaei#1154): ״ברית המילה״ ← ״ברית מילה״ */
+    for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
     /* 4.31.0 (#236): ״ביאת״ = נסמך של ״ביאה״, לא ב׳ + ״יאת״. רק כשלמילה עצמה אין פירוש, ולמילה בה״א יש */
     if (n.length >= 4 && /ת$/.test(n) && !(D.map.has(n) && firstSense(D.map.get(n)))) { const b = D.map.get(n.slice(0, -1) + "ה"); if (b && firstSense(b)) { for (let i = cands.length - 1; i >= 0; i--) if (cands[i].pre === "" || cands[i].r.n.length < n.length) cands.splice(i, 1); cands.push({ r: D.get(b.n) || b, pre: "" }); } }
     const wholeHas = cands.length && cands[0].pre === "" && (cands[0].r.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה)/.test(x[1]));
     let best = null;
+    /* 4.34.0 (madaei#1155): התאמה לפי ניקוד — קמץ ופתח נחשבים שווים (צורת הפסק וסמיכות), וכשיש פירוש שניקודו מתאים הוא גובר על השאר */
+    const vk = t => String(t || "").replace(/[^\u05B0-\u05BB\u05C7]/g, "").replace(/[\u05B7\u05B2\u05C7]/g, "\u05B8").replace(/\u05B1/g, "\u05B6").replace(/\u05BA/g, "\u05B9"), vq = vk(raw && KK.norm(raw) === n ? raw : vs);
     for (const { r, pre } of cands) (r.s || []).forEach(([nk, d, src], i) => {
       if (!d || d.length > 220 || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d)) return;
       { const bm = /בערך (\S+)/.exec(src || ""); if (bm && /^(\S+' \+ )?(פועל|שם עצם|שם תואר|נטייה של)/.test(d)) { const br = D.get(bm[1]), bs = br && firstSense(br); if (bs && bs[1]) { d = bs[1]; src = String(bs[2] || "") + " · בערך " + br.title; } } } /* צורה ← פירוש הבסיס */
@@ -1601,7 +1610,8 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       const S = String(src || ""), ar = /ארמי/.test(S);
       let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: -1.5 }[kind] - (pre ? 0.35 * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
         + (/^מילון עברי/.test(S) ? 0.7 : 0) + (/^תוספת התוסף/.test(S) ? 0.8 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0);
-      if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); if (nv && vs.endsWith(nv.slice(-Math.min(nv.length, 4)))) sc += 1.5; else sc -= 0.3; }
+      if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); const nq = vk(nk);
+        if (nq.length >= 2 && (vq === nq || pre && vq.endsWith(nq))) sc += /^תוספת התוסף/.test(S) ? 4 : 2.5; else if (nv && nq.length >= 2 && vq.endsWith(nq.slice(-3))) sc += 1; else sc -= /^תוספת התוסף/.test(S) ? 2.5 : 0.6; }
       if (!best || sc > best.sc) best = { sc, r, i, d, src, pre };
     });
     if (!exact) for (const { r, pre } of cands) { try { const m = minDef(r); if (m && m.d && !/^ניתוחים אפשריים/.test(m.d)) { const sc = 0.3 - (pre ? 0.35 * pre.length : 0); if (!best || sc > best.sc) best = { sc, r, i: -1, d: m.d, src: m.src || "", pre }; } } catch (e) { } }
@@ -1609,6 +1619,9 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     if (best) { const r = best.r, more = (r.s || []).filter((x, j) => j !== best.i && x[1] && x[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת)/.test(x[1])).slice(0, 2).map(x => String(x[1]));
       out = { title: r.title || r.n, d: String(best.d), more, src: String(best.src || "").split(" · ")[0], pre: best.pre, sure: best.sc >= 1.5 }; }
     else if (!exact) { try { let r = null, m = null; for (const w of [n, ...cands.map(c => c.r.n)]) { r = D.get(w) || D.virtual(w); m = r && minDef(r); if (m && m.d && !/^(ניתוחים אפשריים)/.test(m.d)) break; m = null; } if (m && m.d) out = { title: r.title || n, d: String(m.d), more: [], src: String(m.src || "").split(" · ")[0], sure: false }; } catch (e) { } }
+    /* 4.34.0 (madaei#1155): נטייה של מילה שיש לה פירוש — מוצג הפירוש של מילת הבסיס, ולא רק הניתוח */
+    { const bm = out && /^(?:פועל|שם עצם|שם תואר|תואר|מקור)[^]*?נטייה של ["״«]([^"״»]+)["״»]/.exec(out.d); if (bm && !exact) { const br = D.get(KK.norm(bm[1])), bs = br && (br.s || []).find(x => x[1] && x[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך|פועל|שם עצם|שם תואר|תואר|בתנ"ך)/.test(x[1])), m2 = bs ? null : br && minDef(br);
+      if (bs || m2 && m2.d) out = { ...out, d: String(bs ? bs[1] : m2.d), more: [out.d, ...out.more].slice(0, 2), src: String((bs ? bs[2] : m2.src) || "").split(" · ")[0] + " · בערך " + br.title }; } }
     GLS.set(key, out); return out;
   }
   /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
@@ -1632,7 +1645,37 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       similar: D.similar(r.n, 12).map(k => (D.get(k) || {}).title).filter(Boolean) };
   }
   function suggest(q, n) { const v = KK.norm(q); return v.length < 2 ? [] : D.keys.filter(k => k.startsWith(v)).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, n || 12).map(k => (D.get(k) || {}).title).filter(Boolean); }
+  /* 4.34.0 (madaei#1149): ההגדרות, האודות והעמודות המקבילות כנתונים — המארח מציג אותם בעיצוב שלו */
+  const PREFS = () => [
+    { k: "loazRoot", t: "שורש למילים לועזיות", s: "למילה לועזית אין שורש לפי כללי העברית", v: !!ST.loazRoot },
+    { k: "aramRoot", t: "שורש למילים ארמיות", s: "הזיהוי האוטומטי בנוי לעברית", v: !!ST.aramRoot },
+    { k: "nameRoot", t: "שורש לשמות בני אדם", s: "שורש משוער", v: !!ST.nameRoot },
+    { k: "plene", t: "הצעת כתיב מלא / חסר", s: "גם צורות בכתיב אחר שבמילון (משל / מושל)", v: ST.plene !== false },
+    { k: "concAll", t: "קונקורדנציה בכל הספרייה", s: "כבוי: מופעים מהתנ״ך בלבד", v: !!ST.concAll },
+    { k: "gramRoot", t: "חיפוש בספרי הדקדוק לפי שורש", s: "גם צורות אחרות של השורש (איטי יותר)", v: !!ST.gramRoot },
+    { k: "listView", t: "הפירושים בשורות", s: "כבוי: אריחים זה ליד זה", v: !!ST.listView },
+    { k: "compact", t: "מצב קומפקטי", s: "למסכים קטנים", v: !!ST.compact },
+    { k: "practice", t: "לשונית תרגול", s: "זיהוי שורש ובניין", v: !!ST.practice },
+    { k: "nakdan", t: "ניקוד הבחירה בעזרת הנקדן", s: "כשהתוסף ״הנקדן״ פועל, הפירוש נבחר לפי הניקוד שבמשפט", v: !!ST.nakdan },
+    { k: "fbAuto", t: "סיכום סימוני ✓ / ✗ למפתחים", s: "פעם בשבוע לכל היותר, ובאישורכם בכל פעם", v: !!ST.fbAuto },
+    { k: "fs", t: "גודל הגופן", v: ST.fs || 100, o: [[90, "קטן"], [100, "רגיל"], [115, "גדול"], [130, "גדול מאוד"]] }];
+  let BRD = null;
+  function board(q, letter, max) {
+    const n = KK.norm(q || ""), pre = n || letter || "א", ok = w => w.startsWith(pre), nn = max || 150, cut = a => ({ n: a.length, a: a.slice(0, nn) });
+    const sh = d => String(d || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => a === "פסוק" ? "(" + b.split("|")[0] + ")" : (b || a).split("|")[0]).replace(/^[-•]\s+/, ""), he = (a, b) => a.localeCompare(b, "he");
+    if (!BRD) { synOf(""); BRD = { words: D.keys.filter(k => { const e = D.map.get(k); return e && !/[-־]/.test(e.title) && !ACR.test(e.title) && (e.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(x[1])); }).sort(he),
+        loaz: Object.keys(window.KK_LOAZ || {}).sort(he), syn: [...SYNR.keys()].filter(x => D.map.get(x)).sort(he), rules: parseBook(BUILTIN.text).filter(x => x.lv > 1).map(x => { const s = x.lines.find(l => /^:קצר:/.test(l)) || x.lines.find(l => l.trim() && !/^[:!|]/.test(l.trim())) || ""; return { t: x.title.replace(/^כלל:\s*/, ""), full: x.title, d: sh(s.replace(/^:קצר:\s*/, "").replace(/\*\*/g, "")).slice(0, 170), x: x.title + " " + x.lines.join(" ") }; }) }; }
+    const w = cut(BRD.words.filter(ok)), l = cut(BRD.loaz.filter(x => KK.norm(x).startsWith(pre))), y = cut(BRD.syn.filter(ok));
+    if (n) { const k = synOf(n); if (k.length && !y.a.includes(n)) { y.a.unshift(n); y.n++; } }
+    return { words: { n: w.n, a: w.a.map(k => { const e = D.map.get(k); return { w: e.title, d: sh((firstSense(e) || [])[1]).slice(0, 170) }; }) },
+      loaz: { n: l.n, a: l.a.map(x => ({ w: x, lang: String(KK_LOAZ[x]).replace(/,/g, " / "), d: sh((window.KK_LOAZDEF || {})[x] || (firstSense(D.map.get(KK.norm(x))) || [])[1]).slice(0, 170) })) },
+      syn: { n: y.n, a: y.a.map(k => ({ w: (D.map.get(k) || {}).title || k, a: synOf(k).slice(0, 8) })) },
+      rules: cut(n ? BRD.rules.filter(x => KK.norm(x.x).includes(n)) : BRD.rules) };
+  }
   window.KLI_API = {
+    board, prefs: PREFS, stats: () => ({ words: D.keys.length, forms: D.lex ? D.lex._hs().size : 0 }), rule: t => readBook(1, t), refresh() { if (mode === "word" && cur) open(cur, false); else showAll(null, true); },
+    setPref(k, v) { const p = PREFS().find(x => x.k === k); if (!p) return; ST[k] = p.o ? +v : !!v; save(); if (k === "fs" || k === "compact" || k === "listView") applyFs(); if (k === "practice") prTab(); },
+    features: () => FEAT.map(x => x.slice()),
     ready: () => !!LOADED,
     version: () => window.KK_VERSION || "", card: cardData, suggest,
     gloss(word, raw, exact, aram) { return glossSmart(word, raw, exact, aram); },

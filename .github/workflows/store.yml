@@ -1,13 +1,17 @@
 name: פרסום לחנות אוצריא
 
 # מפרסם את "לשון הקודש" (milon-klei-kodesh) לחנות אוצריא.
-# רץ בכל דחיפה ל-main שמשנה את manifest.json, וגם ידנית מלשונית Actions.
+# מעלה לחנות פעמיים בשבוע, או מיד כשבכותרת הקומיט כתוב [חנות]; וגם ידנית מלשונית Actions.
 # גרסה שכבר קיימת בחנות לא מתפרסמת שוב (publish: auto). סודות: OTZARIA_USER / OTZARIA_PASSWORD.
 
 on:
   push:
     branches: [main]
     paths: ['manifest.json', '.github/workflows/store.yml']
+  # החנות — פעמיים בשבוע (ראשון ורביעי בערב, שלושה ניסיונות כי החנות לא תמיד עונה); גרסה שכבר בחנות מדולגת.
+  # גיטהאב — מיד, בכל גרסה. שינוי גדול או באג דחוף: ״[חנות]״ בכותרת הקומיט/ה-PR מעלה לחנות מיד, או הרצה ידנית.
+  schedule:
+    - cron: '35 16,18,20 * * 0,3'
   workflow_dispatch:
     inputs:
       force:
@@ -50,7 +54,7 @@ jobs:
           path: dist/plugin
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
-          publish: 'auto'
+          publish: ${{ github.event_name != 'push' && 'auto' || (contains(github.event.head_commit.message, '[חנות]') && 'auto' || 'false') }}
           force: ${{ github.event.inputs.force || false }}
           screenshots: 'store-screenshots/01.png,store-screenshots/02.png'
           reports-consent: 'true'
@@ -66,7 +70,7 @@ jobs:
           path: dist/plugin
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
-          publish: 'auto'
+          publish: ${{ github.event_name != 'push' && 'auto' || (contains(github.event.head_commit.message, '[חנות]') && 'auto' || 'false') }}
           force: ${{ github.event.inputs.force || false }}
           screenshots: 'store-screenshots/01.png,store-screenshots/02.png'
           reports-consent: 'true'
