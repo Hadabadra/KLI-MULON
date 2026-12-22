@@ -7,7 +7,7 @@ const app = fs.readFileSync('js/app.js', 'utf8'), fail = [];
 const must = [
   [/const realS = e => \(\(e && e\.s\) \|\| \[\]\)\.filter\(x => !\/\^צורת המילה\//, 'realS מסנן את שורות "צורת המילה"'],
   [/const hasReal = n => realS\(D\.map\.get\(n\)\)\.length > 0;/, 'hasReal משתמש ב-realS'],
-  [/if \(!r \|\| hasReal\(r\.n\) \|\| realS\(r\)\.length > 0\) return null;/, 'minDef משתמש ב-realS'],
+  [/if \(hasReal\(r\.n\) \|\| realS\(r\)\.length > 0\) return null;/, 'minDef משתמש ב-realS'],
   [/const WDF = w => \{ const W = window\.KK_WIKDEF \|\| \{\}, L = window\.KK_LOAZDEF \|\| \{\}/, 'הפירוש הלועזי מגיע לכרטיס "פירוש קצר" דרך minDef (#116, #120)'],
   [/D\.virtual = \(orig => function \(w\) \{[^\n]*\n(?:[^\n]*\n)?[^\n]*minDef\(v\)/, 'מילה עם "פירוש קצר" — בלי ״מילה שאינה במאגר הפירושים״ (#224, 4.29.0)'],
 ];

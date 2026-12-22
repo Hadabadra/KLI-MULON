@@ -1,5 +1,13 @@
 # יומן שינויים — לשון הקודש (לשעבר קונקורדנציה / מילון כליקודש)
 
+## 4.34.0 — 22.12.2026
+- **הפירוש נבחר לפי הניקוד:** חָרֵב הוא ״הרוס״, חֶרֶב הוא כלי נשק וחֹרֶב הוא יובש. נוספו פירושים מנוקדים ל־30 מילים שוות כתיב, ובהן שְׁתַּיִם, סַפָּר, אָשֵׁר ולָשֶׁבֶת. [#1150](https://github.com/Hadabadra/madaei-hatanach/issues/1150) [#1151](https://github.com/Hadabadra/madaei-hatanach/issues/1151) [#1155](https://github.com/Hadabadra/madaei-hatanach/issues/1155)
+- **מילה בנטייה:** מוצג הפירוש של מילת הבסיס, ולא רק הניתוח הדקדוקי. [#1155](https://github.com/Hadabadra/madaei-hatanach/issues/1155)
+- **״ברית המילה״** מקבלת את הפירוש של ״ברית מילה״, וכך כל צירוף עם ה״א הידיעה. [#1154](https://github.com/Hadabadra/madaei-hatanach/issues/1154)
+- **סלה:** הפירוש הראשון הוא של הגמרא (עירובין נד ע״א), ״לעולם, בלי הפסק״. [#248](https://github.com/Hadabadra/KLI-MULON/issues/248)
+- **תוקנה קריסה** כשעוברים לשונית בזמן הניקוד. [#245](https://github.com/Hadabadra/KLI-MULON/issues/245)
+- **עדכונים:** גרסה חדשה יוצאת מיד בגיטהאב, ולחנות היא עולה פעמיים בשבוע. [#1148](https://github.com/Hadabadra/madaei-hatanach/issues/1148)
+
 ## 4.33.0 — 21.12.2026
 - **נרדפות מתוך ספרי המלבי״ם:** 312 קבוצות מיאיר אור ו־549 הפניות מהכרמל, עם מראה מקום לכל אחת. [#240](https://github.com/Hadabadra/KLI-MULON/issues/240)
 - **דחיפות בטופס הדיווח:** אפשר לסמן באג שמפריע לעבודה כ״מיידי״. [#243](https://github.com/Hadabadra/KLI-MULON/pull/243)
