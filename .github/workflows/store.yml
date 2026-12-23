@@ -5,13 +5,8 @@ name: פרסום לחנות אוצריא
 # גרסה שכבר קיימת בחנות לא מתפרסמת שוב (publish: auto). סודות: OTZARIA_USER / OTZARIA_PASSWORD.
 
 on:
-  push:
-    branches: [main]
-    paths: ['manifest.json', '.github/workflows/store.yml']
-  # החנות — פעמיים בשבוע (ראשון ורביעי בערב, שלושה ניסיונות כי החנות לא תמיד עונה); גרסה שכבר בחנות מדולגת.
-  # גיטהאב — מיד, בכל גרסה. שינוי גדול או באג דחוף: ״[חנות]״ בכותרת הקומיט/ה-PR מעלה לחנות מיד, או הרצה ידנית.
-  schedule:
-    - cron: '35 16,18,20 * * 0,3'
+  # 23/12/2026 — לפי הוראת בעלת הפרויקט: לשון הקודש אינו עולה לחנות כלל, עד הודעה חדשה.
+  # ההעלאה בדחיפה ובלוח הזמנים בוטלה, וגם הרצה ידנית נעצרת (if: false). להחזרה: ההיסטוריה של הקובץ.
   workflow_dispatch:
     inputs:
       force:
@@ -28,6 +23,7 @@ concurrency:
 
 jobs:
   publish:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
