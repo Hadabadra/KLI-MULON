@@ -1624,7 +1624,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     /* 4.34.0 (madaei#1155): התאמה לפי ניקוד — קמץ ופתח נחשבים שווים (צורת הפסק וסמיכות), וכשיש פירוש שניקודו מתאים הוא גובר על השאר */
     const vk = t => String(t || "").replace(/[^\u05B0-\u05BB\u05C7]/g, "").replace(/[\u05B7\u05B2\u05C7]/g, "\u05B8").replace(/\u05B1/g, "\u05B6").replace(/\u05BA/g, "\u05B9"), vq = vk(raw && KK.norm(raw) === n ? raw : vs);
     for (const { r, pre } of cands) (r.s || []).forEach(([nk, d, src], i) => {
-      if (!d || d.length > 220 || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d)) return;
+      if (!d || d.length > 220 || /^בתנ"ך \d+ פעמ/.test(d) || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d)) return;
       { const bm = /בערך (\S+)/.exec(src || ""); if (bm && /^(\S+' \+ )?(פועל|שם עצם|שם תואר|נטייה של)/.test(d)) { const br = D.get(bm[1]), bs = br && firstSense(br); if (bs && bs[1]) { d = bs[1]; src = String(bs[2] || "") + " · בערך " + br.title; } } } /* צורה ← פירוש הבסיס */
       const kind = KK.kindOf(src || ""), derived = /^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d);
       if (exact && (kind !== "lex" && !(acr && kind === "acr" && !pre) || derived || /לא אומת/.test(src || ""))) return;
@@ -1646,7 +1646,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     /* 4.35.1: צורת הרבים בלשון חכמים — ״מקיפין״ = ״מקיפים״; ואם אין, הפירוש של היחיד */
     if (!out && !exact && n.length > 4 && /ינ$/.test(n)) for (const w of [n.slice(0, -1) + "מ", n.slice(0, -2)]) { const g = glossSmart(w, "", false, aram); if (g) { out = { ...g, sure: false }; break; } }
     /* 4.36.0: מספר באותיות (תשפ״ז, קנ״ו) שאינו ברשימת ראשי התיבות */
-    if (acr && (!out || !out.sure)) { const v = numOf(n); if (v) out = { title: word, d: "המספר " + v + ", באותיות", more: out ? [out.d] : [], src: "תוספת התוסף", pre: "", sure: true }; }
+    if (acr) { const v = (!out || !out.sure || /^[יכלמנסעצ]/.test(n) && !/^[^,]*(עשר|שלוש|ארבע|חמיש|שיש|שבע|שמונ|תשע|אחד|אחת|שני)/.test(out.d)) && numOf(n); /* נ״א = 51, לא ״נגד אדם״ */ if (v) out = { title: word, d: "המספר " + v + ", באותיות", more: out ? [out.d] : [], src: "תוספת התוסף", pre: "", sure: true }; }
     GLS.set(key, out); return out;
   }
   /* ערך מספרי רק לצורה תקנית: אותיות מן הגדולה לקטנה, בלי כפל (חוץ מת׳), וט״ו / ט״ז */
