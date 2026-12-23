@@ -1598,7 +1598,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     const vq = nkKey(raw), voc = vq.length >= (n.length <= 2 ? 1 : 2); /* 4.35.1: במילה בת שתי אותיות די בתנועה אחת — שֵׁם / שָׁם, רֹב / רַב */
     const pick = (w, pre) => { let L = (COMMON.get(w) || []).filter(x => aram || x[3] !== "a"); if (!L.length) return null;
       if (voc) { const hit = L.filter(x => x[1] && (pre ? vq.endsWith(nkKey(x[1])) : vq === nkKey(x[1]))); L = hit.length ? hit : L.filter(x => !x[1]); if (!L.length) return null; }
-      return { title: /["']/.test(w) ? w : KK.refinal(w), d: L[0][2], more: L.slice(1, 3).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
+      return { title: /["']/.test(w) ? w : KK.refinal(w), d: L[0][2], more: L.slice(1, 6).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
     const whole = pick(n, ""); if (whole) return whole;
     if (COMMON.has(n)) return null;
     const own = D.map.get(n); if (own && (own.s || []).some(x => x[1] && KK.kindOf(x[2] || "") === "lex" && !/^צורת המילה/.test(x[2] || "") && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך|פועל|שם עצם|שם תואר)/.test(x[1]))) return null;
@@ -1649,6 +1649,18 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     if (acr) { const v = (!out || !out.sure || /^[יכלמנסעצ]/.test(n) && !/^[^,]*(עשר|שלוש|ארבע|חמיש|שיש|שבע|שמונ|תשע|אחד|אחת|שני)/.test(out.d)) && numOf(n); /* נ״א = 51, לא ״נגד אדם״ */ if (v) out = { title: word, d: "המספר " + v + ", באותיות", more: out ? [out.d] : [], src: "תוספת התוסף", pre: "", sure: true }; }
     GLS.set(key, out); return out;
   }
+  /* 4.37.0 (madaei#1186, #1187): כל הפירושים האפשריים של מילה, בלי הכרעה — לבחירת הקורא. הסדר: הפירוש שמוצג כברירת מחדל,
+     המילה כמו שהיא (מילים שכיחות ואחריהן המילון), ואחר כך אחרי הורדת אותיות שימוש. כל אפשרות: { w, nk, d, src, pre } */
+  function choices(word, raw, aram) { const n = KK.norm(String(word || "")); if (!n) return [];
+    const out = [], seen = new Set(), key = d => KK.norm(String(d).replace(/\([^)]*\)/g, "").split(/[;.]/)[0]).replace(/[^\u05D0-\u05EA]/g, "");
+    const add = (w, nk, d, src, pre) => { d = String(d || "").trim(); const k = key(d); if (!k || d.length > 220 || seen.has(k) || /^בתנ["״]ך \d+ פעמ/.test(d) || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d) || /^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|תואר|נטייה של|מקור של)/.test(d)) return;
+      seen.add(k); out.push({ w, nk: nk || "", d, src: String(src || "").split(" · ")[0], pre: pre || "" }); };
+    const g = glossSmart(word, raw || word, false, aram); if (g && !/^צורת המילה/.test(g.src || "")) { const c = (COMMON.get(KK.norm(g.title)) || []).find(x => x[2] === g.d); add(g.title, c && c[1], g.d, g.src, g.pre); }
+    const from = (w, pre) => { for (const x of COMMON.get(w) || []) if (aram || x[3] !== "a") add(/["']/.test(w) ? w : KK.refinal(w), x[1], x[2], "תוספת התוסף", pre);
+      const r = D.map.get(w); if (r) for (const [nk, d, src] of r.s || []) if (/^(lex|acr)$/.test(KK.kindOf(src || "")) && !/^צורת המילה/.test(src || "") && (aram || !/ארמי/.test(src || ""))) add(r.title, nk && nk !== r.title ? nk : "", d, src, pre); };
+    from(n, "");
+    if (!COMMON.has(n)) for (const k of [1, 2, 3]) { const p = n.slice(0, k), w = n.slice(k); if (w.length < 2 || !PRE_RE.test(p) || p.includes("ד") && !aram) continue; from(w, p); }
+    const good = out.filter(x => !/ספר השרשים/.test(x.src)); return (good.length ? good : out).slice(0, 12); }
   /* ערך מספרי רק לצורה תקנית: אותיות מן הגדולה לקטנה, בלי כפל (חוץ מת׳), וט״ו / ט״ז */
   function numOf(n) { const t = n.replace(/["']/g, ""), V = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80, צ: 90, ק: 100, ר: 200, ש: 300, ת: 400 };
     if (!/^ת{0,2}[קרש]?(?:[יכלמנסעפצ]?[א-ט]?|ט[וז])$/.test(t) || t.length < 2 || /י[הו]$/.test(t)) return 0;
@@ -1708,6 +1720,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     ready: () => !!LOADED,
     version: () => window.KK_VERSION || "", card: cardData, suggest,
     gloss(word, raw, exact, aram) { return glossSmart(word, raw, exact, aram); },
+    choices(word, raw, aram) { return choices(word, raw, aram); },
     go(word, raw) { go(word, null, raw || ""); },
     page(m) { const b = document.querySelector(`#modes [data-m="${m}"]`); if (b) b.click(); },
     full(on) { document.documentElement.classList.toggle("kli-full", !!on); }
