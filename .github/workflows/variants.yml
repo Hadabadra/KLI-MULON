@@ -1,0 +1,63 @@
+name: גרסאות לבדיקה ו״קונקורדנציה״
+# שלוש גרסאות של לשון הקודש לבדיקה (גיטהאב בלבד, מסומנות pre-release — אינן ״הגרסה האחרונה״ שעינים למקרא אורז),
+# והתוסף ״קונקורדנציה״ (רק מילים מן התנ״ך) — גיטהאב, ולחנות. הבנייה: tools/build-variant.js
+on:
+  push:
+    branches: [main]
+    paths: ['tools/build-variant.js', 'tools/library-words.txt.gz', '.github/workflows/variants.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: variants
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: אין תוכן שאינו ראוי
+        run: python3 tools/clean-unsuitable.py --check
+      - name: בנייה
+        run: for v in filter nowikt library concordance; do node tools/build-variant.js $v /tmp/v/$v; done
+      - name: שחרור בגיטהאב
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          rel() { # תיקייה, תג, קובץ, כותרת, תיאור, דגל
+            (cd "/tmp/v/$1" && zip -qrD "/tmp/v/$3" manifest.json index.html background.html css js data icon shared)
+            if gh release view "$2" >/dev/null 2>&1; then gh release upload "$2" "/tmp/v/$3" --clobber
+            else gh release create "$2" "/tmp/v/$3" --title "$4" --notes "$5" --target "$GITHUB_SHA" $6; fi
+          }
+          rel filter      test-a leshon-hakodesh-a.otzplugin "לשון הקודש א — מסונן (לבדיקה)" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים. לבדיקה בלבד, לא בחנות." --prerelease
+          rel nowikt      test-b leshon-hakodesh-b.otzplugin "לשון הקודש ב — בלי ויקימילון (לבדיקה)" "כמו גרסה א, ובלי שום פירוש או רשימה מוויקימילון. לבדיקה בלבד, לא בחנות." --prerelease
+          rel library     test-c leshon-hakodesh-c.otzplugin "לשון הקודש ג — מילות הספרייה (לבדיקה)" "כמו גרסה א, ורק מילים שמופיעות בספרי ספריית אוצריא. לבדיקה בלבד, לא בחנות." --prerelease
+          rel concordance concordance konkordantzia.otzplugin "קונקורדנציה 1.0.0" "תוסף חדש: קונקורדנציה לתנ״ך. רק מילים מן התנ״ך, לפי מילה ולפי שורש." --latest=false
+      - name: קונקורדנציה — חנות
+        id: pub
+        continue-on-error: true
+        timeout-minutes: 6
+        uses: Otzaria/otzaria-plugin-validator@v1
+        with:
+          path: /tmp/v/concordance
+          otzaria-user: ${{ secrets.OTZARIA_USER }}
+          otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          publish: 'auto'
+          screenshots: 'store-screenshots/concordance-01.png,store-screenshots/concordance-02.png'
+          reports-consent: 'true'
+      - name: המתנה לפני ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
+        run: sleep 90
+      - name: קונקורדנציה — חנות, ניסיון חוזר
+        if: steps.pub.outcome == 'failure'
+        timeout-minutes: 6
+        uses: Otzaria/otzaria-plugin-validator@v1
+        with:
+          path: /tmp/v/concordance
+          otzaria-user: ${{ secrets.OTZARIA_USER }}
+          otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
+          publish: 'auto'
+          screenshots: 'store-screenshots/concordance-01.png,store-screenshots/concordance-02.png'
+          reports-consent: 'true'

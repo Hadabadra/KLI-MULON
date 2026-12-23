@@ -184,3 +184,8 @@
 - הרשימה: `tools/unsuitable.txt` (לא נארזת בתוסף). המחיקה: `python3 tools/clean-unsuitable.py` — לפי תחילת מילה, לפי ערך הבסיס עם כל הנטיות, ולפי תוכן הפירוש.
 - `--check` רץ ב-release.yml וב-store.yml ועוצר את הגרסה אם נשאר משהו; ב-wordlists.yml הניקוי רץ אחרי כל שאיבה.
 - הסינון לפי רשימה אינו מבטיח שלא נשאר דבר. מילה חדשה שמתגלה: מוסיפים שורה ומריצים את הסקריפט.
+
+## גרסאות וקונקורדנציה (23/12/2026)
+- לשון הקודש **אינו עולה לחנות** (store.yml: `if: false`), ובעינים למקרא הכניסה אליו חסומה (`window.MHKliPaused` ב-shell/core.js, מ-7.26.1).
+- `node tools/build-variant.js <filter|nowikt|library|concordance> <תיקייה>` בונה ארבע גרסאות מאותו קוד; `.github/workflows/variants.yml` משחרר אותן: test-a, test-b, test-c (pre-release) ו-concordance. רק ״קונקורדנציה״ (מזהה hadabadra-concordance) עולה לחנות.
+- `tools/library-words.txt.gz`: מילות המאגר שנמצאו ב-2,955 ספרי ספריית אוצריא (Otzaria/otzaria-library, התיקיות שב-BOOK_ROOTS), גם אחרי הסרת עד שתי אותיות שימוש. ״קונקורדנציה״: רק צורות מ-data/forms.js; פירושים מהרד״ק ומטבלת המילים השכיחות בלבד.
