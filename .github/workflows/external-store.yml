@@ -50,6 +50,7 @@ jobs:
             shots: ext/docs/screens/home.png,ext/docs/screens/hesbon.png,ext/docs/screens/ol.png,ext/docs/screens/sedarim.png,ext/docs/screens/plan.png
             desc: ext/docs/store-description.txt
             img: 'true'
+            pic: ext/docs/store-icon.png # התמונה בחנות בלבד; בתוך אוצריא נשאר ה-icon שב-manifest
             upd: 'true' # גם בעדכון גרסה: להחליף בחנות את התיאור ואת צילומי המסך
           - name: כיוון תפילה
             repo: Hadabadra/Prayer-pointA
@@ -96,6 +97,7 @@ jobs:
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
           description-file: ${{ matrix.desc || '' }}
+          image: ${{ matrix.pic || '' }}
           update-image: ${{ matrix.img || 'false' }}
           update-screenshots: ${{ matrix.upd || 'false' }}
           update-description: ${{ matrix.upd || 'false' }}
@@ -116,6 +118,7 @@ jobs:
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
           description-file: ${{ matrix.desc || '' }}
+          image: ${{ matrix.pic || '' }}
           update-image: ${{ matrix.img || 'false' }}
           update-screenshots: ${{ matrix.upd || 'false' }}
           update-description: ${{ matrix.upd || 'false' }}
