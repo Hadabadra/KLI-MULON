@@ -1,5 +1,10 @@
 # יומן שינויים — לשון הקודש (לשעבר קונקורדנציה / מילון כליקודש)
 
+## 4.35.0 — 23.12.2026
+- **מילים שכיחות מקבלות את הפירוש הפשוט:** טבלה חדשה של כ־1,200 צורות מן המקרא, המשנה והתלמוד. ״אבל״ הוא ״אולם״ ולא רק אבלות, ״משום״ הוא ״בגלל״, וגם ״אומר״, ״צריך״ ו״מבוי״ קיבלו פירוש. בשבע מסכתות משנה ירד מספר המילים בלי פירוש ודאי בחצי. [#1170](https://github.com/Hadabadra/madaei-hatanach/issues/1170)
+- **תוקנו פירושים שגויים:** גבוה, הפתח, במשכן וקבעת (״קבעת עתים לתורה״), ונוסף פירוש ל״אמלתרא״. [#1167](https://github.com/Hadabadra/madaei-hatanach/issues/1167) [#1168](https://github.com/Hadabadra/madaei-hatanach/issues/1168) [#1169](https://github.com/Hadabadra/madaei-hatanach/issues/1169) [#1173](https://github.com/Hadabadra/madaei-hatanach/issues/1173) [#1174](https://github.com/Hadabadra/madaei-hatanach/issues/1174)
+- **זיהוי מדויק:** פירוש שהגיע דרך שתי מילים אחרות אינו מוצג עוד כוודאי.
+
 ## 4.34.0 — 22.12.2026
 - **הפירוש נבחר לפי הניקוד:** חָרֵב הוא ״הרוס״, חֶרֶב הוא כלי נשק וחֹרֶב הוא יובש. נוספו פירושים מנוקדים ל־30 מילים שוות כתיב, ובהן שְׁתַּיִם, סַפָּר, אָשֵׁר ולָשֶׁבֶת. [#1150](https://github.com/Hadabadra/madaei-hatanach/issues/1150) [#1151](https://github.com/Hadabadra/madaei-hatanach/issues/1151) [#1155](https://github.com/Hadabadra/madaei-hatanach/issues/1155)
 - **מילה בנטייה:** מוצג הפירוש של מילת הבסיס, ולא רק הניתוח הדקדוקי. [#1155](https://github.com/Hadabadra/madaei-hatanach/issues/1155)

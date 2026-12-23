@@ -28,5 +28,10 @@ if (!r.sdou) fail.push('סדו"ע: תיקון FIX_DEF (#227) לא חל');
 if (!r.dict) fail.push('דיקטטורה: הפירוש הקצר לא היה מוצג');
 if (r.hidden.length) fail.push(r.hidden.length + ' מילים עם פירוש קצר מוסתר (שורות ריקות): ' + r.hidden.slice(0, 10).join(', '));
 console.log(`פירושים לועזיים: ${r.words} — מוצג פירוש קצר ${r.shown}, יש פירוש מלא ${r.own}, מוסתרים ${r.hidden.length}`);
+/* 4.35.0 (madaei#1167–#1174): טבלת המילים השכיחות — מסונכרנת עם המקור, והמילים שדווחו נמצאות בה */
+{ const w = { window: {} }; vm.runInNewContext(fs.readFileSync('data/common.js', 'utf8'), w); const C = w.window.KK_COMMON, js = new Set(C.map(x => x.join('|')));
+  const txt = fs.readFileSync('tools/common-words.txt', 'utf8').split('\n').filter(l => l.trim() && l[0] !== '#'), miss = txt.filter(l => !js.has(l));
+  if (miss.length || js.size !== new Set(txt).size) fail.push('data/common.js אינו מעודכן — להריץ python3 tools/build_common.py');
+  for (const x of ['גבוה', 'פתח', 'משכן', 'קבעת', 'אמלתרא', 'מבוי']) if (!C.some(r => r[0] === x)) fail.push('חסר בטבלת המילים השכיחות: ' + x); }
 if (fail.length) { console.error('::error::' + fail.join(' | ')); process.exit(1); }
 console.log('בדיקת #116 עברה');

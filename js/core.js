@@ -194,7 +194,9 @@
       /* 4.17.0 (#180): ערכי ״אנצ׳ תורנית״ (מבחר תורני מהמכלול) — כמילים וצירופים: ״ערך באנצ׳ תורנית — <תחום>״, עם כפתור לערך.
          גם צירופים מקובלים (״אהבת ישראל״, ״לחם הפנים״) — מזוהים כשמסמנים אותם. tools/build_hamichlol.py */
       for (const [t, path, id] of (window.HAMICHLOL_WORDS || [])) { if (BLOCK_ENC.test(t + " " + path)) continue; const n = norm(t); if (!n) continue; const x = ['', 'ערך באנצ׳ תורנית' + (path ? ' — ' + path : ''), 'אנצ׳ תורנית (מבחר מהמכלול)']; const e = this.map.get(n); if (e) { if (!e.hm) e.hm = id; /* 4.22.0 (#196): למילה שיש לה פירוש — רק כפתור לערך, לא ״פירוש״ נוסף */ } else { this.map.set(n, { title: t, n, s: [x], l: [], hm: id }); this.keys.push(n); } }
-      for (const [t, nk, d, src] of ADD_DEF) { const n = norm(t), e = this.map.get(n); if (e) e.s.unshift([nk, d, src]); else { this.map.set(n, { title: t, n, s: [[nk, d, src]], l: [] }); this.keys.push(n); } }
+      /* 4.35.0 (madaei#1167): ערכים מטבלת המילים השכיחות (tools/common-words.txt, סימון +) — לפני הפירושים הקיימים */
+      const COM = (typeof window !== 'undefined' && window.KK_COMMON || []).filter(x => x[3] === '+').map(x => [x[0], x[1], x[2], 'תוספת התוסף']).reverse();
+      for (const [t, nk, d, src] of ADD_DEF.concat(COM)) { const n = norm(t), e = this.map.get(n); if (e) e.s.unshift([nk, d, src]); else { this.map.set(n, { title: t, n, s: [[nk, d, src]], l: [] }); this.keys.push(n); } }
       for (const [t, v] of Object.entries(data)) if (v.s.some(x => x[2] === 'ספר השרשים לרד"ק')) this.radak.add(unfinal(norm(t)).replace(/[^\u05D0-\u05EA]/g, ''));
       for (const r of SUPP) this.radak.add(unfinal(r));
       this.keys.sort();
