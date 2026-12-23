@@ -10,7 +10,8 @@
   const ls = { get(k, d) { try { const v = localStorage.getItem("kk.rd." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("kk.rd." + k, JSON.stringify(v)); } catch (e) { } } };
   const call = async (m, p) => { const r = await I.call(m, p); if (r && typeof r === "object" && "success" in r) { if (!r.success) throw new Error(r.error || "שגיאה"); return r.data; } return r; };
-  const TOK = /[\u05D0-\u05EA][\u0591-\u05BD\u05BF-\u05C7\u05D0-\u05EA]*/g, PTS = /[\u0591-\u05C7]/g;
+  /* 4.36.0: ראשי תיבות הם מילה אחת — גרשיים לפני האות האחרונה (רמב״ם), וגרש בסוף (וכו׳) */
+  const TOK = /[\u05D0-\u05EA][\u0591-\u05BD\u05BF-\u05C7\u05D0-\u05EA]*(?:(?:["\u05F4\u201C\u201D]|''|\u05F3\u05F3)[\u05D0-\u05EA][\u0591-\u05BD\u05BF-\u05C7]*(?![\u0591-\u05C7\u05D0-\u05EA])|['\u05F3\u2019](?![\u05D0-\u05EA'\u05F3]))?/g, PTS = /[\u0591-\u05C7]/g;
   const STOP = new Set("של את על אל כי אשר לא הוא היא הם הן גם אם או עם כל זה זו זאת אין יש מה מי לו לה בו בה כן אלא רק עד אף כך כמו".split(" "));
   let cur = null, tree = null, libPath = [], view = "lib", aram = false;
 

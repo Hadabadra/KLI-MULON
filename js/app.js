@@ -1598,7 +1598,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     const vq = nkKey(raw), voc = vq.length >= (n.length <= 2 ? 1 : 2); /* 4.35.1: במילה בת שתי אותיות די בתנועה אחת — שֵׁם / שָׁם, רֹב / רַב */
     const pick = (w, pre) => { let L = (COMMON.get(w) || []).filter(x => aram || x[3] !== "a"); if (!L.length) return null;
       if (voc) { const hit = L.filter(x => x[1] && (pre ? vq.endsWith(nkKey(x[1])) : vq === nkKey(x[1]))); L = hit.length ? hit : L.filter(x => !x[1]); if (!L.length) return null; }
-      return { title: KK.refinal(w), d: L[0][2], more: L.slice(1, 3).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
+      return { title: /["']/.test(w) ? w : KK.refinal(w), d: L[0][2], more: L.slice(1, 3).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
     const whole = pick(n, ""); if (whole) return whole;
     if (COMMON.has(n)) return null;
     const own = D.map.get(n); if (own && (own.s || []).some(x => x[1] && KK.kindOf(x[2] || "") === "lex" && !/^צורת המילה/.test(x[2] || "") && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך|פועל|שם עצם|שם תואר)/.test(x[1]))) return null;
@@ -1618,6 +1618,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) || aramCtx && p === "ד" : /^[וש][הבלמכ]$/.test(p) || aramCtx && /^(וד|ד[בלמכ])$/.test(p))) continue; add(n.slice(k), p); }
     /* 4.31.0 (#236): ״ביאת״ = נסמך של ״ביאה״, לא ב׳ + ״יאת״. רק כשלמילה עצמה אין פירוש, ולמילה בה״א יש */
     if (n.length >= 4 && /ת$/.test(n) && !(D.map.has(n) && firstSense(D.map.get(n)))) { const b = D.map.get(n.slice(0, -1) + "ה"); if (b && firstSense(b)) { for (let i = cands.length - 1; i >= 0; i--) if (cands[i].pre === "" || cands[i].r.n.length < n.length) cands.splice(i, 1); cands.push({ r: D.get(b.n) || b, pre: "" }); } }
+    const acr = /["']/.test(n); /* 4.36.0: מילה עם גרשיים היא ראשי תיבות — פתרון ראשי התיבות הוא הפירוש שלה, ולא ״אולי״ */
     const wholeHas = cands.length && cands[0].pre === "" && (cands[0].r.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה)/.test(x[1]));
     let best = null;
     /* 4.34.0 (madaei#1155): התאמה לפי ניקוד — קמץ ופתח נחשבים שווים (צורת הפסק וסמיכות), וכשיש פירוש שניקודו מתאים הוא גובר על השאר */
@@ -1626,9 +1627,9 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       if (!d || d.length > 220 || /^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך)/.test(d)) return;
       { const bm = /בערך (\S+)/.exec(src || ""); if (bm && /^(\S+' \+ )?(פועל|שם עצם|שם תואר|נטייה של)/.test(d)) { const br = D.get(bm[1]), bs = br && firstSense(br); if (bs && bs[1]) { d = bs[1]; src = String(bs[2] || "") + " · בערך " + br.title; } } } /* צורה ← פירוש הבסיס */
       const kind = KK.kindOf(src || ""), derived = /^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d);
-      if (exact && (kind !== "lex" || derived || /לא אומת/.test(src || ""))) return;
+      if (exact && (kind !== "lex" && !(acr && kind === "acr" && !pre) || derived || /לא אומת/.test(src || ""))) return;
       const S = String(src || ""), ar = /ארמי/.test(S), hops = r.virtual ? (S.match(/· בערך /g) || []).length : 0; if (exact && hops > 1) return; /* 4.35.0: ״במשכן״ ← משך ← משה — פירוש של פירוש אינו ודאי */
-      let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: -1.5 }[kind] - (pre ? 0.35 * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
+      let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: acr ? 2.2 : -1.5 }[kind] - (pre ? (acr ? 1.5 : 0.35) * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
         + (/^מילון עברי/.test(S) ? 0.7 : 0) + (/^תוספת התוסף/.test(S) ? 0.8 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0) - (hops > 1 ? 1.6 : 0);
       if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); const nq = vk(nk);
         if (nq.length >= 2 && (vq === nq || pre && vq.endsWith(nq))) sc += /^תוספת התוסף/.test(S) ? 4 : 2.5; else if (nv && nq.length >= 2 && vq.endsWith(nq.slice(-3))) sc += 1; else sc -= /^תוספת התוסף/.test(S) ? 2.5 : 0.6; }
@@ -1644,8 +1645,14 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       if (bs || m2 && m2.d) out = { ...out, d: String(bs ? bs[1] : m2.d), more: [out.d, ...out.more].slice(0, 2), src: String((bs ? bs[2] : m2.src) || "").split(" · ")[0] + " · בערך " + br.title }; } }
     /* 4.35.1: צורת הרבים בלשון חכמים — ״מקיפין״ = ״מקיפים״; ואם אין, הפירוש של היחיד */
     if (!out && !exact && n.length > 4 && /ינ$/.test(n)) for (const w of [n.slice(0, -1) + "מ", n.slice(0, -2)]) { const g = glossSmart(w, "", false, aram); if (g) { out = { ...g, sure: false }; break; } }
+    /* 4.36.0: מספר באותיות (תשפ״ז, קנ״ו) שאינו ברשימת ראשי התיבות */
+    if (acr && (!out || !out.sure)) { const v = numOf(n); if (v) out = { title: word, d: "המספר " + v + ", באותיות", more: out ? [out.d] : [], src: "תוספת התוסף", pre: "", sure: true }; }
     GLS.set(key, out); return out;
   }
+  /* ערך מספרי רק לצורה תקנית: אותיות מן הגדולה לקטנה, בלי כפל (חוץ מת׳), וט״ו / ט״ז */
+  function numOf(n) { const t = n.replace(/["']/g, ""), V = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80, צ: 90, ק: 100, ר: 200, ש: 300, ת: 400 };
+    if (!/^ת{0,2}[קרש]?(?:[יכלמנסעפצ]?[א-ט]?|ט[וז])$/.test(t) || t.length < 2 || /י[הו]$/.test(t)) return 0;
+    return [...t].reduce((a, c) => a + V[c], 0); }
   /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
   const GL = new Map();
   /* 4.30.0 (madaei#1123): כרטיס מילה כנתונים (בלי HTML) — התוסף המארח מציג אותו בעיצוב שלו */
