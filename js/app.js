@@ -1587,12 +1587,32 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   /* 4.27.0 (#222): מנוע זיהוי משותף למצב הקריאה (כאן ובעינים למקרא) — המילה כמו שהיא, ואחרי הורדת אותיות שימוש (ו/ה/ב/ל/מ/כ/ש);
      ציון לכל פירוש: מילון רגיל עדיף, ניקוד תואם (כשהטקסט מנוקד) מכריע, ערך אנציקלופדי/שם פרשה/ר״ת — בסוף.
      exact=true (״זיהוי מדויק״): רק פירוש מילוני ודאי — לא גזירה (״נטייה של״), לא מושג אנציקלופדי, לא ר״ת. */
+  /* 4.35.0 (madaei#1167–#1170, #1173, #1174): מילים שכיחות — הפירוש הפשוט מ-tools/common-words.txt קודם לכל המילונים, שבהם מילה כמו
+     ״אבל״, ״מן״ או ״משום״ קיבלה פירוש של מילה אחרת באותו כתיב. מנוקד: השורה שניקודה מתאים, ואם אין — שורה בלי ניקוד; לא מנוקד: הראשונה.
+     אותיות שימוש מורידים רק כשלמילה השלמה אין ערך משלה במילון. */
+  const COMMON = new Map(); for (const x of window.KK_COMMON || []) { const k = KK.norm(x[0]); (COMMON.get(k) || COMMON.set(k, []).get(k)).push(x); }
+  const nkKey = t => String(t || "").replace(/[^\u05B0-\u05BB\u05C7]/g, "").replace(/[\u05B7\u05B2\u05C7]/g, "\u05B8").replace(/\u05B1/g, "\u05B6").replace(/\u05BA/g, "\u05B9");
+  const PRE_RE = /^(?:[ושד]?(?:כש|[הבלמכ])|וש|[ושד])$/;
+  const NOT_PRE = /^(?:ו[\u05B0-\u05C2]*)?(?:מ\u05BC?[\u05B0\u05B7\u05BB]|ש[\u05C1\u05C2\u05BC]*[\u05B0\u05B4\u05B5\u05BB]|ש\u05C2)/; /* מְמַלֵּא, מַאֲכָל — המ״ם מן המילה עצמה (מ״ם השימוש בחיריק או בצירי) */
+  function commonGloss(n, raw, aram) {
+    const vq = nkKey(raw), voc = vq.length >= 2;
+    const pick = (w, pre) => { let L = (COMMON.get(w) || []).filter(x => aram || x[3] !== "a"); if (!L.length) return null;
+      if (voc) { const hit = L.filter(x => x[1] && (pre ? vq.endsWith(nkKey(x[1])) : vq === nkKey(x[1]))); L = hit.length ? hit : L.filter(x => !x[1]); if (!L.length) return null; }
+      return { title: KK.refinal(w), d: L[0][2], more: L.slice(1, 3).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
+    const whole = pick(n, ""); if (whole) return whole;
+    if (COMMON.has(n)) return null;
+    const own = D.map.get(n); if (own && (own.s || []).some(x => x[1] && KK.kindOf(x[2] || "") === "lex" && !/^צורת המילה/.test(x[2] || "") && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך|פועל|שם עצם|שם תואר)/.test(x[1]))) return null;
+    const notPre = voc && NOT_PRE.test(String(raw).replace(/[\u0591-\u05AF\u05BD]/g, ""));
+    for (const k of [1, 2, 3]) { const p = n.slice(0, k); if (notPre && !/^ו$/.test(p)) continue; const w = n.slice(k); if (w.length < (/[ושד]$/.test(p) ? 2 : 3)) break; if (!PRE_RE.test(p) || p.includes("ד") && !aram) continue; const g = pick(w, p); if (g) return g; }
+    return null;
+  }
   const GLS = new Map();
   let aramCtx = false; /* ספר בארמית (תלמוד, תרגום, זוהר) — הפירוש הארמי מועדף */
   function glossSmart(word, raw, exact, aram) { if (aram != null) aramCtx = !!aram;
     const n = KK.norm(String(word || "")); if (!n || n.length < 2) return null;
     const vs = String(raw || "").replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""), key = n + "|" + vs + "|" + (exact ? 1 : 0) + (aramCtx ? "a" : "");
     if (GLS.has(key)) return GLS.get(key);
+    { const c = commonGloss(n, raw, aramCtx); if (c) { GLS.set(key, c); return c; } }
     const cands = []; const add = (w, pre) => { if (w.length < 2) return; let r = null; try { r = D.get(w); } catch (e) { } if (r && !cands.some(c => c.r === r)) cands.push({ r, pre }); };
     add(n, ""); if (n.includes(" ")) add(n.replace(/ ה(?=[א-ת]{2})/g, " "), ""); /* 4.34.0 (madaei#1154): ״ברית המילה״ ← ״ברית מילה״ */
     for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
@@ -1607,9 +1627,9 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       { const bm = /בערך (\S+)/.exec(src || ""); if (bm && /^(\S+' \+ )?(פועל|שם עצם|שם תואר|נטייה של)/.test(d)) { const br = D.get(bm[1]), bs = br && firstSense(br); if (bs && bs[1]) { d = bs[1]; src = String(bs[2] || "") + " · בערך " + br.title; } } } /* צורה ← פירוש הבסיס */
       const kind = KK.kindOf(src || ""), derived = /^(\S+' \+ )?(פועל|שם עצם|שם תואר|שם פרטי|מילת|תואר|כינוי|נטייה של)/.test(d);
       if (exact && (kind !== "lex" || derived || /לא אומת/.test(src || ""))) return;
-      const S = String(src || ""), ar = /ארמי/.test(S);
+      const S = String(src || ""), ar = /ארמי/.test(S), hops = r.virtual ? (S.match(/· בערך /g) || []).length : 0; if (exact && hops > 1) return; /* 4.35.0: ״במשכן״ ← משך ← משה — פירוש של פירוש אינו ודאי */
       let sc = { lex: 2, laaz: 0.6, enc: -0.6, acr: -1.5 }[kind] - (pre ? 0.35 * pre.length : 0) - (derived ? 1.2 : 0) - (/^(פרשת |הספר ה)/.test(d) ? 2.5 : 0) - (pre && wholeHas ? 0.9 : 0) - (/לא אומת/.test(S) ? 0.4 : 0) - i * 0.03
-        + (/^מילון עברי/.test(S) ? 0.7 : 0) + (/^תוספת התוסף/.test(S) ? 0.8 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0);
+        + (/^מילון עברי/.test(S) ? 0.7 : 0) + (/^תוספת התוסף/.test(S) ? 0.8 : 0) + (ar ? (aramCtx ? 0.8 : -0.9) : 0) - (/ספר השרשים/.test(S) ? 0.8 : 0) - (/^צורת המילה/.test(S) ? 0.5 : 0) - (hops > 1 ? 1.6 : 0);
       if (vs.length >= 2 && nk) { const nv = nk.replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""); const nq = vk(nk);
         if (nq.length >= 2 && (vq === nq || pre && vq.endsWith(nq))) sc += /^תוספת התוסף/.test(S) ? 4 : 2.5; else if (nv && nq.length >= 2 && vq.endsWith(nq.slice(-3))) sc += 1; else sc -= /^תוספת התוסף/.test(S) ? 2.5 : 0.6; }
       if (!best || sc > best.sc) best = { sc, r, i, d, src, pre };
