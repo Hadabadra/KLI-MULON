@@ -915,7 +915,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   }
   /* 2.5.3: לשונית "לועזיות" — מילים לועזיות שנכנסו לעברית ושפת המקור (data/loaz.js, מקטגוריות המקור בוויקימילון; tools/fetch_wordlists.py loaz) */
   let LZ = { lang: "", shown: 120, let: "", def: "" };
-  const LZ_BLOCK = new Set("אורגזמה אינטרסקס ארוטיקה אנטיכריסטוס גיידאר דיסקו דיסקוטק הומו הומוארוטיקה הומופוב הומופוביה טרנסקסואל יוגה מריחואנה מסגד פאנסקסואליות פורנוגרפיה פורני רוקנ'רול סרוגייט".split(" ")); /* מילים שאינן ראויות לתוסף — מוסתרות */
+  const LZ_BLOCK = new Set("אנטיכריסטוס דיסקו דיסקוטק יוגה מריחואנה מסגד פורני רוקנ'רול".split(" ")); /* מילים שאינן ראויות לתוסף — מוסתרות */
   function showLoaz(more) { /* 2.6.0: באותו עיצוב של "כל המילים" — אריחים, סרגל סינון (אות/שפה/פירוש), פירוש קצר בכל אריח */
     mode = "loaz"; tabs(); cur = null; const DEF = window.KK_LOAZDEF || {}, q = KK.norm($("#q").value || "");
     const all = Object.entries(window.KK_LOAZ || {}).filter(([w]) => !LZ_BLOCK.has(w)), gl = w => { const r = D.get(KK.norm(w)); return r && (r.s[0] || [])[1] || DEF[w] || ""; };
