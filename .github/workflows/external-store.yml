@@ -42,12 +42,14 @@ jobs:
             repo: Hadabadra/Prayer-pointA
             ref: ברכת-המזון
             dir: src
+            img: 'true' # גם בעדכון גרסה: הסמל שב-manifest מחליף את התמונה בחנות
           - name: אברך
             repo: Hadabadra/Prayer-pointA
             ref: כולל
             dir: src
             shots: ext/docs/screens/home.png,ext/docs/screens/hesbon.png,ext/docs/screens/ol.png,ext/docs/screens/sedarim.png,ext/docs/screens/plan.png
             desc: ext/docs/store-description.txt
+            img: 'true'
             upd: 'true' # גם בעדכון גרסה: להחליף בחנות את התיאור ואת צילומי המסך
           - name: כיוון תפילה
             repo: Hadabadra/Prayer-pointA
@@ -94,6 +96,7 @@ jobs:
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
           description-file: ${{ matrix.desc || '' }}
+          update-image: ${{ matrix.img || 'false' }}
           update-screenshots: ${{ matrix.upd || 'false' }}
           update-description: ${{ matrix.upd || 'false' }}
       # התחברות לחנות נכשלת לפעמים כשכמה פרסומים רצים יחד ("fetch failed" / "session ריק") — ניסיון חוזר אחד אחרי המתנה
@@ -113,5 +116,6 @@ jobs:
           reports-consent: 'true'
           screenshots: ${{ matrix.shots || '' }}
           description-file: ${{ matrix.desc || '' }}
+          update-image: ${{ matrix.img || 'false' }}
           update-screenshots: ${{ matrix.upd || 'false' }}
           update-description: ${{ matrix.upd || 'false' }}
