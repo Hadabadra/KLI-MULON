@@ -1595,7 +1595,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   const PRE_RE = /^(?:[ושד]?(?:כש|[הבלמכ])|וש|[ושד])$/;
   const NOT_PRE = /^(?:ו[\u05B0-\u05C2]*)?(?:מ\u05BC?[\u05B0\u05B7\u05BB]|ש[\u05C1\u05C2\u05BC]*[\u05B0\u05B4\u05B5\u05BB]|ש\u05C2)/; /* מְמַלֵּא, מַאֲכָל — המ״ם מן המילה עצמה (מ״ם השימוש בחיריק או בצירי) */
   function commonGloss(n, raw, aram) {
-    const vq = nkKey(raw), voc = vq.length >= 2;
+    const vq = nkKey(raw), voc = vq.length >= (n.length <= 2 ? 1 : 2); /* 4.35.1: במילה בת שתי אותיות די בתנועה אחת — שֵׁם / שָׁם, רֹב / רַב */
     const pick = (w, pre) => { let L = (COMMON.get(w) || []).filter(x => aram || x[3] !== "a"); if (!L.length) return null;
       if (voc) { const hit = L.filter(x => x[1] && (pre ? vq.endsWith(nkKey(x[1])) : vq === nkKey(x[1]))); L = hit.length ? hit : L.filter(x => !x[1]); if (!L.length) return null; }
       return { title: KK.refinal(w), d: L[0][2], more: L.slice(1, 3).map(x => x[2]), src: "תוספת התוסף", pre, sure: !/^(שם (אדם|חכם)|רב[יאה]?,? |רבן גמ|רבינא|אביי|(שמאי|הלל) הזקן)/.test(L[0][2]) /* שם אדם — לא גובר על הזיהוי של עינים למקרא */ }; };
@@ -1609,13 +1609,13 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   const GLS = new Map();
   let aramCtx = false; /* ספר בארמית (תלמוד, תרגום, זוהר) — הפירוש הארמי מועדף */
   function glossSmart(word, raw, exact, aram) { if (aram != null) aramCtx = !!aram;
-    const n = KK.norm(String(word || "")); if (!n || n.length < 2) return null;
+    const n = KK.norm(String(word || "")); if (!n || n.length < 2 && !COMMON.has(n)) return null;
     const vs = String(raw || "").replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05C7]/g, ""), key = n + "|" + vs + "|" + (exact ? 1 : 0) + (aramCtx ? "a" : "");
     if (GLS.has(key)) return GLS.get(key);
     { const c = commonGloss(n, raw, aramCtx); if (c) { GLS.set(key, c); return c; } }
     const cands = []; const add = (w, pre) => { if (w.length < 2) return; let r = null; try { r = D.get(w); } catch (e) { } if (r && !cands.some(c => c.r === r)) cands.push({ r, pre }); };
     add(n, ""); if (n.includes(" ")) add(n.replace(/ ה(?=[א-ת]{2})/g, " "), ""); /* 4.34.0 (madaei#1154): ״ברית המילה״ ← ״ברית מילה״ */
-    for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) : /^[וש][הבלמכ]$/.test(p))) continue; add(n.slice(k), p); }
+    for (const k of [1, 2]) { const p = n.slice(0, k); if (n.length - k < 3 || !(k === 1 ? /^[והבלמכש]$/.test(p) || aramCtx && p === "ד" : /^[וש][הבלמכ]$/.test(p) || aramCtx && /^(וד|ד[בלמכ])$/.test(p))) continue; add(n.slice(k), p); }
     /* 4.31.0 (#236): ״ביאת״ = נסמך של ״ביאה״, לא ב׳ + ״יאת״. רק כשלמילה עצמה אין פירוש, ולמילה בה״א יש */
     if (n.length >= 4 && /ת$/.test(n) && !(D.map.has(n) && firstSense(D.map.get(n)))) { const b = D.map.get(n.slice(0, -1) + "ה"); if (b && firstSense(b)) { for (let i = cands.length - 1; i >= 0; i--) if (cands[i].pre === "" || cands[i].r.n.length < n.length) cands.splice(i, 1); cands.push({ r: D.get(b.n) || b, pre: "" }); } }
     const wholeHas = cands.length && cands[0].pre === "" && (cands[0].r.s || []).some(x => x[1] && !/^(ניתוחים אפשריים|מילה שאינה)/.test(x[1]));
@@ -1642,6 +1642,8 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     /* 4.34.0 (madaei#1155): נטייה של מילה שיש לה פירוש — מוצג הפירוש של מילת הבסיס, ולא רק הניתוח */
     { const bm = out && /^(?:פועל|שם עצם|שם תואר|תואר|מקור)[^]*?נטייה של ["״«]([^"״»]+)["״»]/.exec(out.d); if (bm && !exact) { const br = D.get(KK.norm(bm[1])), bs = br && (br.s || []).find(x => x[1] && x[1].length < 200 && !/^(ניתוחים אפשריים|מילה שאינה|מונח מרשימת|ערך באנצ׳|אין לה ערך|פועל|שם עצם|שם תואר|תואר|בתנ"ך)/.test(x[1])), m2 = bs ? null : br && minDef(br);
       if (bs || m2 && m2.d) out = { ...out, d: String(bs ? bs[1] : m2.d), more: [out.d, ...out.more].slice(0, 2), src: String((bs ? bs[2] : m2.src) || "").split(" · ")[0] + " · בערך " + br.title }; } }
+    /* 4.35.1: צורת הרבים בלשון חכמים — ״מקיפין״ = ״מקיפים״; ואם אין, הפירוש של היחיד */
+    if (!out && !exact && n.length > 4 && /ינ$/.test(n)) for (const w of [n.slice(0, -1) + "מ", n.slice(0, -2)]) { const g = glossSmart(w, "", false, aram); if (g) { out = { ...g, sure: false }; break; } }
     GLS.set(key, out); return out;
   }
   /* 4.26.0 (#216): ממשק לעינים למקרא — בדיקה אם למילה יש פירוש, ופתיחת הערך */
