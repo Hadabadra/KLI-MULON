@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: אין תוכן שאינו ראוי
+        run: python3 tools/clean-unsuitable.py --check
       - name: בדיקת רגרסיה — פירושים קצרים (#116)
         run: node tools/check-glosses.js
       - name: תיקיית התוסף בלבד
