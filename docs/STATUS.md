@@ -185,6 +185,14 @@
 - `--check` רץ ב-release.yml וב-store.yml ועוצר את הגרסה אם נשאר משהו; ב-wordlists.yml הניקוי רץ אחרי כל שאיבה.
 - הסינון לפי רשימה אינו מבטיח שלא נשאר דבר. מילה חדשה שמתגלה: מוסיפים שורה ומריצים את הסקריפט.
 
+## ארבעת השמות החדשים (26/12/2026) — מחליף את הסעיף שמתחתיו
+- `node tools/build-variant.js <nekia|otzar|ivrit|concordance> <תיקייה>`: ״לשון נקיה״ (לשעבר test-a), ״אוצר הלשון״ (test-c; גם בתוך עינים למקרא, באישור מנהל התוספים), ״לשון עברית״ (בלי סינון, גיטהאב בלבד), ״קונקורדנציה״ (לחנות). הגרסה בלי ויקימילון (test-b) אינה נתמכת. השחרור: variants.yml, תגים קבועים.
+- **שם תוסף באוצריא — עד 14 תווים.** שמות ארוכים יותר לא ניתנו להתקנה; הבנייה נעצרת עליהם.
+- `tools/unfiltered.json.gz` — מה ש-clean-unsuitable.py מחק (נוצר ב-tools/build_unfiltered.py מהתג v4.37.0). רק ״לשון עברית״ משתמשת בו.
+- הארמית בקונקורדנציה: `data/aram.js` (tools/build_aram.py; 116107 צורות מן הבבלי והירושלמי, 10193 ערכי מילון מ-assets/dictionary.json של אוצריא) ו-`js/aram.js`. נטען רק כשצריך. פירוש לפי אות שימוש + בסיס מסומן ״משוער״.
+- `recall/` — ״לשון הקודש״ 5.0.0, אותו מזהה (milon-klei-kodesh): הודעה בלבד, כדי שהתקנתה תחליף את הגרסאות הישנות. לא להעלות מספר גרסה ל-5 ומעלה בתוסף הראשי.
+- לעדכון גרסה: INFO ו-LOG ב-build-variant.js.
+
 ## גרסאות וקונקורדנציה (23/12/2026)
 - לשון הקודש **אינו עולה לחנות** (store.yml: `if: false`), ובעינים למקרא הכניסה אליו חסומה (`window.MHKliPaused` ב-shell/core.js, מ-7.26.1).
 - `node tools/build-variant.js <filter|nowikt|library|concordance> <תיקייה>` בונה ארבע גרסאות מאותו קוד; `.github/workflows/variants.yml` משחרר אותן: test-a, test-b, test-c (pre-release) ו-concordance. רק ״קונקורדנציה״ (מזהה hadabadra-concordance) עולה לחנות.
