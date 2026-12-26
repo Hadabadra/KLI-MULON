@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "milon-klei-kodesh",
   "name": "לשון הקודש",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "stability": "stable",
   "author": "Hadabadra, חיים אליעזר שלמה",
-  "description": "התוסף הושעה ואינו ניתן לשימוש יותר. גרסה זו מחליפה את הגרסאות הקודמות ומציגה הודעה בלבד",
+  "description": "התוסף הושעה ואינו ניתן לשימוש יותר. גרסה זו מחליפה את הגרסאות הקודמות ומציגה הודעה וקישור להורדת הקונקורדנציה",
   "entrypoint": "index.html",
   "minAppVersion": "0.9.96",
   "sdkVersion": "1.x",
   "icon": "icon/icon.png",
-  "permissions": ["events.subscribe:theme.changed"],
+  "permissions": ["events.subscribe:theme.changed", "app.open_url"],
   "contributes": { "toolTab": { "title": "לשון הקודש", "order": 310, "defaultPinned": false, "iconName": "book_open_24_regular" } }
 }
