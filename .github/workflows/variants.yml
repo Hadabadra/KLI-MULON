@@ -1,10 +1,11 @@
-name: גרסאות לבדיקה ו״קונקורדנציה״
-# שלוש גרסאות של לשון הקודש לבדיקה (גיטהאב בלבד, מסומנות pre-release — אינן ״הגרסה האחרונה״ שעינים למקרא אורז),
-# והתוסף ״קונקורדנציה״ (רק מילים מן התנ״ך) — גיטהאב, ולחנות. הבנייה: tools/build-variant.js
+name: לשון נקיה, אוצר הלשון, לשון עברית ו״קונקורדנציה״
+# שלוש גרסאות (גיטהאב בלבד, pre-release — אינן ״הגרסה האחרונה״), והתוסף ״קונקורדנציה״ — גיטהאב, ולחנות. הבנייה: tools/build-variant.js
+# ו״לשון הקודש״ 5.0.0 — הודעה בלבד (recall/), שמחליפה את הגרסאות הישנות שלא סוננו.
+# עינים למקרא אורז את השחרור otzar-halashon (tools/fetch-kli.sh שם). אין לשנות את התגים: האודות והפורום מקשרים אליהם.
 on:
   push:
     branches: [main]
-    paths: ['tools/build-variant.js', 'tools/library-words.txt.gz', '.github/workflows/variants.yml']
+    paths: ['tools/build-variant.js', 'tools/library-words.txt.gz', 'tools/unfiltered.json.gz', 'data/aram.js', 'js/aram.js', 'recall/**', '.github/workflows/variants.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +22,7 @@ jobs:
       - name: אין תוכן שאינו ראוי
         run: python3 tools/clean-unsuitable.py --check
       - name: בנייה
-        run: for v in filter nowikt library concordance; do node tools/build-variant.js $v /tmp/v/$v; done
+        run: for v in nekia otzar ivrit concordance; do node tools/build-variant.js $v /tmp/v/$v; done
       - name: שחרור בגיטהאב
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -31,10 +32,18 @@ jobs:
             if gh release view "$2" >/dev/null 2>&1; then gh release upload "$2" "/tmp/v/$3" --clobber
             else gh release create "$2" "/tmp/v/$3" --title "$4" --notes "$5" --target "$GITHUB_SHA" $6; fi
           }
-          rel filter      test-a leshon-hakodesh-a.otzplugin "לשון הקודש א — מסונן (לבדיקה)" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים. לבדיקה בלבד, לא בחנות." --prerelease
-          rel nowikt      test-b leshon-hakodesh-b.otzplugin "לשון הקודש ב — בלי ויקימילון (לבדיקה)" "כמו גרסה א, ובלי שום פירוש או רשימה מוויקימילון. לבדיקה בלבד, לא בחנות." --prerelease
-          rel library     test-c leshon-hakodesh-c.otzplugin "לשון הקודש ג — מילות הספרייה (לבדיקה)" "כמו גרסה א, ורק מילים שמופיעות בספרי ספריית אוצריא. לבדיקה בלבד, לא בחנות." --prerelease
-          rel concordance concordance konkordantzia.otzplugin "קונקורדנציה 1.0.0" "תוסף חדש: קונקורדנציה לתנ״ך. רק מילים מן התנ״ך, לפי מילה ולפי שורש." --latest=false
+          rel nekia       leshon-nekia   leshon-nekia.otzplugin   "לשון נקיה 1.0.0" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים." --prerelease
+          rel otzar       otzar-halashon otzar-halashon.otzplugin "אוצר הלשון 1.0.0" "רק מילים שמופיעות בספריית אוצריא, אחרי סינון. הגרסה הזאת היא גם בתוך עינים למקרא." --prerelease
+          rel ivrit       leshon-ivrit   leshon-ivrit.otzplugin   "לשון עברית 1.0.0 — לא מסוננת" "כל המאגר, בלי שום סינון. יש בו מילים ופירושים שאינם ראויים." --prerelease
+          rel concordance concordance    konkordantzia.otzplugin  "קונקורדנציה 1.1.0" "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא." --latest=false
+          gh release edit concordance --title "קונקורדנציה 1.1.0" --notes "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא."
+          (cd recall && zip -qrD /tmp/v/leshon-hakodesh.otzplugin .)
+          if gh release view leshon-hakodesh-5.0.0 >/dev/null 2>&1; then gh release upload leshon-hakodesh-5.0.0 /tmp/v/leshon-hakodesh.otzplugin --clobber
+          else gh release create leshon-hakodesh-5.0.0 /tmp/v/leshon-hakodesh.otzplugin --title "לשון הקודש 5.0.0 — התוסף הושעה" --notes "הגרסה של התוסף לא הייתה מסוננת כראוי, ולכן התוסף הושעה מהחנות ואינו ניתן לשימוש יותר. התקנת הגרסה הזאת מחליפה את הגרסאות הקודמות. אתכם הסליחה." --target "$GITHUB_SHA" --latest; fi
+          # גרסאות הבדיקה הקודמות — שמן היה ארוך מ-14 תווים ולא היה אפשר להתקינן
+          gh release edit test-a --title "הוחלפה ב״לשון נקיה״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/leshon-nekia" || true
+          gh release edit test-b --title "לשון הקודש בלי ויקימילון — לא נתמכת עוד" --notes "הגרסה הזאת אינה נתמכת עוד." || true
+          gh release edit test-c --title "הוחלפה ב״אוצר הלשון״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/otzar-halashon" || true
       - name: קונקורדנציה — חנות
         id: pub
         continue-on-error: true
