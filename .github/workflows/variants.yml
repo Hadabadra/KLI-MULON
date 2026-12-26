@@ -1,6 +1,6 @@
 name: לשון נקיה, אוצר הלשון, לשון עברית ו״קונקורדנציה״
 # שלוש גרסאות (גיטהאב בלבד, pre-release — אינן ״הגרסה האחרונה״), והתוסף ״קונקורדנציה״ — גיטהאב, ולחנות. הבנייה: tools/build-variant.js
-# ו״לשון הקודש״ 5.0.0 — הודעה בלבד (recall/), שמחליפה את הגרסאות הישנות שלא סוננו.
+# ו״לשון הקודש״ 5.0.1 — הודעה בלבד (recall/), שמחליפה את הגרסאות הישנות שלא סוננו.
 # עינים למקרא אורז את השחרור otzar-halashon (tools/fetch-kli.sh שם). אין לשנות את התגים: האודות והפורום מקשרים אליהם.
 on:
   push:
@@ -38,8 +38,9 @@ jobs:
           rel concordance concordance    konkordantzia.otzplugin  "קונקורדנציה 1.1.0" "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא." --latest=false
           gh release edit concordance --title "קונקורדנציה 1.1.0" --notes "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא."
           (cd recall && zip -qrD /tmp/v/leshon-hakodesh.otzplugin .)
-          if gh release view leshon-hakodesh-5.0.0 >/dev/null 2>&1; then gh release upload leshon-hakodesh-5.0.0 /tmp/v/leshon-hakodesh.otzplugin --clobber
-          else gh release create leshon-hakodesh-5.0.0 /tmp/v/leshon-hakodesh.otzplugin --title "לשון הקודש 5.0.0 — התוסף הושעה" --notes "הגרסה של התוסף לא הייתה מסוננת כראוי, ולכן התוסף הושעה מהחנות ואינו ניתן לשימוש יותר. התקנת הגרסה הזאת מחליפה את הגרסאות הקודמות. אתכם הסליחה." --target "$GITHUB_SHA" --latest; fi
+          if gh release view leshon-hakodesh-5.0.1 >/dev/null 2>&1; then gh release upload leshon-hakodesh-5.0.1 /tmp/v/leshon-hakodesh.otzplugin --clobber
+          else gh release create leshon-hakodesh-5.0.1 /tmp/v/leshon-hakodesh.otzplugin --title "לשון הקודש 5.0.1 — התוסף הושעה" --notes "הגרסה של התוסף לא הייתה מסוננת כראוי, ולכן התוסף הושעה מהחנות ואינו ניתן לשימוש יותר. הגרסה הזאת מחליפה את הגרסאות הקודמות, ויש בה רק הודעה וקישור להורדת הקונקורדנציה. אתכם הסליחה." --target "$GITHUB_SHA" --latest; fi
+          gh release upload leshon-hakodesh-5.0.0 /tmp/v/leshon-hakodesh.otzplugin --clobber || true   # הקישור שכבר נשלח — מוריד גם הוא את הקובץ המתוקן
           # גרסאות הבדיקה הקודמות — שמן היה ארוך מ-14 תווים ולא היה אפשר להתקינן
           gh release edit test-a --title "הוחלפה ב״לשון נקיה״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/leshon-nekia" || true
           gh release edit test-b --title "לשון הקודש בלי ויקימילון — לא נתמכת עוד" --notes "הגרסה הזאת אינה נתמכת עוד." || true
