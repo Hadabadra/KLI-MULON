@@ -8,11 +8,11 @@
 "use strict";
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), vm = require("vm");
 const [, , V, OUT] = process.argv, ROOT = path.join(__dirname, ".."), rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const INFO = { nekia: ["לשון נקיה", "hadabadra-leshon-nekia", "1.0.0", "leshon-nekia"], otzar: ["אוצר הלשון", "hadabadra-otzar-halashon", "1.0.0", "otzar-halashon"], ivrit: ["לשון עברית", "hadabadra-leshon-ivrit", "1.0.0", "leshon-ivrit"], concordance: ["קונקורדנציה", "hadabadra-concordance", "1.1.0", "concordance"] };
+const INFO = { nekia: ["לשון נקיה", "hadabadra-leshon-nekia", "1.0.0", "leshon-nekia"], otzar: ["אוצר הלשון", "hadabadra-otzar-halashon", "1.0.0", "otzar-halashon"], ivrit: ["לשון עברית", "hadabadra-leshon-ivrit", "1.1.0", "leshon-ivrit"], concordance: ["קונקורדנציה", "hadabadra-concordance", "1.1.0", "concordance"] };
 const LOG = {   /* יומן השינויים של כל גרסה, מן החדש לישן */
   nekia: [["1.0.0 — 26.12.2026", ["השם החדש של הגרסה המסוננת של ״לשון הקודש״: המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים."]]],
   otzar: [["1.0.0 — 26.12.2026", ["השם החדש של גרסת ״מילות הספרייה״ של ״לשון הקודש״: רק מילים שמופיעות בספריית אוצריא, אחרי סינון."]]],
-  ivrit: [["1.0.0 — 26.12.2026", ["גרסה חדשה: כל המאגר, בלי סינון."]]],
+  ivrit: [["1.1.0 — 27.12.2026", ["הוחזרו גם המילים שסוננו בגרסאות הקודמות ולא היה להן פירוש, ול־22 מהן נוסף פירוש מוויקימילון. לשאר עדיין אין פירוש.", "הוסרו שאר הסינונים שבקוד."]], ["1.0.0 — 26.12.2026", ["גרסה חדשה: כל המאגר, בלי סינון."]]],
   concordance: [["1.1.0 — 26.12.2026", ["לשונית חדשה, ״ארמית״: כל המילים שבתלמוד הבבלי ובתלמוד הירושלמי, עם מספר המופעים והמקום הראשון, והמילונים הארמיים־עבריים שבאוצריא. אפשר לחפש מארמית לעברית ומעברית לארמית.", "מילה מן הגמרא שמסמנים בספר נפתחת בפירוש הארמי שלה, ובכל ערך מן התנ״ך מופיע גם מה שיש עליו בתלמוד.", "באודות: קישורים לגרסאות של ״לשון הקודש״."]], ["1.0.0 — 23.12.2026", ["תוסף חדש: קונקורדנציה לתנ״ך. רק מילים שמופיעות בתנ״ך, מסודרות לפי מילה ולפי שורש, עם מספר המופעים והמקום הראשון."]]] };
 if (!INFO[V] || !OUT) { console.error("שימוש: node tools/build-variant.js <" + Object.keys(INFO).join("|") + "> <תיקייה>"); process.exit(1); }
 const D = V === "concordance", [NAME, ID, VER, TAG] = INFO[V], REPO = "https://github.com/Hadabadra/KLI-MULON", GH = REPO + "/releases/tag/" + TAG;
@@ -47,11 +47,13 @@ const summary = {};
 if (V === "ivrit") {   /* מחזיר את מה שנמחק בסינון, ומסיר את הסינונים שבקוד */
   const X = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "tools/unfiltered.json.gz"))).toString("utf8")), hid = x => /סונן על ידי/.test(x[0] || "");
   for (const [f, k] of [["academy", "KK_ACADEMY"], ["loaz", "KK_LOAZ"], ["loazdef", "KK_LOAZDEF"], ["wikdef", "KK_WIKDEF"]]) put(f, k, { ...W[k], ...X[f] });
-  put("mindef", "KK_MINDEF", obj({ ...W.KK_MINDEF, ...X.mindef }, (k, v) => !hid(v)));
+  const all = { ...W.KK_MINDEF, ...X.mindef }, DF = JSON.parse(rd("tools/unfiltered-defs.json"));   /* פירושים למילים שסוננו: tools/fetch_unfiltered_defs.py */
+  const md = obj(all, (k, v) => !hid(v)); for (const [k, d] of Object.entries(DF)) if (!md[k]) md[k] = [d, "", "ויקימילון"];
+  put("mindef", "KK_MINDEF", md); X.milog = X.milog.concat(Object.keys(all).filter(k => hid(all[k]))); summary.defs = Object.keys(DF).length;
   for (const [f, k] of [["milog", "KK_MILOG"], ["wikt", "KK_WIKT"]]) put(f, k, [...new Set(W[k].split("|").concat(X[f]))].join("|"));
   const back = new Set(X.hspell.map(l => l.split("\t")[0])); summary.hspell = hspell(k => !back.has(k)) + X.hspell.length;
   const h6 = fs.readFileSync(o("data/hspell-6.js"), "utf8"); w("data/hspell-6.js", h6 + "window.KK_HS.p.push(" + JSON.stringify(X.hspell.join("|")) + ");\n");
-  sub("js/core.js", [[/\n\s*\["[^"]+", "", "סונן על ידי מערכת[^\n]*?"\](?=,|\];)/g, "\n    [\"\", \"\", \"\", \"\"]"], ["for (const [t, nk, d, src] of ADD_DEF.concat(COM)) {", "for (const [t, nk, d, src] of ADD_DEF.concat(COM)) { if (!t) continue;"]]);
+  sub("js/core.js", [[/\n\s*\["[^"]+", "", "סונן על ידי מערכת[^\n]*?"\](?=,|\];)/g, "\n    [\"\", \"\", \"\", \"\"]"], ["for (const [t, nk, d, src] of ADD_DEF.concat(COM)) {", "for (const [t, nk, d, src] of ADD_DEF.concat(COM)) { if (!t) continue;"], [/const BLOCK_DEF = \[\[.*?\]\];/, "const BLOCK_DEF = [];"], [/const BLOCK_ENC = \/.*?\/;/, "const BLOCK_ENC = /(?!)/;"]]);
   sub("js/app.js", [[/const LZ_BLOCK = new Set\(.*?\);/, "const LZ_BLOCK = new Set();"], [/const BLOCKW = \[.*?\];/, "const BLOCKW = [];"]]);
 }
 if (V === "otzar") {
@@ -82,7 +84,7 @@ const NOLOAZ = [["<button data-m=\"loaz\">", "<button data-m=\"loaz\" style=\"di
 const noWk = [["{ \"אבולוציה\": \"לטינית\", \"אקסיומה\": \"יוונית\" }", "{}"], ["<button class=\"chip\" data-ext=\"wiktionary\">${wkHas(cur.title.replace(/[^\\u05D0-\\u05EA ]/g, \"\")) ? \"ויקימילון — הערך ↗\" : \"ויקימילון (חיפוש) ↗\"}</button>", ""], [/const EXT = \{ wiktionary: .*?, wikisource:/, "const EXT = { wikisource:"], ["[\"ויקימילון\", \"ערכים ונטיות\", \"https://he.wiktionary.org/\"], ", ""], ["[\"w\", \"ויקימילון\"], ", ""], ["מילוג, ויקימילון והאקדמיה ללשון (המילים בלבד)", "מילוג והאקדמיה ללשון (המילים בלבד)"], ["Hspell, מילוג, ויקימילון, האקדמיה)", "Hspell, מילוג, האקדמיה)"]];
 /* אודות: במקום ״לשון הקודש״, וקישורים קבועים לגרסה האחרונה של כל אחת משלוש הלשונות */
 const VERS = [["nekia", "המאגר המלא, אחרי סינון"], ["otzar", "רק מילים שבספריית אוצריא, אחרי סינון; היא גם בתוך ״עינים למקרא״"], ["ivrit", "כל המאגר, בלי שום סינון. יש בה מילים ופירושים שאינם ראויים"]];
-const ABOUT = `<section class="card" id="kkinstead"><h3>במקום התוסף ״לשון הקודש״</h3><p>${V === "ivrit" ? "<b>שימו לב: גרסה זו אינה מסוננת.</b> " : ""}״${NAME}״ ${V === "otzar" ? "יוצא" : "יוצאת"} במקום התוסף ״לשון הקודש״. ״לשון הקודש״ לא היה מסונן, ועל כן המשתמשים מתבקשים להסיר אותו.</p><p>הגרסאות האחרונות בגיטהאב:</p><dl class="feat">${VERS.map(([k, d]) => `<dt><button class="chip${k === V ? " pri" : ""}" data-url="${REPO}/releases/tag/${INFO[k][3]}">${INFO[k][0]} ↗</button></dt><dd>${d}${k === V ? " (הגרסה הזאת)" : ""}</dd>`).join("")}</dl></section>`;
+const ABOUT = `<section class="card" id="kkinstead"><h3>במקום התוסף ״לשון הקודש״</h3><p>${V === "ivrit" ? "<b>שימו לב: גרסה זו אינה מסוננת.</b> " : ""}״${NAME}״ ${V === "otzar" ? "יוצא" : "יוצאת"} במקום התוסף ״לשון הקודש״. ״לשון הקודש״ לא היה מסונן, ועל כן המשתמשים מתבקשים להסיר אותו.</p><p>הגרסאות האחרונות בגיטהאב:</p><dl class="feat">${VERS.filter(([k]) => k !== "ivrit" || V === "ivrit").map(([k, d]) => `<dt><button class="chip${k === V ? " pri" : ""}" data-url="${REPO}/releases/tag/${INFO[k][3]}">${INFO[k][0]} ↗</button></dt><dd>${d}${k === V ? " (הגרסה הזאת)" : ""}</dd>`).join("")}</dl></section>`;
 sub("js/app.js", [["else if (window.PluginDB) PluginDB.render(document.getElementById(\"kkbook\"));", "else $(\"#kkbook\").remove();"], ["<h2>לשון הקודש</h2>", "<h2>" + NAME + "</h2>"], ["     <section class=\"card\"><h3>מה התוסף עושה</h3>", "     ${HOST ? \"\" : " + JSON.stringify(ABOUT) + "}<section class=\"card\"><h3>מה התוסף עושה</h3>"]]);
 sub("index.html", [["<title>לשון הקודש</title>", "<title>" + NAME + "</title>"]]);
 const m = JSON.parse(fs.readFileSync(o("manifest.json"), "utf8")); m.id = ID; m.name = NAME; m.version = VER; m.contributes.toolTab.title = NAME;

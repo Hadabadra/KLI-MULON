@@ -2,11 +2,18 @@ name: לשון נקיה, אוצר הלשון, לשון עברית ו״קונקו
 # שלוש גרסאות (גיטהאב בלבד, pre-release — אינן ״הגרסה האחרונה״), והתוסף ״קונקורדנציה״ — גיטהאב, ולחנות. הבנייה: tools/build-variant.js
 # ו״לשון הקודש״ 5.0.1 — הודעה בלבד (recall/), שמחליפה את הגרסאות הישנות שלא סוננו.
 # עינים למקרא אורז את השחרור otzar-halashon (tools/fetch-kli.sh שם). אין לשנות את התגים: האודות והפורום מקשרים אליהם.
+# דחיפה ל-main משחררת רק את ״לשון עברית״ (בעלת הפרויקט, 27/12/2026). שאר הגרסאות — רק בהרצה ידנית עם all.
 on:
   push:
     branches: [main]
-    paths: ['tools/build-variant.js', 'tools/library-words.txt.gz', 'tools/unfiltered.json.gz', 'data/aram.js', 'js/aram.js', 'recall/**', '.github/workflows/variants.yml']
+    paths: ['tools/build-variant.js', 'tools/library-words.txt.gz', 'tools/unfiltered.json.gz', 'tools/unfiltered-defs.json', 'data/aram.js', 'js/aram.js', 'recall/**', '.github/workflows/variants.yml']
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'מה לשחרר: ivrit — רק ״לשון עברית״; all — את כולן, וקונקורדנציה גם לחנות'
+        type: choice
+        options: [ivrit, all]
+        default: ivrit
 permissions:
   contents: write
 concurrency:
@@ -23,7 +30,16 @@ jobs:
         run: python3 tools/clean-unsuitable.py --check
       - name: בנייה
         run: for v in nekia otzar ivrit concordance; do node tools/build-variant.js $v /tmp/v/$v; done
-      - name: שחרור בגיטהאב
+      - name: לשון עברית — שחרור בגיטהאב
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          (cd /tmp/v/ivrit && zip -qrD /tmp/v/leshon-ivrit.otzplugin manifest.json index.html background.html css js data icon shared)
+          T="לשון עברית $(node -p 'require("/tmp/v/ivrit/manifest.json").version') — לא מסוננת"; N="כל המאגר, בלי שום סינון. יש בו מילים ופירושים שאינם ראויים."
+          if gh release view leshon-ivrit >/dev/null 2>&1; then gh release upload leshon-ivrit /tmp/v/leshon-ivrit.otzplugin --clobber; gh release edit leshon-ivrit --title "$T" --notes "$N"
+          else gh release create leshon-ivrit /tmp/v/leshon-ivrit.otzplugin --title "$T" --notes "$N" --target "$GITHUB_SHA" --prerelease; fi
+      - name: שאר הגרסאות — שחרור בגיטהאב
+        if: inputs.what == 'all'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           set -e
@@ -34,7 +50,6 @@ jobs:
           }
           rel nekia       leshon-nekia   leshon-nekia.otzplugin   "לשון נקיה 1.0.0" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים." --prerelease
           rel otzar       otzar-halashon otzar-halashon.otzplugin "אוצר הלשון 1.0.0" "רק מילים שמופיעות בספריית אוצריא, אחרי סינון. הגרסה הזאת היא גם בתוך עינים למקרא." --prerelease
-          rel ivrit       leshon-ivrit   leshon-ivrit.otzplugin   "לשון עברית 1.0.0 — לא מסוננת" "כל המאגר, בלי שום סינון. יש בו מילים ופירושים שאינם ראויים." --prerelease
           rel concordance concordance    konkordantzia.otzplugin  "קונקורדנציה 1.1.0" "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא." --latest=false
           gh release edit concordance --title "קונקורדנציה 1.1.0" --notes "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא."
           (cd recall && zip -qrD /tmp/v/leshon-hakodesh.otzplugin .)
@@ -47,6 +62,7 @@ jobs:
           gh release edit test-c --title "הוחלפה ב״אוצר הלשון״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/otzar-halashon" || true
       - name: קונקורדנציה — חנות
         id: pub
+        if: inputs.what == 'all'
         continue-on-error: true
         timeout-minutes: 6
         uses: Otzaria/otzaria-plugin-validator@v1
