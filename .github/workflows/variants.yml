@@ -45,11 +45,11 @@ jobs:
           set -e
           rel() { # תיקייה, תג, קובץ, כותרת, תיאור, דגל
             (cd "/tmp/v/$1" && zip -qrD "/tmp/v/$3" manifest.json index.html background.html css js data icon shared)
-            if gh release view "$2" >/dev/null 2>&1; then gh release upload "$2" "/tmp/v/$3" --clobber
+            if gh release view "$2" >/dev/null 2>&1; then gh release upload "$2" "/tmp/v/$3" --clobber; gh release edit "$2" --title "$4"
             else gh release create "$2" "/tmp/v/$3" --title "$4" --notes "$5" --target "$GITHUB_SHA" $6; fi
           }
-          rel nekia       leshon-nekia   leshon-nekia.otzplugin   "לשון נקיה 1.0.0" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים." --prerelease
-          rel otzar       otzar-halashon otzar-halashon.otzplugin "אוצר הלשון 1.0.0" "רק מילים שמופיעות בספריית אוצריא, אחרי סינון. הגרסה הזאת היא גם בתוך עינים למקרא." --prerelease
+          rel nekia       leshon-nekia   leshon-nekia.otzplugin   "לשון נקיה $(node -p 'require("/tmp/v/nekia/manifest.json").version')" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים." --prerelease
+          rel otzar       otzar-halashon otzar-halashon.otzplugin "אוצר הלשון $(node -p 'require("/tmp/v/otzar/manifest.json").version')" "רק מילים שמופיעות בספריית אוצריא, אחרי סינון. הגרסה הזאת היא גם בתוך עינים למקרא." --prerelease
           rel concordance concordance    konkordantzia.otzplugin  "קונקורדנציה 1.1.0" "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא." --latest=false
           gh release edit concordance --title "קונקורדנציה 1.1.0" --notes "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא."
           (cd recall && zip -qrD /tmp/v/leshon-hakodesh.otzplugin .)

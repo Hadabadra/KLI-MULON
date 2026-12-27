@@ -8,13 +8,17 @@
 "use strict";
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), vm = require("vm");
 const [, , V, OUT] = process.argv, ROOT = path.join(__dirname, ".."), rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const INFO = { nekia: ["לשון נקיה", "hadabadra-leshon-nekia", "1.0.0", "leshon-nekia"], otzar: ["אוצר הלשון", "hadabadra-otzar-halashon", "1.0.0", "otzar-halashon"], ivrit: ["לשון עברית", "hadabadra-leshon-ivrit", "1.1.0", "leshon-ivrit"], concordance: ["קונקורדנציה", "hadabadra-concordance", "1.1.0", "concordance"] };
+const INFO = { nekia: ["לשון נקיה", "hadabadra-leshon-nekia", "1.0.1", "leshon-nekia"], otzar: ["אוצר הלשון", "hadabadra-otzar-halashon", "1.0.1", "otzar-halashon"], ivrit: ["לשון עברית", "hadabadra-leshon-ivrit", "1.1.1", "leshon-ivrit"], concordance: ["קונקורדנציה", "hadabadra-concordance", "1.1.0", "concordance"] };
+const NOREP = "הוסרו כפתורי הדיווח והשליחה למפתח: מגרסה שאינה בחנות הדיווחים אינם מגיעים. פירוש שמוסיפים נשמר כרגיל אצל המשתמש.";
 const LOG = {   /* יומן השינויים של כל גרסה, מן החדש לישן */
-  nekia: [["1.0.0 — 26.12.2026", ["השם החדש של הגרסה המסוננת של ״לשון הקודש״: המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים."]]],
-  otzar: [["1.0.0 — 26.12.2026", ["השם החדש של גרסת ״מילות הספרייה״ של ״לשון הקודש״: רק מילים שמופיעות בספריית אוצריא, אחרי סינון."]]],
-  ivrit: [["1.1.0 — 27.12.2026", ["הוחזרו גם המילים שסוננו בגרסאות הקודמות ולא היה להן פירוש, ול־22 מהן נוסף פירוש מוויקימילון. לשאר עדיין אין פירוש.", "הוסרו שאר הסינונים שבקוד."]], ["1.0.0 — 26.12.2026", ["גרסה חדשה: כל המאגר, בלי סינון."]]],
+  nekia: [["1.0.1 — 27.12.2026", [NOREP]], ["1.0.0 — 26.12.2026", ["השם החדש של הגרסה המסוננת של ״לשון הקודש״: המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים."]]],
+  otzar: [["1.0.1 — 27.12.2026", ["תוקנה שגיאת ההתקנה ״libraryBooks.provider חייב להיות שם ספק״.", NOREP]], ["1.0.0 — 26.12.2026", ["השם החדש של גרסת ״מילות הספרייה״ של ״לשון הקודש״: רק מילים שמופיעות בספריית אוצריא, אחרי סינון."]]],
+  ivrit: [["1.1.1 — 27.12.2026", [NOREP]], ["1.1.0 — 27.12.2026", ["הוחזרו גם המילים שסוננו בגרסאות הקודמות ולא היה להן פירוש, ול־22 מהן נוסף פירוש מוויקימילון. לשאר עדיין אין פירוש.", "הוסרו שאר הסינונים שבקוד."]], ["1.0.0 — 26.12.2026", ["גרסה חדשה: כל המאגר, בלי סינון."]]],
   concordance: [["1.1.0 — 26.12.2026", ["לשונית חדשה, ״ארמית״: כל המילים שבתלמוד הבבלי ובתלמוד הירושלמי, עם מספר המופעים והמקום הראשון, והמילונים הארמיים־עבריים שבאוצריא. אפשר לחפש מארמית לעברית ומעברית לארמית.", "מילה מן הגמרא שמסמנים בספר נפתחת בפירוש הארמי שלה, ובכל ערך מן התנ״ך מופיע גם מה שיש עליו בתלמוד.", "באודות: קישורים לגרסאות של ״לשון הקודש״."]], ["1.0.0 — 23.12.2026", ["תוסף חדש: קונקורדנציה לתנ״ך. רק מילים שמופיעות בתנ״ך, מסודרות לפי מילה ולפי שורש, עם מספר המופעים והמקום הראשון."]]] };
 if (!INFO[V] || !OUT) { console.error("שימוש: node tools/build-variant.js <" + Object.keys(INFO).join("|") + "> <תיקייה>"); process.exit(1); }
+/* אוצריא פוסלת ספק שהמזהה שלו מכיל שם של ספק מובנה (ExternalCatalogMapper.catalogFromLinkOrId) */
+const PROV = V === "otzar" ? "hadabadra-milon-sifria-dikduk" : INFO[V][1] + "-dikduk";
+if (!/^[a-z][a-z0-9\-]{1,63}$/.test(PROV) || /otzar|hebrewbooks|hb:|hebrew:/.test(PROV)) throw new Error("שם ספק שאוצריא פוסלת: " + PROV);
 const D = V === "concordance", [NAME, ID, VER, TAG] = INFO[V], REPO = "https://github.com/Hadabadra/KLI-MULON", GH = REPO + "/releases/tag/" + TAG;
 if (NAME.length > 14) throw new Error("שם התוסף ארוך מ-14 תווים: " + NAME);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -122,10 +126,12 @@ if (D) {
 else {   /* שלוש הלשונות: השם, הקישורים והמזהים של כל גרסה — כדי שדיווחים וייצוא יישאו את השם הנכון */
   const ST = "https://otzaria.org/plugins", ren = s => s.replace(/פירוש וניתוח לשון הקודש/g, "פירוש וניתוח — " + NAME).replace(/https:\/\/otzaria\.org\/plugins\/6ade7923afc55cf35f057cf1/g, ST).replace(/(?<!ל)לשון הקודש/g, NAME);
   m.description = { nekia: "מילון, שורשים, נרדפות ולועזיות; ניתוח משפט וניקוד; כללי הדקדוק וקונקורדנציה לתנ\"ך. המאגר המלא, אחרי סינון. פועל ללא אינטרנט", otzar: "מילון של מילות ספריית אוצריא: פירושים, שורשים, נרדפות, ניתוח משפט, כללי הדקדוק וקונקורדנציה לתנ\"ך. פועל ללא אינטרנט", ivrit: "מילון, שורשים, נרדפות ולועזיות; ניתוח משפט וניקוד; כללי הדקדוק וקונקורדנציה לתנ\"ך. גרסה שאינה מסוננת. פועל ללא אינטרנט" }[V];
-  m.contributes.startup = JSON.parse(ren(JSON.stringify(m.contributes.startup))); m.contributes.startup.libraryBooks[0].provider = ID + "-dikduk";
+  m.contributes.startup = JSON.parse(ren(JSON.stringify(m.contributes.startup))); m.contributes.startup.libraryBooks[0].provider = PROV;
   for (const f of ["index.html", "background.html", "js/reader.js", "js/ideas-a.js"]) w(f, ren(fs.readFileSync(o(f), "utf8")));
   w("js/app.js", fs.readFileSync(o("js/app.js"), "utf8").split(JSON.stringify(ABOUT)).map(ren).join(JSON.stringify(ABOUT)));
-  sub("js/app.js", [["https://github.com/Hadabadra/KLI-MULON/releases/latest", GH], ["https://github.com/Hadabadra/KLI-MULON/releases\"", GH + "\""], ["klikodesh-dikduk", ID + "-dikduk"]]);
+  sub("js/app.js", [["https://github.com/Hadabadra/KLI-MULON/releases/latest", GH], ["https://github.com/Hadabadra/KLI-MULON/releases\"", GH + "\""], ["klikodesh-dikduk", PROV]]);
+  /* בלי דיווחים: רק כשהגרסה רצה כתוסף בפני עצמו. בתוך ״עינים למקרא״ index.html אינו נטען, והדיווחים עוברים דרך עינים */
+  sub("index.html", [["<title>", "<style>[data-rep],#bkrep,#genrep{display:none!important}</style><script>window.KK_NOREP=true;</script><title>"]]);
 }
 { const f = "js/hb-final-data.js", t = fs.readFileSync(o(f), "utf8"), i = t.indexOf("{"), H = JSON.parse(t.slice(i, t.lastIndexOf("}") + 1)), S = m.contributes.startup;
   H.name = NAME; H.version = VER; H.links.store = D ? "https://otzaria.org/plugins/6b2c0f5cf912a85d8a80f1b9" : "https://otzaria.org/plugins";
