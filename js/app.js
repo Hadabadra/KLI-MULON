@@ -9,6 +9,7 @@
   let ST = { auto: true, mode: "toast", maxWords: 8, hist: [], likes: [], azSide: false, fOpen: false, noAcr: true, fs: 100, nakdan: true, concAll: false };
   let selWords = [], selCtx = { raw: "", words: [] };
   const call = async (m, p) => { try {
+    if (window.KK_NOREP && m === "feedback.report") return { success: false }; /* גרסה שאינה בחנות: הדיווחים אינם מגיעים, ולכן גם הכפתורים מוסתרים (tools/build-variant.js) */
     /* 4.29.1 (madaei#1118): דיווח בזמן קריאה בלשונית ״ספרים״ — הספר והמקום המדויק מצורפים אוטומטית */
     if (m === "feedback.report" && p && window.KLIReader && KLIReader.where) { const w = KLIReader.where(); if (w && !/נכתב בזמן קריאה/.test(p.details || "")) p = { ...p, details: String(p.details || "").slice(0, 4600) + "\nנכתב בזמן קריאה: " + w }; }
     return O ? await O.call(m, p || {}) : { success: false }; } catch (e) { return { success: false }; } };
@@ -29,7 +30,7 @@
     if (!ST.welc26) { ST.noWelcome = false; ST.welc26 = 1; } /* 2.6.0: עמוד הכניסה פועל כברירת מחדל (גם למי שכיבה אותו קודם) */
     const h = await call("storage.get", { key: "nthHist" }); if (h.success && Array.isArray(h.data)) ST.nthHist = h.data;
     LOADED = true; applyUserDefs(); if (window.KLI_EMBED) try { parent.postMessage({ __kli: 1, t: "ready" }, "*"); } catch (e) { }
-    if (ST.fbAuto && Date.now() - (ST.fbLast || 0) > 7 * 864e5) setTimeout(() => sendFbAgg(false), 20000);
+    if (!window.KK_NOREP && ST.fbAuto && Date.now() - (ST.fbLast || 0) > 7 * 864e5) setTimeout(() => sendFbAgg(false), 20000);
   }
   /* #117: סיכום סימוני ✓/✗ — נשלח דרך feedback.report (אוצריא מציגה אישור לכל שליחה); נשלחו — ST.fbSent */
   function fbAggPending() { const sent = new Set(ST.fbSent || []); return [...ST.likes.map(k => ["✓", k]), ...(ST.dislikes || []).map(k => ["✗", k])].filter(([m, k]) => !sent.has(m + k)); }
@@ -256,7 +257,7 @@
     if (bs.length && bs[0].how !== "~") parts.push(chipRow("ערך הבסיס", bs.map(b => b.r.title).filter((x, i, a) => a.indexOf(x) === i)));
     if (sp.length) parts.push(`<div class="row inl"><b>אפשר גם</b><div class="chips">${sp.map(x => `<button class="chip" data-go="${esc(x.rest)}">${esc(x.p)} + ${esc(KK.refinal(x.rest))}</button>`).join("")}</div><span class="note">אות שימוש ומילה (לפי ההקשר)</span></div>`);
     if (r.virtual && !f.known) parts.push(`<p class="note">המילה אינה במאגרי הצורות (תנ"ך, Hspell, מילוג, ויקימילון, האקדמיה). ייתכן שהיא בכתיב אחר — אפשר לחפש אותה באוצריא ובקונקורדנציה.</p>`);
-    parts.push(`<div class="row inl"><b>תיקון</b><div class="chips"><button class="chip pri" data-addw="${esc(r.title)}"><i class=oi data-i=edit></i> + הוספת פירוש (נשמר אצלך ונשלח לכולם)</button><button class="chip" data-rep="-1">דיווח טעות / תיקון שורש</button></div><span class="note">הפירוש נשמר מיד אצלך ונשלח למפתח להוספה לכולם. לקישור לערך אחר כתבו [[שם הערך]]</span></div>`);
+    parts.push(`<div class="row inl"><b>תיקון</b><div class="chips"><button class="chip pri" data-addw="${esc(r.title)}"><i class=oi data-i=edit></i> + הוספת פירוש (נשמר אצלך${window.KK_NOREP ? "" : " ונשלח לכולם"})</button><button class="chip" data-rep="-1">דיווח טעות / תיקון שורש</button></div><span class="note">הפירוש נשמר מיד אצלך${window.KK_NOREP ? "" : " ונשלח למפתח להוספה לכולם"}. לקישור לערך אחר כתבו [[שם הערך]]</span></div>`);
     return parts.join("");
   }
   try { window.KK_LOAZ = Object.assign(window.KK_LOAZ || {}, { "אבולוציה": "לטינית", "אקסיומה": "יוונית" }); } catch (e) {} /* 2.7.2: #47 */
@@ -691,7 +692,7 @@ ${HOST ? `<section class="card"><h3>זיהוי בזמן לימוד</h3><p class=
       ${opt("מקסימום מילים בבחירה", "", seg("s-max", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [6, "6"], [8, "8"]], ST.maxWords))}
      </section>`}
      <section class="card"><h3>תצוגה</h3>
-      ${HOST ? "" : opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${HOST ? "" : opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
+      ${HOST || window.KK_NOREP ? "" : opt("הצעה לשלוח דיווח קריסה", "כשהתוסף נתקל בשגיאה — אוצריא תציג חלון אישור לשליחת הפרטים למפתח", sw("s-crash", !ST.noCrashRep))}${opt("שורש למילים לועזיות", "כבוי כברירת מחדל — למילה לועזית אין שורש לפי כללי העברית", sw("s-lzr", !!ST.loazRoot))}${opt("שורש למילים ארמיות", "כבוי כברירת מחדל — הזיהוי האוטומטי בנוי לעברית", sw("s-arr", !!ST.aramRoot))}${opt("שורש לשמות בני אדם", "כבוי כברירת מחדל — לשמות אין שורש; הדליקו להצגת שורש משוער", sw("s-nmr", !!ST.nameRoot))}${HOST ? "" : opt("עמוד הכניסה", "בפתיחה מתפריט הכלים (בכניסה מבחירת מילה — מדלגים עליו)", sw("s-welc", !ST.noWelcome))}
       ${opt("מצב קומפקטי", "סרגלים, כותרות ואריחים צפופים יותר — למסכים קטנים", sw("s-cmp", ST.compact))}
       ${opt("הפירושים בשורות (ברירת מחדל)", "כל פירוש בשורה והמקור בסופה. כיבוי — אריחים זה ליד זה (#202, #222)", sw("s-lst", ST.listView))}
       ${opt("גודל גופן", "", seg("s-fs", [[90, "קטן"], [100, "רגיל"], [115, "גדול"], [130, "גדול מאוד"]], ST.fs || 100))}
@@ -708,7 +709,7 @@ ${HOST ? `<section class="card"><h3>זיהוי בזמן לימוד</h3><p class=
       <p class="note">הנקדן הוא תוסף אוצריא נפרד (באדיבות יוסף שלום בן שטרית) שאינו בחנות; מורידים אותו מהפורום: ${KKNakdan.FORUM}</p>
      </section>
      <section class="card"><h3>סימוני ✓ / ✗ על הגדרות</h3>
-      ${opt("שליחת סיכום הסימונים למפתחים מדי פעם", "פעם בשבוע לכל היותר, כשיש סימונים חדשים (👍 הגדרה טובה / 👎 הגדרה לא מתאימה), מוצע לשלוח את רשימתם כדיווח — באישור שלכם בכל פעם", sw("s-fbagg", !!ST.fbAuto))}
+      ${window.KK_NOREP ? "" : opt("שליחת סיכום הסימונים למפתחים מדי פעם", "פעם בשבוע לכל היותר, כשיש סימונים חדשים (👍 הגדרה טובה / 👎 הגדרה לא מתאימה), מוצע לשלוח את רשימתם כדיווח — באישור שלכם בכל פעם", sw("s-fbagg", !!ST.fbAuto))}
       <div class="opt"><span id="fbagg-st"></span><span class="chips"><button class="chip" id="fbagg-now">שליחת הסיכום עכשיו</button></span></div>
      </section>
      <section class="card"><h3>הפירושים שהוספתי</h3><div id="mine-box">${KKMine.html(ST, esc)}</div></section>
@@ -1004,10 +1005,10 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       <textarea id="ad" rows="3" placeholder="הפירוש (לקישור לערך אחר: [[שם הערך]])">${esc(old.d || "")}</textarea>
       <label>מקור (שם ספר / קישור): <input id="as" value="${esc(old.src || "")}" placeholder="למשל: רש&quot;י שמות כח, יא"></label>
       <label>תיקון שורש (לא חובה): <input id="ar" placeholder="למשל: צוה"></label>
-      <textarea id="ax" rows="2" placeholder="הסבר למפתח (לא חובה)">${esc(old.why || "")}</textarea>
+      <textarea id="ax" rows="2" placeholder="${window.KK_NOREP ? "הערה" : "הסבר למפתח"} (לא חובה)">${esc(old.why || "")}</textarea>
       <p class="chips"><button class="chip" data-lt="לועזי רש&quot;י" data-lq="${esc(w || "")}">חיפוש בספר "לועזי רש"י" שבספרייה</button></p>
-      <p class="note" id="am">הערך נשמר אצלך מיד ומופיע בתוסף. הוא גם יישלח למפתח לבדיקה ולהוספה לכולם — לאחר אישור שלך בחלון של אוצריא.</p>
-      <div class="pager"><button class="chip" id="ac">סגירה</button>${oldL.length ? `<button class="chip" id="adel">מחיקת ההוספות שלי (${oldL.length})</button>` : ""}<button class="chip pri" id="aok">שמירה ושליחה</button></div></div>`;
+      <p class="note" id="am">הערך נשמר אצלך מיד ומופיע בתוסף.${window.KK_NOREP ? "" : " הוא גם יישלח למפתח לבדיקה ולהוספה לכולם — לאחר אישור שלך בחלון של אוצריא."}</p>
+      <div class="pager"><button class="chip" id="ac">סגירה</button>${oldL.length ? `<button class="chip" id="adel">מחיקת ההוספות שלי (${oldL.length})</button>` : ""}<button class="chip pri" id="aok">${window.KK_NOREP ? "שמירה" : "שמירה ושליחה"}</button></div></div>`;
     document.body.appendChild(m); const $m = x => m.querySelector(x), lang2 = () => { $m("#al2w").hidden = $m("#al").value !== UL[3]; }; lang2(); $m("#al").onchange = lang2;
     $m("#ac").onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
     if ($m("#adel")) $m("#adel").onclick = () => { const u = { ...(ST.userDefs || {}) }; delete u[w]; ST.userDefs = u; save(); m.remove(); call("ui.showMessage", { message: "ההוספה נמחקה (תוסר לגמרי אחרי פתיחה מחדש של התוסף)." }); };
@@ -1017,7 +1018,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
       const prev = [].concat((ST.userDefs || {})[t] || []).filter(x => x && x.d !== d); ST.userDefs = { ...(ST.userDefs || {}), [t]: [...prev, u] }; const nr = $m("#ar").value.trim().replace(/[^\u05D0-\u05EA]/g, ""); if (nr) { ST.rootFix = { ...(ST.rootFix || {}), [KK.norm(t)]: { r: KK.unfinal(KK.norm(nr)), b: "" } }; u.root = nr; } save(); applyUserDefs(); RIX = null; RIXP = null;
       const details = `הוספת ערך: ${t}\nשפה: ${u.lang}${u.lang2 ? " (" + u.lang2 + ")" : ""}\nפירוש: ${d}${u.src ? "\nמקור: " + u.src : ""}${u.root ? "\nתיקון שורש: " + u.root : ""}${u.why ? "\nהסבר: " + u.why : ""}\nתוסף: לשון הקודש ${window.KK_VERSION || ""}`;
       const res = await call("feedback.report", { details, reportType: "content" }), st = res && res.success ? res.data : null;
-      $m("#am").textContent = "נשמר אצלך. " + (st === "sent" ? "נשלח למפתח — תודה!" : st === "queued" ? "יישלח למפתח כשיהיה חיבור." : "לא נשלח למפתח (אפשר לשלוח שוב מאוחר יותר).");
+      $m("#am").textContent = "נשמר אצלך. " + (window.KK_NOREP ? "" : st === "sent" ? "נשלח למפתח — תודה!" : st === "queued" ? "יישלח למפתח כשיהיה חיבור." : "לא נשלח למפתח (אפשר לשלוח שוב מאוחר יותר).");
       setTimeout(() => { m.remove(); const r = D.get(KK.norm(t)); if (r) open(r, !!cur); }, 1300);
     };
   }
@@ -1462,7 +1463,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   /* 2.4.5: לייק/דיסלייק לתוצאת ניתוח — נשמר; דיסלייק פותח דיווח על המילה */
   function nthFb(b) { const k = b.dataset.nfb, v = +b.dataset.v; ST.nthFb = ST.nthFb || {}; ST.nthFb[k] = ST.nthFb[k] === v ? 0 : v; save();
     b.parentNode.querySelectorAll("[data-nfb]").forEach(x => x.classList.toggle("on", ST.nthFb[k] === +x.dataset.v));
-    if (ST.nthFb[k] === -1) call("ui.showMessage", { message: "תודה. לתיקון — פתחו את המילה ושלחו דיווח מהערך" }); }
+    if (ST.nthFb[k] === -1 && !window.KK_NOREP) call("ui.showMessage", { message: "תודה. לתיקון — פתחו את המילה ושלחו דיווח מהערך" }); }
   /* 2.4.5: עמוד כניסה — מה יש בתוסף, בריבועים מתחלפים (לפי בקשת משתמש); נסגר ונזכר */
   const WSL = [["קונקורדנציה", "קונקורדנציה היא רשימת כל המקומות שבהם מופיעה מילה. כאן — לכל מילה ולכל שורש: היכן הם מופיעים בתנ\"ך, בכל הצורות."],
     ["פירוש לכל מילה", "בחרו מילה בספר — וההסבר מופיע מיד: פירוש, שורש, בניין, ומקומה הראשון בתנ\"ך."],
@@ -1580,7 +1581,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   if (!ENG) fetch("manifest.json").then(r => r.json()).then(m => { if (m && m.version) window.KK_VERSION = m.version; }).catch(() => {}); /* 2.2.0: הגרסה תמיד מהמניפסט */
   if (!HOST && window.AchatPromo) AchatPromo.init({ call, plugin: "לשון הקודש", links: LINKS, isOnline: async () => { await checkOnline(); return online; } }); /* 2.5.0: המלצה על "אחת שאלתי" */
   /* 2.7.0: דיווח קריסה דרך מערכת הדיווחים של אוצריא (feedback.report, reportType "crash") — פעם אחת בהפעלה, תמיד באישור המשתמש בדיאלוג של אוצריא */
-  let CRASHED = false; const onCrash = (msg, stk) => { if (CRASHED || ST.noCrashRep) return; CRASHED = true;
+  let CRASHED = !!window.KK_NOREP; const onCrash = (msg, stk) => { if (CRASHED || ST.noCrashRep) return; CRASHED = true;
     setTimeout(() => call("feedback.report", { reportType: "crash", details: `שגיאה בתוסף לשון הקודש ${window.KK_VERSION || ""}\n${String(msg).slice(0, 400)}\n${String(stk || "").slice(0, 1500)}\nמצב: ${mode}` }), 1500); };
   if (!ENG) window.addEventListener("error", e => onCrash(e.message, e.error && e.error.stack));
   if (!ENG) window.addEventListener("unhandledrejection", e => onCrash(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack));

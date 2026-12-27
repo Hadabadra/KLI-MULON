@@ -179,7 +179,7 @@
     const side = $("#rdSide"); if (!g && exact()) { side.innerHTML = `<h3>${esc(p)}</h3><p class="note">בזיהוי מדויק לא נמצא פירוש מילוני ודאי למילה זו. אפשר לעבור ל״זיהוי מלא״ בסרגל.</p>`; return; }
     side.innerHTML = I.previewHtml(g ? g.title : p, para ? para.textContent.slice(0, 400) : w.textContent); side.scrollTop = 0;
     /* 4.31.0 (#235): דיווח על הזיהוי עצמו — המילה בספר זוהתה כמילה אחרת — בנפרד מדיווח על הפירוש */
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "🚩 שגיאה בזיהוי — זו לא המילה"; b.onclick = () => idReport(w.textContent, g, para ? para.textContent : ""); side.appendChild(b);
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = "🚩 שגיאה בזיהוי — זו לא המילה"; b.onclick = () => idReport(w.textContent, g, para ? para.textContent : ""); if (!window.KK_NOREP) side.appendChild(b);
   }
   function idReport(raw, g, ctx) {
     const m = document.createElement("div"); m.className = "modal";
