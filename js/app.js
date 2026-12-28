@@ -684,6 +684,7 @@
     const seg = (id, opts, val) => `<div class="seg" id="${id}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(val) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
     const opt = (t, sub, ctl) => `<div class="opt"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span>${ctl}</div>`;
     $("#out").innerHTML = `<h2>הגדרות</h2><div class="set">
+     <section class="card"><h3>שפת ממשק</h3><div class="opt"><span>שפת ממשק<small>ברירת מחדל: לפי אוצריא — התוסף עוקב אחרי שפת האפליקציה</small></span><select id="s-lang"><option value="auto">לפי אוצריא (ברירת מחדל)</option><option value="he">עברית</option><option value="en">English</option></select></div></section>
 ${HOST ? `<section class="card"><h3>זיהוי בזמן לימוד</h3><p class="note">הזיהוי בזמן לימוד, הכפתורים בקורא וקיצורי המקלדת הם של עינים למקרא, ונקבעים בהגדרות שלו.</p></section>` : `     <section class="card"><h3>זיהוי בזמן לימוד</h3>
       ${opt("זיהוי אוטומטי", "מילה שמסמנים בספר מזוהה מעצמה", sw("s-auto", ST.auto))}
       ${opt("אופן הצגה", "מה קורה כשמילה מזוהה", seg("s-mode", [["toast", "הודעה"], ["panel", "פתיחת המילון"], ["off", "כבוי"]], ST.mode))}
@@ -737,6 +738,8 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
     $("#s-lst").onchange = e => { ST.listView = e.target.checked; applyFs(); save(); };
     if (!HOST) $("#s-noacr").onchange = e => { ST.noAcr = e.target.checked; save(); };
     $("#s-fopen").onchange = e => { ST.fOpen = e.target.checked; fOpen = ST.fOpen; save(); };
+    /* שפת ממשק: לפי אוצריא (ברירת מחדל), עברית או English — js/i18n.js */
+    const sLang = $("#s-lang"); if (sLang) { sLang.value = window.KLI_I18N ? KLI_I18N.choice : "auto"; sLang.onchange = e => { if (window.KLI_I18N) KLI_I18N.setChoice(e.target.value); }; }
   }
   /* 2.2.0: "מילים" — כל המילים מכל המאגרים, עם סינון לפי אות, מקור, הופעה בתנ"ך ומקור ההגדרה */
   let ALLW = null; const AF = { src: new Set(["d", "a", "w"]), /* 4.24.0 (#210): ברירת המחדל — כל המקורות, כדי שמילה כמו ״אבידה״ (ממילוג/ויקימילון) תופיע; 4.26.1 (#224): בלי מילוג (אפשר להוסיף בסינון) */ tnk: "", def: new Set(), name: "", acr: new Set() }; /* 2.9.0: בחירה מרובה בלחיצה (src/def/acr) */ const isAcrW = w => /"/.test(w) || !!(D.get(w) && D.get(w).s.some(x => /ראשי תיבות/.test(x[2] || ""))); let NAMES = null; const isName = w => { if (!NAMES) { NAMES = new Set(); const M = window.MH_INDEX || {}; for (const g of ["people", "amoraim"]) for (const ns of M[g] || []) for (const x of ns) NAMES.add(KK.norm(String(x).replace(/\s*\(.*\)\s*/g, ""))); } return NAMES.has(w); }; /* 2.5.0: מסנן שמות בני אדם (לפי ערכי האישים והתנאים והאמוראים של עינים למקרא) */ /* 2.4.0: ברירת המחדל — ערכים עם פירוש בלבד; שאר המאגרים בסינון */
