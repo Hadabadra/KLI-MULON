@@ -14,7 +14,7 @@
   /* היכן לא נוגעים: תוכן תורני ומילוני שמוצג בעברית תמיד */
   const SKIP = 'script,style,[contenteditable],.stext,.sbody,.nk,.pvtxt,.vq,.no-i18n,'
     /* מילים, שורשים, שמות ספרים וטקסט הספר — גם כשהם זהים למחרוזת ממשק (״כלים״, ״מילים״) */
-    + '.hero h2,.wlt td,.res,.rtw,.nw,.bsec,.toc a,.rdtoc,#rdTocList,#rdText,.rdt b,.tie,.ti>b,.tile>b,#rdSide h3';
+    + '.hero h2,.wlt td:not(.s),.res,.rtw,.nw,.bsec,.toc a,.rdtoc,#rdTocList,#rdText,.rdt b,.tie,.ti>b,.tile>b,#rdSide h3';
   /* כפתור שכל תוכנו הוא המילה עצמה */
   const isWord = (el) => {
     const w = el.closest('[data-go],[data-root],[data-srch]');
@@ -134,7 +134,9 @@
     if (document.getElementById('kli-i18n-css')) return;
     const s = document.createElement('style');
     s.id = 'kli-i18n-css';
-    s.textContent = 'html[lang="en"] .stext,html[lang="en"] .sbody,html[lang="en"] .nk,html[lang="en"] .pvtxt,html[lang="en"] .vq,html[lang="en"] .vq .quote,html[lang="en"] .rdbest{ direction: rtl; text-align: right; unicode-bidi: isolate; }';
+    s.textContent = 'html[lang="en"] .stext,html[lang="en"] .sbody,html[lang="en"] .nk,html[lang="en"] .pvtxt,html[lang="en"] .vq,html[lang="en"] .vq .quote,html[lang="en"] .rdbest,html[lang="en"] .bsec{ direction: rtl; text-align: right; unicode-bidi: isolate; }'
+      /* תיקוני פריסה לאנגלית בלבד: כרטיסי הכפתורים נשארו מימין לשמאל; השקף בעמוד הכניסה עלה על הנקודות; תיבת החיפוש: מקום לכפתור בצד הנכון */
+      + 'html[lang="en"] .hbf-card,html[lang="en"] .hbf-box{direction:ltr}html[lang="en"] .welc .wsl{flex-shrink:0}html[lang="en"] #q{padding-left:1em;padding-right:10.8em}html[lang="en"] .row.inl{flex-wrap:wrap}';
     (document.head || document.documentElement).appendChild(s);
   }
 
