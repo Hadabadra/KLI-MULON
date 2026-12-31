@@ -1,0 +1,1016 @@
+diff --git a/src/i18n-en.js b/src/i18n-en.js
+new file mode 100644
+index 0000000..1d2cf69
+--- /dev/null
++++ b/src/i18n-en.js
+@@ -0,0 +1,577 @@
++/* שני טורים — English interface strings.
++   Exact dictionary (window.SHNEY_LANG_EN) + patterns for strings with numbers/names.
++   Content (book text, commentaries, notes, headings, book/author names) is not here. */
++window.SHNEY_LANG_EN = {
++  /* toolbar */
++  'תצוגת הדפסה מתקדמת': 'Advanced Print View',
++  'הצג/הסתר את סרגל הכלים': 'Show/hide the toolbar',
++  'הגדרות': 'Settings',
++  'חזרה אחורה': 'Back',
++  'מעבר קדימה': 'Forward',
++  'לתיקייה העליונה': 'Up one folder',
++  'חזרה לתיקיה הראשית': 'Back to the top folder',
++  'טעינה מחדש': 'Reload',
++  'איתור ספר או מחבר בספריית אוצריא': 'Find a book or author in Otzaria',
++  'הצג/הסתר את חלונית בחירת הקובץ והחיפוש': 'Show/hide the file picker and search pane',
++  'הצג ניווט': 'Show navigation',
++  'הסתר ניווט': 'Hide navigation',
++  'נעץ את חלונית הניווט': 'Pin the navigation pane',
++  'בטל נעיצת חלונית הניווט': 'Unpin the navigation pane',
++  'בטל נעיצה': 'Unpin',
++  'תצוגה מפוצלת (Ctrl+\\)': 'Split view (Ctrl+\\)',
++  'לא נבחר ספר': 'No book selected',
++  'שם הספר הנוכחי': 'Current book name',
++  'הכותרת הקודמת': 'Previous heading',
++  'הכותרת הבאה': 'Next heading',
++  'הזן מספר דף': 'Enter page number',
++  'עבור לתצוגת ספר דו-עמודי': 'Switch to two-page book view',
++  'בחר את מספר הטורים': 'Choose the number of columns',
++  'טור 1': '1 column',
++  '2 טורים': '2 columns',
++  '3 טורים': '3 columns',
++  'חיפוש': 'Search',
++  'מצב יד: גרירה להזזת התצוגה': 'Hand mode: drag to move the view',
++  'מצב יד': 'Hand mode',
++  'הגדל תצוגת דף (זום)': 'Zoom in',
++  'הקטן תצוגת דף (זום)': 'Zoom out',
++  'התאם לרוחב המסך': 'Fit to screen width',
++  'התאם למסך': 'Fit to screen',
++  'התאם לעמוד שלם': 'Fit to full page',
++  'רענן את הספר הנוכחי': 'Refresh the current book',
++  'חזרה לתצוגה הרגילה במסך העיון, באותו מיקום': 'Return to the normal view in the reading screen, at the same position',
++  'מסך מלא': 'Full screen',
++  'עוד אפשרויות': 'More options',
++  'הדפסת מסמך': 'Print document',
++  'מספר הטורים': 'Columns',
++  'מסדר עמודים...': 'Arranging pages...',
++  'סגור הודעה': 'Close message',
++  'עבור לתצוגת גלילה אנכית': 'Switch to vertical scroll view',
++  'עבור לתצוגת ספר דו-עמודי': 'Switch to two-page book view',
++
++  /* tabs and library */
++  'פתח ספר חדש': 'Open a new book',
++  'פתח ספר': 'Open book',
++  'פתח טווח…': 'Open range…',
++  'פתח טווח': 'Open range',
++  'פתח את כל הספר': 'Open the whole book',
++  'פרטים': 'Details',
++  'פתח תיקייה': 'Open folder',
++  'ספרים אישיים': 'Personal books',
++  'ממסד ספרים אישי': 'Personal book database',
++  'תיקייה אישית': 'Personal folder',
++  'ספר אישי': 'Personal book',
++  'פעולות': 'Actions',
++  'שגיאה בטעינת הספרייה.': 'Error loading the library.',
++  'נסה שוב': 'Try again',
++  'טוען את ספריית אוצריא...': 'Loading the Otzaria library...',
++  'דף הבית של הספרייה': 'Library home',
++  'לא נמצאו תוצאות': 'No results found',
++  'אין ספרים בתיקייה זו': 'No books in this folder',
++  'טוען...': 'Loading...',
++  'טוען…': 'Loading…',
++  'סוג': 'Type',
++  'תיקייה': 'Folder',
++  'ספרים': 'Books',
++  'תיקיות': 'Folders',
++  'מחברים': 'Authors',
++  'דור': 'Generation',
++  'קטגוריה': 'Category',
++  'נושאים': 'Topics',
++  'מקום חיבור': 'Place of composition',
++  'שורות': 'Lines',
++  'תיאור': 'Description',
++  'אין פרטים זמינים על הספר.': 'No details available for this book.',
++  'מיקום בספרייה': 'Location in the library',
++  'פתח קובץ Word / טקסט מהמחשב בתצוגת הטורים': 'Open a Word or text file from the computer in columns view',
++  'פתח קובץ Word מהמחשב': 'Open a Word file from the computer',
++  'חיפוש ספר בכל ספריית אוצריא...': 'Search all Otzaria books...',
++  'בחר ספר לפתיחה': 'Choose a book to open',
++  'בחר ספר מהרשימה כדי לפתוח אותו בטאב חדש': 'Choose a book from the list to open it in a new tab',
++  'מאתר ספרים פתוחים באוצריא...': 'Looking for open books in Otzaria...',
++  'אין ספרים פתוחים באוצריא כרגע.': 'No books are open in Otzaria right now.',
++  'שגיאה בטעינת הספרים.': 'Error loading books.',
++  'מרענן רשימת ספרים...': 'Refreshing book list...',
++  'לא נמצאו ספרי טקסט זמינים.': 'No available text books found.',
++  'טווח…': 'Range…',
++  'פתח מכותרת מסוימת עד כותרת מסוימת': 'Open from a specific heading to a specific heading',
++  'מחפש בספריית אוצריא...': 'Searching the Otzaria library...',
++  'לא נמצאו ספרים תואמים.': 'No matching books found.',
++  'שגיאה בחיפוש ספרים.': 'Error searching books.',
++  'ספר חדש': 'New book',
++  'לא נבחר ספר עדיין': 'No book selected yet',
++
++  /* settings */
++  'סגור הגדרות': 'Close settings',
++  'כללי': 'General',
++  'הערות': 'Notes',
++  'קיצורים': 'Shortcuts',
++  'שפת ממשק': 'Interface language',
++  'לפי אוצריא (ברירת מחדל)': 'Follow Otzaria (default)',
++  'ברירת מחדל: לפי אוצריא — התוסף עוקב אחרי שפת האפליקציה': 'Default: follow Otzaria — the plugin uses the app language',
++  'הגדרות גופן': 'Font settings',
++  'גופן הספר': 'Book font',
++  'בחר גופן': 'Choose font',
++  'גופן תוכנה': 'App font',
++  'חיפוש או הקלדת שם גופן...': 'Search or type a font name...',
++  'חזרה למשיכת הגופן אוטומטית מהתוכנה': 'Return to using the app font automatically',
++  'גודל גופן הספר (pt)': 'Book font size (pt)',
++  'מרווח בין שורות': 'Line spacing',
++  'מרווח בין פסקאות (em)': 'Paragraph spacing (em)',
++  'הגדרות פריסה': 'Layout settings',
++  'גודל עמוד': 'Page size',
++  'A4 (210×297 מ"מ)': 'A4 (210×297 mm)',
++  'A5 (148×210 מ"מ)': 'A5 (148×210 mm)',
++  'Letter (216×279 מ"מ)': 'Letter (216×279 mm)',
++  'Legal (216×356 מ"מ)': 'Legal (216×356 mm)',
++  'מותאם אישית...': 'Custom...',
++  'מידות מותאמות אישית (מ"מ, רוחב × גובה)': 'Custom size (mm, width × height)',
++  'התאם אוטומטית לגודל המסך שלי (בלי רווחים בצדדים)': 'Fit automatically to my screen size (without side gaps)',
++  'הצג קו מפריד בין הטורים': 'Show a divider line between columns',
++  'סרגל כלים מצומצם': 'Compact toolbar',
++  'הצג כותרת עליונה ומספר עמוד': 'Show header and page number',
++  'תצוגת ספר דו-עמודי': 'Two-page book view',
++  'שני עמודים בשורה בתצוגת גלילה': 'Two pages side by side in scroll view',
++  'שוליים צדדיים (מ"מ)': 'Side margins (mm)',
++  '20 מ"מ': '20 mm',
++  'מרווח בין טורים (מ"מ)': 'Column gap (mm)',
++  '12 מ"מ': '12 mm',
++  'ניקוד ופיסוק': 'Vowels and punctuation',
++  'הסתר ניקוד': 'Hide vowel marks (nikud)',
++  'הסתר טעמי מקרא': 'Hide cantillation marks',
++  'שמות קדושים': 'Holy names',
++  'סינון שמות קדושים בטקסט המוצג': 'Filter holy names in the displayed text',
++  'ללא סינון - הצג ככתבו': 'No filter: show as written',
++  'רק שם הוי"ה המפורש': 'Only the explicit Tetragrammaton',
++  'כל שמות הקדושה (אלקים, א-דני, ש-די ו...)': 'All holy names (Elokim, Adonai, Shaddai, etc.)',
++  'אופן ההצגה (כשהסינון פעיל)': 'Display style (when filtering is active)',
++  'מקף (י-ה-ו-ה)': 'Hyphens (י-ה-ו-ה)',
++  'כינוי (יקוק / ה\' / אלוקים...)': 'Substitute (יקוק / ה\' / אלוקים...)',
++  'שם הוי"ה יופיע כ-י"י': 'The Tetragrammaton appears as י"י',
++  'הסתרת שם "א-ל" אגרסיבית (גם ללא ניקוד כלל)': 'Aggressive hiding of the name "א-ל" (even without vowels)',
++  'הגדרות צבע': 'Color settings',
++  'צבע הרקע (מאחורי העמוד)': 'Background color (behind the page)',
++  'בחר צבע רקע': 'Choose background color',
++  'ברירת מחדל': 'Default',
++  'התאמה אישית...': 'Custom...',
++  'איפוס לברירת המחדל': 'Reset to default',
++  'צבע העמוד': 'Page color',
++  'בחר צבע עמוד': 'Choose page color',
++  'צבע הכתב': 'Text color',
++  'בחר צבע כתב': 'Choose text color',
++  'השוואת התצוגה': 'Match display',
++  'מעתיק את צבעי הרקע/העמוד/הכתב מהחלונית הנוכחית לחלונית השנייה בתצוגה מפוצלת (חד-פעמי, לא משנה את החלונית הנוכחית)': 'Copies the background/page/text colors from the current pane to the other pane in split view (one-time, does not change the current pane)',
++  'הגדרות משיכה': 'Fetch settings',
++  'ערוצי משיכה מקבילים (מהירות)': 'Parallel fetch channels (speed)',
++  'מספר בקשות הרשת הנשלחות במקביל לאוצריא. ערך גבוה מהיר יותר אך עלול לגרום לעמודים לא מסודרים בספרים גדולים': 'Number of network requests sent to Otzaria at the same time. A higher value is faster but can leave pages out of order in large books',
++  '6 ערוצים': '6 channels',
++  'מסך פתיחה': 'Start screen',
++  'פוקוס אוטומטי בתיבת חיפוש': 'Auto focus in the search box',
++  'תיבת החיפוש של הרשימה הישנה': 'The old list\'s search box',
++  'תיבת החיפוש של הספרייה החדשה': 'The new library\'s search box',
++  'השוואת כל ההגדרות': 'Match all settings',
++  'מעתיק את כל ההגדרות מהחלונית הנוכחית לחלונית השנייה בתצוגה מפוצלת (חד-פעמי, לא משנה את החלונית הנוכחית)': 'Copies all settings from the current pane to the other pane in split view (one-time, does not change the current pane)',
++  'איפוס להגדרות ברירת מחדל': 'Reset to default settings',
++  'אפס את כל פריסות העמודים וערכי ברירת המחדל': 'Reset all page layouts and default values',
++  'הגדרות גופן להערות': 'Note font settings',
++  'גופן ההערות': 'Note font',
++  'בחר גופן להערות': 'Choose a font for notes',
++  'כמו הטקסט (ברירת מחדל)': 'Same as text (default)',
++  'חזרה לגופן הזהה לטקסט': 'Return to the same font as the text',
++  'כמו הטקסט': 'Same as text',
++  'גודל גופן ההערות (pt)': 'Note font size (pt)',
++  'מרווח בין שורות בהערות': 'Line spacing in notes',
++  'מרווח בין הערות (em)': 'Spacing between notes (em)',
++  'פריסת ההערות': 'Note layout',
++  'הצג הערות בשני טורים': 'Show notes in two columns',
++  'מרווח בין טורי ההערות (מ"מ)': 'Gap between note columns (mm)',
++  'הצג קו מפריד בין טורי ההערות': 'Show a divider line between note columns',
++  'איפוס הערות לברירת מחדל': 'Reset notes to default',
++  'אפס רק את הגדרות ההערות לברירת המחדל שלהן': 'Reset only the note settings to their defaults',
++  'הגדרות גופן למפרשים': 'Commentary font settings',
++  'גופן המפרשים': 'Commentary font',
++  'בחר גופן לחלונית המפרשים': 'Choose a font for the commentary pane',
++  'גופן מפרשים (ברירת מחדל)': 'Commentary font (default)',
++  'חזרה למשיכת גופן המפרשים אוטומטית מהתוכנה': 'Return to using the app commentary font automatically',
++  'גופן מפרשים (תוכנה)': 'Commentary font (app)',
++  'גודל גופן המפרשים (pt)': 'Commentary font size (pt)',
++  'מרווח בין שורות במפרשים': 'Line spacing in commentaries',
++  'צבע חלונית המפרשים': 'Commentary pane color',
++  'צבע רקע החלונית': 'Pane background color',
++  'בחר צבע רקע לחלונית המפרשים': 'Choose a background color for the commentary pane',
++  'ניקוד ופיסוק במפרשים': 'Vowels and punctuation in commentaries',
++  'הסתר ניקוד במפרשים': 'Hide vowel marks in commentaries',
++  'הסתר טעמי מקרא במפרשים': 'Hide cantillation marks in commentaries',
++  'תצוגת מקורות במפרשים': 'Source display in commentaries',
++  'הצג כותרת מקור לפני כל קטע': 'Show a source heading before each passage',
++  'איפוס הגדרות מפרשים לברירת מחדל': 'Reset commentary settings to default',
++  'אפס רק את הגדרות חלונית המפרשים לברירת המחדל שלהן': 'Reset only the commentary pane settings to their defaults',
++  'סנכרון מפרשים עם אוצריא': 'Sync commentaries with Otzaria',
++  'קח את בחירת המפרשים מאוצריא': 'Take the commentator selection from Otzaria',
++  'בפתיחת ספר שפתוח גם בטאב הקריאה באוצריא, המפרשים שנבחרו שם יהיו הבחירה ההתחלתית. אפשר אחר כך לבטל חלק מהם כאן.': 'When opening a book that is also open in the Otzaria reading tab, the commentators chosen there are the initial selection. You can later uncheck some of them here.',
++  'העבר שינויים שאני עושה כאן לאוצריא': 'Push changes I make here to Otzaria',
++  'כשמסמנים או מבטלים מפרש בחלונית, הוא יתווסף או יוסר גם בטאב הקריאה באוצריא (רק כשאותו ספר פתוח שם).': 'When you check or uncheck a commentator in the pane, it is added or removed in the Otzaria reading tab too (only when the same book is open there).',
++  'קיצורי מקשים': 'Keyboard shortcuts',
++  'איפוס קיצורים לברירת מחדל': 'Reset shortcuts to default',
++  'אפס רק את קיצורי המקשים לברירת המחדל שלהם': 'Reset only the keyboard shortcuts to their defaults',
++
++  /* colors (presets) */
++  'קרם בהיר': 'Light cream',
++  'בז\' חול': 'Sand beige',
++  'אפור חמים בהיר': 'Light warm gray',
++  'ירוק מנטה בהיר': 'Light mint green',
++  'תכלת בהיר': 'Light sky blue',
++  'סגול לבנדר בהיר': 'Light lavender',
++  'אפור כהה': 'Dark gray',
++  'שחור': 'Black',
++  'קרם עתיק': 'Antique cream',
++  'בז\' ספיה': 'Sepia beige',
++  'בז\' חם': 'Warm beige',
++  'ירוק בהיר': 'Light green',
++  'כחול בהיר': 'Light blue',
++  'שחור כמעט': 'Almost black',
++  'חום כהה': 'Dark brown',
++  'ירוק כהה': 'Dark green',
++  'כחול כהה': 'Dark blue',
++  'אדום כהה': 'Dark red',
++  'אפור בהיר': 'Light gray',
++  'לבן': 'White',
++  'קרם חם (ברירת מחדל)': 'Warm cream (default)',
++  'שנהב': 'Ivory',
++  'בז\' עדין': 'Soft beige',
++  'לבנדר בהיר': 'Light lavender',
++
++  /* navigation panel */
++  'גרור כדי לשנות את רוחב חלונית הניווט': 'Drag to resize the navigation pane',
++  'ניווט': 'Navigation',
++  'כותרות': 'Headings',
++  'איתור כותרת': 'Find a heading',
++  'הקלד טקסט לסינון רשימת הכותרות': 'Type text to filter the heading list',
++  'נקה': 'Clear',
++  'סגור חיפוש': 'Close search',
++  'הרחבה וכיווץ של הכותרות': 'Expand and collapse headings',
++  'איתור כותרות...': 'Find headings...',
++  'איתור כותרת...': 'Find a heading...',
++  'איתור כותרות': 'Find headings',
++  'חפש כאן...': 'Search here...',
++  'הקלד טקסט לחיפוש בתוכן הספר. Enter - התוצאה הבאה, Shift+Enter - הקודמת': 'Type text to search the book content. Enter: next result, Shift+Enter: previous',
++  'תוצאה קודמת (Shift+Enter)': 'Previous result (Shift+Enter)',
++  'תוצאה הבאה (Enter)': 'Next result (Enter)',
++  'תוצאה קודמת': 'Previous result',
++  'תוצאה הבאה': 'Next result',
++  'הקלד מילה לחיפוש בתוכן הספר. התוצאות יופיעו כאן עם נתיב הכותרות והקשר סביב המילה.': 'Type a word to search the book content. Results appear here with the heading path and the context around the word.',
++  'יש לטעון ספר כדי לראות את כותרות הניווט.': 'Load a book to see the navigation headings.',
++  'הצג/הסתר תתי-כותרות': 'Show/hide subheadings',
++  'הצג/הסתר סרגל כלים': 'Show/hide toolbar',
++  'על': 'On',
++  'הרחב/כווץ': 'Expand/collapse',
++  'כווץ הכל': 'Collapse all',
++  'הרחב הכל': 'Expand all',
++  'פתיחה אוטומטית לפי מיקום הקריאה': 'Auto open by reading position',
++  'טוען כותרות...': 'Loading headings...',
++  'לא נמצאו כותרות בניווט': 'No headings found in navigation',
++  'כל הספר': 'Whole book',
++  'נמצאה תוצאה אחת': '1 result found',
++  'יש להקליד לפחות 3 תווים כדי להתחיל בחיפוש.': 'Type at least 3 characters to start searching.',
++  'לא נמצאו תוצאות לחיפוש זה בספר.': 'No results found for this search in the book.',
++
++  /* main preview / commentary panel chrome */
++  'הצג מפרשים': 'Show commentaries',
++  'עמוד קודם (ימינה)': 'Previous page (right)',
++  'עמוד הבא (שמאלה)': 'Next page (left)',
++  'בחר ספר מהסרגל העליון כדי להתחיל...': 'Choose a book from the top bar to start...',
++  'המערכת תמשוך את הספר ותסדר אותו אוטומטית בעמודי A4 נפרדים.': 'The system will fetch the book and arrange it automatically into separate A4 pages.',
++  'גרור כדי לשנות את רוחב החלונית': 'Drag to resize the pane',
++  'מפרשים': 'Commentaries',
++  'קישורים': 'Links',
++  'סגור חלונית מפרשים': 'Close commentary pane',
++  'הרחב את כל המפרשים': 'Expand all commentaries',
++  'חפש בתוך המפרשים המוצגים...': 'Find',
++  'בחר אילו מפרשים יוצגו': 'Choose which commentaries to show',
++  'יש לטעון ספר כדי לראות מפרשים כאן.': 'Load a book to see commentaries here.',
++
++  /* shortcut modal */
++  'הגדרת קיצור מקשים מותאם אישית': 'Set a custom keyboard shortcut',
++  'התחל הקלטה ובחר קיצור': 'Start recording and choose a shortcut',
++  'לא הוגדר קיצור': 'No shortcut set',
++  'התחל הקלטה': 'Start recording',
++  'עצור הקלטה': 'Stop recording',
++  'לחץ על המקשים...': 'Press the keys...',
++  'שנה קיצור מקשים': 'Change keyboard shortcut',
++  'אישור': 'OK',
++  'ביטול': 'Cancel',
++
++  /* print and export */
++  'הדפסה ויצוא': 'Print and export',
++  'מה לייצא:': 'What to export:',
++  'הכל': 'Everything',
++  'טווח עמודים מותאם אישית': 'Custom page range',
++  'מעמוד': 'From page',
++  'עד עמוד': 'To page',
++  'גודל דף:': 'Page size:',
++  'כיוון הדף:': 'Page direction:',
++  'לגובה': 'Portrait',
++  'לרוחב': 'Landscape',
++  'איכות (ליצוא PDF):': 'Quality (for PDF export):',
++  'רגילה - קובץ קל וברור (מומלץ)': 'Normal: light file (recommended)',
++  'גבוהה - קובץ כבד יותר': 'High: larger file',
++  'דחוסה - קובץ קטן יותר (ניסיוני)': 'Compressed: smaller file (experimental)',
++  'דחוס יותר - קובץ קטן במיוחד (ניסיוני מאוד)': 'More compressed: very small file (highly experimental)',
++  'סוג קובץ (ליצוא Word):': 'File type (for Word export):',
++  'עימוד מדויק - כמו בתצוגה, שורה אחר שורה (לקריאה והדפסה)': 'Exact layout: line by line (for printing)',
++  'לעריכה - טקסט זורם עם טורים והערות שוליים אמיתיים': 'For editing: flowing text with real columns and footnotes',
++  'הטמעת גופן (ליצוא Word):': 'Font embedding (for Word export):',
++  'לא להטמיע - הגופן צריך להיות מותקן במחשב שפותח את הקובץ (קובץ קטן)': 'Do not embed: font must be installed',
++  'רק האותיות שבקובץ - קובץ קטן להעברה לאחר (אי אפשר להקליד בו אותיות שאינן בקובץ)': 'Only the letters in the file: small file for sharing (you cannot type letters that are not in the file)',
++  'הגופן כולו - קובץ גדול יותר, עריכה חופשית אצל כל אחד': 'The whole font: larger file, free editing for everyone',
++  'ייצוא ל-Word': 'Export to Word',
++  'קובץ Word עם הטקסט והעימוד כפי שהוא מוצג כאן (טקסט אמיתי, לא תמונה)': 'Word file with the text and layout as shown here (real text, not an image)',
++  'ייצוא ל-PDF': 'Export to PDF',
++  'הדפסה': 'Print',
++
++  /* export status / errors */
++  'אין ספר טעון לייצוא.': 'No book is loaded to export.',
++  'שגיאה: pdf-lib.min.js ו/או fontkit.umd.min.js לא נטענו כראוי.': 'Error: pdf-lib.min.js and/or fontkit.umd.min.js did not load properly.',
++  'מכין גופן...': 'Preparing font...',
++  'לא נמצא גופן לייצוא. בחר קובץ גופן דרך "גופן הספר" בהגדרות.': 'No font found for export. Choose a font file through "Book font" in settings.',
++  'מכין עמודים...': 'Preparing pages...',
++  'אין עמודים בטווח שנבחר.': 'No pages in the selected range.',
++  'יצוא PDF נכשל': 'PDF export failed',
++  'הגופן אינו גופן קווי-מתאר מסוג TrueType': 'The font is not a TrueType outline font',
++  'הגופן הוא גופן משתנה: הוטמעה גרסת ברירת המחדל שלו (הדגשה תיווצר על ידי Word).': 'The font is a variable font: its default version was embedded (bold will be produced by Word).',
++  'שגיאה: jszip.min.js ו/או docx-export.js לא נטענו כראוי.': 'Error: jszip.min.js and/or docx-export.js did not load properly.',
++  'מצמצם את הגופן לאותיות שבקובץ...': 'Subsetting the font to the letters in the file...',
++  'הוטמעו רק האותיות שבקובץ. אי אפשר להקליד בקובץ אותיות שלא הופיעו בו אלא אם הגופן מותקן במחשב.': 'Only the letters in the file were embedded. You cannot type letters that did not appear in it unless the font is installed on the computer.',
++  'צמצום הגופן נכשל': 'Font subsetting failed',
++  'צמצום הגופן נכשל, ולכן הוטמע הגופן כולו.': 'Font subsetting failed, so the whole font was embedded.',
++  'מצב עריכה: Word מעמד את הטקסט בעצמו, ולכן מעברי השורות והעמודים עשויים להיות שונים מעט מהתצוגה.': 'Edit mode: Word lays out the text itself, so line and page breaks may differ slightly from the view.',
++  'יצוא Word נכשל': 'Word export failed',
++  'שמירת גופן היצוא נכשלה (ייתכן שקובץ הגופן גדול מדי לאחסון המקומי)': 'Failed to save the export font (the font file may be too large for local storage)',
++  'שחזור גופן היצוא נכשל': 'Failed to restore the export font',
++  'הטמעת תמונה ביצוא PDF נכשלה': 'Failed to embed an image in the PDF export',
++  'מכין עמודים... ': 'Preparing pages... ',
++  'לעריכה': 'for editing',
++  '(לעריכה)': ' (for editing)',
++
++  /* import / external files */
++  'קובץ ה-Word אינו תקין (לא נמצא מבנה ZIP)': 'The Word file is invalid (no ZIP structure found)',
++  'מבנה ZIP שגוי': 'Invalid ZIP structure',
++  'הדפדפן המוטמע אינו תומך בפריסת קבצים דחוסים': 'The embedded browser does not support extracting compressed files',
++  'שיטת דחיסה לא נתמכת בקובץ': 'Unsupported compression method in the file',
++  'לא נמצא תוכן מסמך בקובץ ה-Word': 'No document content found in the Word file',
++  'לא ניתן היה לפענח את סגנונות הכותרות של קובץ ה-Word': 'Could not parse the heading styles of the Word file',
++  'שגיאה בפענוח הערות השוליים של קובץ ה-Word': 'Error parsing the footnotes of the Word file',
++  'הקובץ אינו בפורמט Compound File Binary תקין (.doc ישן)': 'The file is not a valid Compound File Binary format (old .doc)',
++  'מבנה FIB לא תקין - ייתכן שהקובץ פגום, מוצפן, או אינו קובץ .doc אמיתי': 'Invalid FIB structure: the file may be damaged, encrypted, or not a real .doc file',
++  'אין טבלת פיסות (Clx) - לא ניתן לשחזר עיצוב, רק טקסט פשוט': 'No piece table (Clx): cannot restore formatting, plain text only',
++  'טבלת הפיסות ריקה': 'The piece table is empty',
++  'לא נמצא זרם WordDocument בקובץ - ייתכן שהקובץ פגום או אינו קובץ .doc תקין': 'WordDocument stream not found in the file: the file may be damaged or not a valid .doc file',
++  'שחזור העיצוב המלא של קובץ ה-.doc נכשל - נופל בחזרה לטקסט פשוט': 'Failed to restore the full .doc formatting: falling back to plain text',
++  'פותח את הקובץ...': 'Opening the file...',
++  'שגיאה בפתיחת הקובץ': 'Error opening the file',
++  'הקובץ ריק מטקסט.': 'The file has no text.',
++  'משיכת תוכן העניינים הרשמי נכשלה': 'Failed to fetch the official table of contents',
++  'פתיחה מהמטמון נכשלה - ממשיכים בעימוד רגיל': 'Opening from cache failed: continuing with normal pagination',
++  'אימות המטמון נכשל': 'Cache validation failed',
++  'שגיאה בטעינת הספר.': 'Error loading the book.',
++  'טוען ומסדר עמודים ראשונים...': 'Loading and arranging the first pages...',
++  'מושך נתונים מהספר...': 'Fetching data from the book...',
++  'נא להמתין.': 'Please wait.',
++  'לא ניתן היה לפתוח את הספר בתצוגה הרגילה': 'Could not open the book in the normal view',
++  'פתיחה בתצוגה הרגילה נכשלה': 'Opening in the normal view failed',
++
++  /* range picker */
++  'בחר כותרת התחלה וכותרת סיום.': 'Choose a start heading and an end heading.',
++  'כותרת הסיום חייבת להופיע אחרי כותרת ההתחלה (או להיות אותה כותרת).': 'The end heading must come after the start heading (or be the same heading).',
++  'הטווח שנבחר ריק.': 'The selected range is empty.',
++  'פתיחת טווח בספר': 'Open a range in the book',
++  'טוען כותרות…': 'Loading headings…',
++  'לספר הזה אין תוכן עניינים, ולכן אי אפשר לבחור טווח לפי כותרות.': 'This book has no table of contents, so a range cannot be selected by headings.',
++  'אפשר לפתוח את כל הספר.': 'You can open the whole book.',
++  'מכותרת': 'From heading',
++  'עד כותרת (כולל כל מה שתחתיה)': 'To heading (including everything under it)',
++  'חיפוש כותרת…': 'Search heading…',
++  'לא נמצאו כותרות.': 'No headings found.',
++
++  /* commentary picker and tabs */
++  'בחירת מפרשים': 'Select commentaries',
++  'חזרה למפרשים': 'Back to commentaries',
++  'סינון מפרשים...': 'Filter commentaries...',
++  'שגיאה בטעינת רשימת המפרשים': 'Error loading the commentary list',
++  'לא נמצאו מפרשים לספר זה': 'No commentaries found for this book',
++  'חיפוש מפרש': 'Search commentary',
++  'הצג את כל המפרשים': 'Show all',
++  'לא נמצאו מפרשים תואמים לסינון': 'No commentaries match the filter',
++  'לא רלוונטי כאן': 'Not relevant here',
++  'הקישורים': 'the links',
++  'המפרשים': 'the commentaries',
++  'אין תוכן זמין': 'No content available',
++  'טוען רשימת מפרשים...': 'Loading commentary list...',
++  'שגיאה בטעינת רשימת המפרשים לספר זה': 'Error loading the commentary list for this book',
++  'לא נבחרו מפרשים להצגה': 'No commentaries chosen for display',
++  'בחר מפרשים באמצעות סמל הבחירה שלמעלה.': 'Choose commentaries with the selection icon above.',
++  'טוען תוכן מפרשים...': 'Loading commentary content...',
++  'לא נמצאו מפרשים מהנבחרים לקטע זה': 'No commentaries from the selected ones found for this passage',
++  'לא נמצאו מפרשים תואמים': 'No matching commentaries found',
++
++  /* link types and eras (filter chips) */
++  'פירוש': 'Commentary',
++  'פירוש על פירוש': 'Super-commentary',
++  'תרגום': 'Translation',
++  'פרשנות': 'Exegesis',
++  'דיבור המתחיל': 'Dibur HaMatchil',
++  'ביאור': 'Explanation',
++  'עיון': 'Reference',
++  'ציטוט': 'Quotation',
++  'מסורת הש"ס': 'Mesorat HaShas',
++  'עין משפט': 'Ein Mishpat',
++  'משנה בתלמוד': 'Mishnah in Talmud',
++  'נושא קרוב': 'Related topic',
++  'מקור': 'Source',
++  'לא מסווג': 'Uncategorized',
++  'חלוקה חלופית': 'Alternative TOC',
++  'אזכור': 'Allusion',
++  'פסיקת הלכה': 'Halachic ruling',
++  'הערות שוליים': 'Footnotes',
++  'תפילה': 'Liturgy',
++  'אוטומטי': 'Automatic',
++  'סיכום': 'Summary',
++  'ספרי מצוות': 'Sifrei Mitzvot',
++  'תורה שבכתב': 'Written Torah',
++  'חז"ל': 'Chazal',
++  'ראשונים': 'Rishonim',
++  'אחרונים': 'Acharonim',
++  'מחברי זמננו': 'Contemporary authors',
++  'ספרים נוספים': 'Other books',
++
++  /* links and notes subtabs */
++  'חפש בתוך הקישורים המוצגים...': 'Search...',
++  'חפש גם בתוכן הקישורים': 'Also search link content',
++  'הסתר מסננים': 'Hide filters',
++  'הצג מסננים': 'Show filters',
++  'טוען קישורים...': 'Loading links...',
++  'שגיאה בטעינת הקישורים': 'Error loading links',
++  'אין קישורים לטקסט הנראה במסך': 'No links for the text visible on screen',
++  'לא נמצאו קישורים תואמים': 'No matching links found',
++  'טוען הערות אישיות...': 'Loading personal notes...',
++  'שגיאה בטעינת ההערות האישיות': 'Error loading personal notes',
++  'אין הערות לטקסט הנראה במסך': 'No notes for the text visible on screen',
++  'ליצירה או לעריכת הערות, יש להשתמש במסך העיון הרגיל של אוצריא.': 'To create or edit notes, use the normal Otzaria reading screen.',
++
++  /* misc */
++  'טוען רשימת גופנים...': 'Loading font list...',
++  'לא נמצאו גופנים תואמים.': 'No matching fonts found.',
++  'הסר מהרשימה': 'Remove from list',
++  'בחר קובץ מהמחשב...': 'Choose a file from the computer...',
++  'רישום קובץ הגופן כ-FontFace נכשל': 'Failed to register the font file as FontFace',
++  'פתיחת טאב ספר חדש': 'Open a new book tab',
++  'פתיחת חיפוש בספר': 'Open book search',
++  'פתיחת ניווט כותרות': 'Open heading navigation',
++  'מעבר למספר העמוד בסרגל הכלים': 'Go to page number in the toolbar',
++  'התאמה לרוחב המסך': 'Fit to screen width',
++  'התאמה לגובה המסך': 'Fit to screen height',
++  'התאמה לעמוד שלם': 'Fit to full page',
++  'מעבר בין תצוגת גלילה לתצוגת ספר': 'Switch between scroll view and book view',
++  'חזרה לתצוגה הרגילה': 'Return to normal view',
++  'פתיחת/סגירת הגדרות': 'Open/close settings',
++  'ריענון הטאב הנוכחי': 'Refresh current tab',
++  'פתיחה/סגירה של חלונית המפרשים': 'Open/close the commentary pane',
++  'מעבר לטאב הבא (Tab)': 'Next tab (Tab)',
++  'מעבר לטאב הקודם (Tab)': 'Previous tab (Tab)',
++  'סגירת כל הטאבים': 'Close all tabs',
++  'סגירת הטאב הנוכחי': 'Close current tab',
++  'הגדלת זום': 'Zoom in',
++  'הקטנת זום': 'Zoom out',
++  'מעבר לקטע הקודם (סימון מפרשים)': 'Previous passage (commentary marking)',
++  'מעבר לקטע הבא (סימון מפרשים)': 'Next passage (commentary marking)',
++  'כווץ את כל המפרשים': 'Collapse all commentaries',
++  'הרחב את כל המפרשים': 'Expand all commentaries',
++  'כווץ את כל הקישורים': 'Collapse all links',
++  'הרחב את כל הקישורים': 'Expand all links',
++  'שם הקובץ': 'File name',
++  'Otzaria אינו זמין בחלון העליון': 'Otzaria is not available in the top window',
++
++  /* added for 14.3–14.6 */
++  'ייצוא חתימת פריסה (לבדיקת גרסאות)': 'Export layout signature (for version testing)',
++  'מוריד קובץ עם חתימת הפריסה של הספר הפתוח (מספר עמודים וגיבוב טקסט לכל עמוד), להשוואה בין גרסאות של התוסף': 'Downloads a file with the layout signature of the open book (page count and a text hash per page), for comparing plugin versions',
++  'אין ספר מעומד לייצוא': 'No paginated book to export',
++  'העימוד עדיין רץ - נסה שוב בעוד רגע': 'Pagination is still running: try again in a moment',
++  'טוען רכיבי ייצוא...': 'Loading export components...',
++  'לא ניתן לזהות אוטומטית גופנים מותקנים כרגע.': 'Installed fonts cannot be detected automatically right now.',
++  'אפשר במקום זאת להקליד למעלה את השם המדויק של הגופן הרצוי וללחוץ Enter.': 'Instead, type the exact font name above and press Enter.',
++  'סוג:': 'Type:',
++  'ספרים:': 'Books:',
++  'תיקיות:': 'Folders:',
++  'גלילה': 'Scroll',
++  'גלילה בין עמודי התצוגה': 'Scroll through the pages'
++};
++
++/* Patterns for dynamic strings: [RegExp, replacement string or function(match, ...groups)] */
++window.SHNEY_LANG_EN_PATTERNS = [
++  [/^(\d+(?:\.\d+)?) מ"מ$/, '$1 mm'],
++  [/^(\d+) ערוצים$/, '$1 channels'],
++  [/^עמוד (\d+)$/, 'Page $1'],
++  [/^נוצר קובץ: (\d+) עמודים$/, 'File created: $1 pages'],
++  [/^נכשלה טעינת (.+)$/, 'Failed to load $1'],
++  [/^מייצא\.\.\. עמוד (\d+) מתוך (\d+)$/, 'Exporting… page $1 of $2'],
++  [/^מייצא ל-Word\.\.\. עמוד (\d+) מתוך (\d+)$/, 'Exporting to Word… page $1 of $2'],
++  [/^הושלם! \((\d+) KB\)$/, 'Done! ($1 KB)'],
++  [/^הושלם! \((\d+) KB\) — (.+)$/, function (m) { return 'Done! (' + m[1] + ' KB) — ' + shneyTrNotes(m[2]); }],
++  [/^שגיאה ביצוא: (.+)$/, function (m) { var D = window.SHNEY_LANG_EN; var f = /^נכשלה טעינת (.+)$/.exec(m[1]); return 'Export failed: ' + (f ? 'Failed to load ' + f[1] : (D[m[1]] || m[1])); }],
++  [/^מסדר דפים ברקע\.\.\. עמודים מוכנים: (\d+)$/, 'Arranging pages in the background… pages ready: $1'],
++  [/^מושך נתונים\.\.\. \((\d+)\)$/, 'Fetching data... ($1)'],
++  [/^נמצאו (\d+) תוצאות$/, '$1 results found'],
++  [/^הצג עד רמה (\d+)$/, 'Show up to level $1'],
++  [/^הסתר סימני פיסוק במפרשים.*$/, 'Hide punctuation marks in commentaries'],
++  [/^הסתר סימני פיסוק.*$/, 'Hide punctuation marks'],
++  [/^מפרשים על (.+)$/, 'Commentaries on $1'],
++  [/^הצג את כל (.+)$/, function (m) { var D = window.SHNEY_LANG_EN; return 'Show all ' + (D[m[1]] || m[1]); }],
++  [/^כווץ את כל (.+)$/, function (m) {
++    var D = window.SHNEY_LANG_EN;
++    if (m[1] === 'המפרשים') return 'Collapse all commentaries';
++    if (m[1] === 'הקישורים') return 'Collapse all links';
++    return 'Collapse all ' + (D[m[1]] || m[1]);
++  }],
++  [/^הרחב את כל (.+)$/, function (m) {
++    var D = window.SHNEY_LANG_EN;
++    if (m[1] === 'המפרשים') return 'Expand all commentaries';
++    if (m[1] === 'הקישורים') return 'Expand all links';
++    return 'Expand all ' + (D[m[1]] || m[1]);
++  }],
++  [/^חזרה אל (.+)$/, 'Back to $1'],
++  [/^מעבר קדימה אל (.+)$/, 'Forward to $1'],
++  [/^איתור ספר או מחבר ב(.+)$/, function (m) {
++    return m[1] === 'ספריית אוצריא'
++      ? 'Find a book or author in Otzaria'
++      : 'Find a book or author in ' + m[1];
++  }],
++  [/^ייפתח מ־«(.+)» עד «(.+)» \(כולל\)\.$/, 'Will open from «$1» to «$2» (inclusive).'],
++  [/^לא נמצא קובץ של הגופן "(.+)" להטמעה\. שמו נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\.$/, 'Font file "$1" was not found for embedding. Its name was written to the file, and it will display correctly on a computer where the font is installed.'],
++  [/^אוצריא לא מסרה את קובץ הגופן "(.+)" \(בדרך כלל בגלל הגבלת רישיון ההטמעה שלו\)\. שמו נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\.$/, 'Otzaria did not provide the font file "$1" (usually because of its embedding license restriction). Its name was written to the file, and it will display correctly on a computer where the font is installed.'],
++  [/^פורמט קובץ הגופן \((.+)\) אינו ניתן להטמעה ב-Word\. שם הגופן נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\.$/, 'The font file format ($1) cannot be embedded in Word. The font name was written to the file, and it will display correctly on a computer where the font is installed.'],
++  [/^(\d+) תמונות לא ניתן היה לקרוא ולכן לא יוצאו\.$/, '$1 images could not be read and were not exported.']
++];
++
++/* Translate the note fragments that are appended to the export status line. */
++function shneyTrNotes(s) {
++  if (!s) return s;
++  var out = s;
++  var rules = [
++    [/לא נמצא קובץ של הגופן "([^"]+)" להטמעה\. שמו נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\./g,
++      'Font file "$1" was not found for embedding. Its name was written to the file, and it will display correctly on a computer where the font is installed.'],
++    [/אוצריא לא מסרה את קובץ הגופן "([^"]+)" \(בדרך כלל בגלל הגבלת רישיון ההטמעה שלו\)\. שמו נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\./g,
++      'Otzaria did not provide the font file "$1" (usually because of its embedding license restriction). Its name was written to the file, and it will display correctly on a computer where the font is installed.'],
++    [/פורמט קובץ הגופן \(([^)]+)\) אינו ניתן להטמעה ב-Word\. שם הגופן נרשם בקובץ, והוא יוצג נכון במחשב שבו הגופן מותקן\./g,
++      'The font file format ($1) cannot be embedded in Word. The font name was written to the file, and it will display correctly on a computer where the font is installed.'],
++    [/הגופן הוא גופן משתנה: הוטמעה גרסת ברירת המחדל שלו \(הדגשה תיווצר על ידי Word\)\./g,
++      'The font is a variable font: its default version was embedded (bold will be produced by Word).'],
++    [/מצב עריכה: Word מעמד את הטקסט בעצמו, ולכן מעברי השורות והעמודים עשויים להיות שונים מעט מהתצוגה\./g,
++      'Edit mode: Word lays out the text itself, so line and page breaks may differ slightly from the view.'],
++    [/הוטמעו רק האותיות שבקובץ\. אי אפשר להקליד בקובץ אותיות שלא הופיעו בו אלא אם הגופן מותקן במחשב\./g,
++      'Only the letters in the file were embedded. You cannot type letters that did not appear in it unless the font is installed on the computer.'],
++    [/צמצום הגופן נכשל, ולכן הוטמע הגופן כולו\./g, 'Font subsetting failed, so the whole font was embedded.'],
++    [/צמצום הגופן נכשל/g, 'Font subsetting failed'],
++    [/(\d+) תמונות לא ניתן היה לקרוא ולכן לא יוצאו\./g, '$1 images could not be read and were not exported.']
++  ];
++  for (var i = 0; i < rules.length; i++) out = out.replace(rules[i][0], rules[i][1]);
++  return out;
++}
+diff --git a/src/i18n.js b/src/i18n.js
+new file mode 100644
+index 0000000..a2aeac0
+--- /dev/null
++++ b/src/i18n.js
+@@ -0,0 +1,285 @@
++/* שני טורים — שפת ממשק: לפי אוצריא (ברירת מחדל), עברית או English.
++   עובד בהחלפת טקסט מדויק אחרי כל ציור (MutationObserver), בלי לגעת בלוגיקה של
++   קובץ התוסף, ובלי location.reload — מעבר שפה מתבצע במקום. תוכן הספר, המפרשים,
++   ההערות, הכותרות ושמות הספרים/המחברים אינם מתורגמים: הם אינם מפתח במילון,
++   והם גם מוחרגים במפורש דרך SKIP. */
++(function () {
++  'use strict';
++  const KEY = 'shney-lang';
++  const NS = 'SHNEY_I18N';
++  let choice = 'auto';      // auto | he | en
++  let lang = 'he';          // he | en  (השפה שמוחלת בפועל)
++  let dict = null;
++  let patterns = [];
++  const ATTRS = ['data-tooltip', 'title', 'placeholder', 'aria-label'];
++  /* היכן לא נוגעים: תוכן הספר והמפרשים, כותרות, שמות וטקסטים דתיים שמוצגים בעברית תמיד */
++  const SKIP = 'script,style,textarea,[contenteditable],.no-i18n,'
++    + '.print-page:not(.ui-page),'
++    + '.toc-text,.search-result-snippet,.search-result-path,'
++    + '.library-card-title,.library-card-author,.library-info-title,'
++    + '.commentary-entry-content:not(.is-empty),.commentary-entry-ref,.commentary-entry-group-title,.commentary-entry-group-subtitle,'
++    + '.rng-book,.rng-item,#nav-heading-title';
++  const skipped = (el) => !!(el && el.closest && el.closest(SKIP));
++  /* אלמנטים שמציגים שם ספר / כותרת / תיקייה: מתרגמים בהם רק את טקסטי הממשק הקבועים */
++  const TITLES = '#plugin-tabs .tab>span,#toolbar-title,#drawer-pane-nav-title,#drawer-pane-headings-title,'
++    + '#nav-heading-tooltip,.new-book-card span,.library-card,.library-breadcrumbs *,.commentary-picker-row-label';
++  const UI_TITLES = ['שם הספר הנוכחי', 'ספר חדש', 'לא נבחר ספר', 'לא נבחר ספר עדיין', 'ספריית אוצריא', 'הצג את כל המפרשים'];
++  const isContent = (el, v) => {
++    if (!el || !el.matches || !el.matches(TITLES)) return false;
++    const key = String(v).trim();
++    if (el.matches('.commentary-picker-row-label')) return !key.startsWith('הצג את כל ');
++    return !UI_TITLES.includes(key);
++  };
++  const origText = new WeakMap();   // צומת → הטקסט העברי המקורי
++  const origAttr = new WeakMap();   // אלמנט → { attr: value מקורי }
++
++  const norm = (x) => (/^en/i.test(String(x || '')) ? 'en' : 'he');
++
++  function readChoice() {
++    try {
++      const v = localStorage.getItem(KEY);
++      if (v === 'auto' || v === 'he' || v === 'en') return v;
++    } catch (e) { }
++    return 'auto';
++  }
++  function writeChoice(v) {
++    try { localStorage.setItem(KEY, v); } catch (e) { }
++  }
++
++  /* ── מילון ─────────────────────────────────────────────────────────── */
++  function loadDict(code) {
++    const D = code === 'en' ? window.SHNEY_LANG_EN : null;
++    dict = D && typeof D === 'object' ? D : null;
++    patterns = (Array.isArray(window.SHNEY_LANG_EN_PATTERNS)) ? window.SHNEY_LANG_EN_PATTERNS : [];
++    return !!dict;
++  }
++  function t(s) {
++    if (!dict || s == null) return s;
++    const str = String(s);
++    const key = str.trim();
++    if (!key || !/[\u05D0-\u05EA]/.test(key)) return s;
++    if (Object.prototype.hasOwnProperty.call(dict, key)) return str.replace(key, dict[key]);
++    for (const [re, to] of patterns) {
++      const m = re.exec(key);
++      if (m) {
++        /* הפונקציות במילון מצפות למערך ההתאמה (m[1]...), לא לארגומנטים של String.replace */
++        try {
++          const out = typeof to === 'function' ? to(m) : key.replace(re, to);
++          return str.replace(key, () => out);
++        } catch (e) { return s; }
++      }
++    }
++    return s;
++  }
++
++  /* ── מעבר על ה-DOM ─────────────────────────────────────────────────── */
++  function fixEl(el) {
++    if (!el || !el.getAttribute) return;
++    let saved = origAttr.get(el);
++    for (const a of ATTRS) {
++      const v = el.getAttribute(a);
++      if (v == null || !v) continue;
++      if (!saved) { saved = {}; origAttr.set(el, saved); }
++      if (saved[a] === undefined || (v !== saved[a] && v !== t(saved[a]))) saved[a] = v;
++      const nv = isContent(el, saved[a]) ? saved[a] : t(saved[a]);
++      if (nv !== v) el.setAttribute(a, nv);
++    }
++  }
++  function fixText(n) {
++    let base = origText.get(n);
++    if (base === undefined || (n.nodeValue !== base && n.nodeValue !== t(base))) { base = n.nodeValue; origText.set(n, base); }
++    const nv = isContent(n.parentElement, base) ? base : t(base);
++    if (nv !== n.nodeValue) n.nodeValue = nv;
++  }
++  function translateNode(root) {
++    if (!dict || !root) return;
++    /* צומת מנותק מהדף (מאגר הביניים של העימוד) אינו ממשק: שם יושב טקסט הספר בלי
++       .print-page מעליו, ותרגום כאן היה משנה את הספר (למשל "על" ← On). אם יצורף — ייתפס שוב. */
++    if (!root.isConnected) return;
++    if (root.nodeType === 3) {
++      const p = root.parentElement;
++      if (p && (skipped(p) || p.closest('textarea'))) return;
++      fixText(root);
++      return;
++    }
++    if (root.nodeType !== 1) return;
++    if (skipped(root)) return;
++    fixEl(root);
++    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
++    let n;
++    while ((n = walker.nextNode())) {
++      if (n.nodeType === 1) {
++        if (skipped(n)) continue;
++        fixEl(n);
++      } else if (n.nodeValue && n.nodeValue.trim()) {
++        const p = n.parentElement;
++        if (p && (skipped(p) || p.closest('textarea'))) continue;
++        fixText(n);
++      }
++    }
++  }
++  /* חזרה לעברית: מחזירים את הטקסט המקורי בלי טעינה מחדש של הדף */
++  function restoreNode(root) {
++    if (!root) return;
++    if (root.nodeType === 3) {
++      if (origText.has(root)) root.nodeValue = origText.get(root);
++      return;
++    }
++    if (root.nodeType !== 1) return;
++    const saved = origAttr.get(root);
++    if (saved) for (const a of Object.keys(saved)) root.setAttribute(a, saved[a]);
++    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
++    let n;
++    while ((n = walker.nextNode())) {
++      if (n.nodeType === 3) { if (origText.has(n)) n.nodeValue = origText.get(n); continue; }
++      const sv = origAttr.get(n);
++      if (sv) for (const a of Object.keys(sv)) n.setAttribute(a, sv[a]);
++    }
++  }
++
++  const heTitle = document.title;
++  let observer = null;
++  function watch() {
++    if (observer || typeof MutationObserver === 'undefined' || !document.body) return;
++    observer = new MutationObserver(muts => {
++      if (lang !== 'en') return;
++      for (const m of muts) {
++        if (m.type === 'characterData') translateNode(m.target);
++        else if (m.type === 'attributes') { if (m.target && m.target.nodeType === 1 && !skipped(m.target)) fixEl(m.target); }
++        else for (const n of m.addedNodes) translateNode(n);
++      }
++    });
++    observer.observe(document.body, {
++      childList: true, subtree: true, characterData: true,
++      attributes: true, attributeFilter: ATTRS
++    });
++  }
++
++  function styleOnce() {
++    if (document.getElementById('shney-i18n-css')) return;
++    const s = document.createElement('style');
++    s.id = 'shney-i18n-css';
++    s.textContent = [
++      /* עמודי הספר, המפרשים, ההערות, הכותרות ותוצאות החיפוש נשארים בכיווניות עברית */
++      'html[lang="en"] .print-page{direction:rtl;text-align:justify;}',
++      /* עמודי ההודעות של התוסף עצמו (טעינה/שגיאה/בחר ספר) הם ממשק באנגלית */
++      'html[lang="en"] .print-page.ui-page{direction:ltr;text-align:center;}',
++      'html[lang="en"] .commentary-picker-row{gap:0.5em;padding-inline:0.5em;}',
++      'html[lang="en"] .rng-overlay{direction:ltr;}',
++      /* סרגל הכלים הראשי נשאר במבנה RTL של התוסף (מיקום קבוע של כפתורים וכותרות ניווט) */
++      'html[lang="en"] #main-toolbar{direction:rtl;}',
++      /* גם סרגל הספרייה: ב-LTR חץ "חזרה" פונה הפוך, וב-375px כפתור הרענון עלה על שדה החיפוש */
++      'html[lang="en"] #new-book-toolbar{direction:rtl;}',
++      'html[lang="en"] #new-book-toolbar input{direction:ltr;text-align:left;}',
++      'html[lang="en"] .commentary-entry-content,html[lang="en"] .commentary-entry-ref,',
++      'html[lang="en"] .commentary-entry-group-title,html[lang="en"] .commentary-entry-group-subtitle,',
++      'html[lang="en"] .toc-text,html[lang="en"] .search-result-snippet,html[lang="en"] .search-result-path,',
++      'html[lang="en"] .library-card-title,html[lang="en"] .library-card-author,html[lang="en"] .library-info-title,',
++      'html[lang="en"] .rng-book,html[lang="en"] .rng-item,html[lang="en"] #nav-heading-title,',
++      'html[lang="en"] .new-book-dedication-text,html[lang="en"] .library-breadcrumbs{',
++      'direction:rtl;unicode-bidi:isolate;}',
++      'html[lang="en"] .commentary-picker-row-label{unicode-bidi:plaintext;}'
++    ].join('');
++    (document.head || document.documentElement).appendChild(s);
++  }
++
++  let selectEl = null;
++  function syncSelect() {
++    if (!selectEl) selectEl = document.getElementById('setting-ui-lang');
++    if (selectEl && selectEl.value !== choice) selectEl.value = choice;
++  }
++  function wireSelect() {
++    selectEl = document.getElementById('setting-ui-lang');
++    if (!selectEl || selectEl.__shneyLangWired) { syncSelect(); return; }
++    selectEl.__shneyLangWired = true;
++    selectEl.value = choice;
++    selectEl.addEventListener('change', () => { setChoice(selectEl.value); });
++  }
++
++  function setLang(code) {
++    const next = code === 'en' && loadDict('en') ? 'en' : 'he';
++    lang = next;
++    try {
++      const root = document.documentElement;
++      if (next === 'en') { root.setAttribute('lang', 'en'); root.setAttribute('dir', 'ltr'); styleOnce(); }
++      else { root.setAttribute('lang', 'he'); root.setAttribute('dir', 'rtl'); restoreNode(document.body); }
++      if (next === 'en') { translateNode(document.body); watch(); }
++      document.title = next === 'en' ? t(heTitle) : heTitle;
++      /* פריסות שתלויות בכיווניות (למשל מרכוז כותרת הניווט בסרגל) מחושבות מחדש */
++      try { window.dispatchEvent(new Event('resize')); } catch (e) { }
++      try { requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); } catch (e) { }
++      syncSelect();
++    } catch (e) { /* תקלה בתרגום לא מפילה את התוסף */ }
++    return next === 'en';
++  }
++
++  /* ── בחירה ידנית ───────────────────────────────────────────────────── */
++  function setChoice(v) {
++    choice = v === 'he' || v === 'en' ? v : 'auto';
++    writeChoice(choice);
++    syncSelect();
++    if (choice === 'auto') return detect();
++    return Promise.resolve(setLang(choice));
++  }
++
++  /* ── זיהוי שפת אוצריא (רק ב-auto) ─────────────────────────────────── */
++  function fromBoot(p) {
++    const bp = p || {};
++    return (bp.app && (bp.app.language || bp.app.locale)) || bp.locale || bp.language || bp.lang || null;
++  }
++  let detectSeq = 0;
++  async function detect(payload) {
++    const my = ++detectSeq;   /* תשובה מאוחרת של זיהוי קודם לא דורסת תשובה חדשה */
++    let raw = fromBoot(payload);
++    if (!raw && window.Otzaria && typeof window.Otzaria.call === 'function') {
++      try {
++        const res = await window.Otzaria.call('app.getLocale', {});
++        const d = (res && res.data) || res;
++        raw = (d && (d.locale || d.language)) || (typeof d === 'string' ? d : null);
++      } catch (e) { /* גרסת אוצריא בלי app.getLocale */ }
++    }
++    /* אוצריא קיימת ולא ענתה — נשארים עברית ולא מנחשים לפי שפת המערכת.
++       רק בלי אוצריא בכלל (תצוגה מקדימה בדפדפן) משתמשים בשפת הדפדפן. */
++    if (!raw && !window.Otzaria) { try { raw = navigator.language || (navigator.languages || [])[0] || null; } catch (e) { } }
++    if (my !== detectSeq) return lang === 'en';
++    return setLang(raw ? norm(raw) : 'he');
++  }
++
++  window[NS] = {
++    get choice() { return choice; },
++    get lang() { return lang; },
++    setChoice,
++    t,
++    detect,
++    reapply: () => { if (lang === 'en') translateNode(document.body); },
++  };
++
++  /* מאזין ל-plugin.boot של אוצריא: אם נשלחה שפה בבאשן והבחירה auto - מתאימים אליה */
++  try {
++    if (typeof Otzaria !== 'undefined' && Otzaria && typeof Otzaria.on === 'function') {
++      Otzaria.on('plugin.boot', p => {
++        if (choice !== 'auto') return;
++        const raw = fromBoot(p);
++        if (raw) detect(p);
++      });
++    }
++  } catch (e) { }
++
++  /* תצוגה מפוצלת: כשמחליפים שפה בחלונית אחת, גם השנייה מתעדכנת */
++  window.addEventListener('storage', e => {
++    if (e.key !== KEY) return;
++    choice = readChoice();
++    syncSelect();
++    if (choice === 'auto') detect(); else setLang(choice);
++  });
++
++  choice = readChoice();
++  const start = () => {
++    wireSelect();
++    if (choice === 'he') { setLang('he'); return; }
++    if (choice === 'en') { setLang('en'); return; }
++    detect();   // auto — לפי אוצריא; אין כאן שום reload
++  };
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
++  else start();
++})();
+diff --git a/src/index.html b/src/index.html
+index 143c61c..c6a0d0f 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -4267,6 +4267,21 @@
+             </div>
+             <div style="flex: 1; overflow-y: auto; padding: 16px;">
+                 <div class="settings-tab-pane active" id="settings-pane-general">
++
++                <div class="settings-section-title">שפת ממשק</div>
++                <div class="settings-group">
++                    <div class="settings-card">
++                        <div class="settings-control-group">
++                            <label for="setting-ui-lang">שפת ממשק</label>
++                            <select id="setting-ui-lang" class="settings-select">
++                                <option value="auto">לפי אוצריא (ברירת מחדל)</option>
++                                <option value="he">עברית</option>
++                                <option value="en">English</option>
++                            </select>
++                            <div style="margin-top: 6px; font-size: 0.78rem; color: var(--color-on-surface-variant); line-height: 1.4;">ברירת מחדל: לפי אוצריא — התוסף עוקב אחרי שפת האפליקציה</div>
++                        </div>
++                    </div>
++                </div>
+                 
+                 <div class="settings-section-title">הגדרות גופן</div>
+                 <div class="settings-group">
+@@ -5075,7 +5090,7 @@
+                 <svg viewBox="0 0 24 24"><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+             </button>
+             <div id="preview-area">
+-                <div class="print-page" style="column-count: 1; text-align: center;">
++                <div class="print-page ui-page" style="column-count: 1; text-align: center;">
+                     <br><br><br>
+                     <h2 style="color: var(--color-primary);">בחר ספר מהסרגל העליון כדי להתחיל...</h2>
+                     <p>המערכת תמשוך את הספר ותסדר אותו אוטומטית בעמודי A4 נפרדים.</p>
+@@ -7416,7 +7431,7 @@ function buildBookDOM() {
+                 const blob = new Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+                 const a = document.createElement('a');
+                 a.href = URL.createObjectURL(blob);
+-                a.download = String(tab.title || 'ספר').replace(/[\\/:*?"<>|]+/g, '-').trim() + (docxMode === 'edit' ? ' (לעריכה)' : '') + '.docx';
++                a.download = String(tab.title || 'ספר').replace(/[\\/:*?"<>|]+/g, '-').trim() + (docxMode === 'edit' ? ' (' + (window.SHNEY_I18N ? SHNEY_I18N.t('לעריכה') : 'לעריכה') + ')' : '') + '.docx';
+                 a.click();
+                 scheduleBlobUrlRelease(a.href);
+                 setPrintExportStatus('הושלם! (' + (res.bytes.length / 1024).toFixed(0) + ' KB)' + (notes.length ? ' — ' + notes.join(' ') : ''));
+@@ -11447,12 +11462,12 @@ const previewArea = document.getElementById('preview-area');
+                 // reader.openBook מחזיר true/false (לא זורק שגיאה) כשהספר לא נמצא/הזהות לא תואמת -
+                 // בלי הבדיקה הזו כישלון כזה היה קורה בשקט מוחלט, בלי שום משוב למשתמש.
+                 if (data === false) {
+-                    await Otzaria.call('ui.showError', { message: 'לא ניתן היה לפתוח את הספר בתצוגה הרגילה' });
++                    await Otzaria.call('ui.showError', { message: (window.SHNEY_I18N ? SHNEY_I18N.t('לא ניתן היה לפתוח את הספר בתצוגה הרגילה') : 'לא ניתן היה לפתוח את הספר בתצוגה הרגילה') });
+                 }
+             } catch (e) {
+                 console.error('פתיחה בתצוגה הרגילה נכשלה', e);
+                 try {
+-                    await Otzaria.call('ui.showError', { message: 'פתיחה בתצוגה הרגילה נכשלה' });
++                    await Otzaria.call('ui.showError', { message: (window.SHNEY_I18N ? SHNEY_I18N.t('פתיחה בתצוגה הרגילה נכשלה') : 'פתיחה בתצוגה הרגילה נכשלה') });
+                 } catch (_) { /* אם גם הצגת השגיאה נכשלת - אין מה לעשות מעבר לרישום ל-console */ }
+             }
+         }
+@@ -15337,7 +15352,7 @@ async function paginateContent(htmlContent, targetTabIndex) {
+             const lower = (file.name || '').toLowerCase();
+             const previewArea = document.getElementById('preview-area');
+             if (previewArea) {
+-                previewArea.innerHTML = `<div class="print-page" style="column-count:1;text-align:center;"><br><br><h2 style="color:var(--color-primary);">פותח את הקובץ...</h2></div>`;
++                previewArea.innerHTML = `<div class="print-page ui-page" style="column-count:1;text-align:center;"><br><br><h2 style="color:var(--color-primary);">פותח את הקובץ...</h2></div>`;
+             }
+ 
+             let html = '';
+@@ -15377,13 +15392,13 @@ async function paginateContent(htmlContent, targetTabIndex) {
+                 }
+             } catch (err) {
+                 if (previewArea) {
+-                    previewArea.innerHTML = `<div class="print-page" style="column-count:1;text-align:center;"><br><br><h3>שגיאה בפתיחת הקובץ</h3><p>${escapeHtmlText(err && err.message ? err.message : String(err))}</p></div>`;
++                    previewArea.innerHTML = `<div class="print-page ui-page" style="column-count:1;text-align:center;"><br><br><h3>שגיאה בפתיחת הקובץ</h3><p>${escapeHtmlText(err && err.message ? err.message : String(err))}</p></div>`;
+                 }
+                 return;
+             }
+ 
+             if (!html) {
+-                if (previewArea) previewArea.innerHTML = `<div class="print-page" style="column-count:1;text-align:center;"><br><br><h3>הקובץ ריק מטקסט.</h3></div>`;
++                if (previewArea) previewArea.innerHTML = `<div class="print-page ui-page" style="column-count:1;text-align:center;"><br><br><h3>הקובץ ריק מטקסט.</h3></div>`;
+                 return;
+             }
+ 
+@@ -15655,7 +15670,7 @@ async function paginateContent(htmlContent, targetTabIndex) {
+ 
+             document.getElementById('btn-print').disabled = true;
+             previewArea.innerHTML = `
+-                <div class="print-page" style="column-count:1;text-align:center;display:flex;flex-direction:column;justify-content:center;">
++                <div class="print-page ui-page" style="column-count:1;text-align:center;display:flex;flex-direction:column;justify-content:center;">
+                     <h2 id="loading-text" style="color:var(--color-primary);">מושך נתונים מהספר...</h2>
+                     <p>נא להמתין.</p>
+                 </div>`;
+@@ -15734,7 +15749,7 @@ async function paginateContent(htmlContent, targetTabIndex) {
+                 if (currentTab._viewGen !== viewGen && !currentTab._closed) return;
+                 currentTab.isRendering = false;
+                 if (targetTabIndex !== activeTabIndex) return;
+-                previewArea.innerHTML = "<div class='print-page'><h3>שגיאה בטעינת הספר.</h3></div>";
++                previewArea.innerHTML = "<div class='print-page ui-page'><h3>שגיאה בטעינת הספר.</h3></div>";
+             }
+         }
+ 
+@@ -18238,7 +18253,7 @@ async function paginateContent(htmlContent, targetTabIndex) {
+         return keys;
+     }
+     function linkChipLabel(key, bookTitle) {
+-        if (key === 'ON_BOOK') return ('על ' + (bookTitle || '')).trim();
++        if (key === 'ON_BOOK') return ((window.SHNEY_I18N ? SHNEY_I18N.t('על ') : 'על ') + (bookTitle || '')).trim();
+         const era = LINK_ERAS.find(e => e.key === key);
+         if (era) return era.name;
+         return LINK_TYPE_LABELS[key] || key;
+@@ -19494,7 +19509,7 @@ async function paginateContent(htmlContent, targetTabIndex) {
+                         } catch (err) {}
+                     };
+                     if (typeof Otzaria === 'undefined' || !Otzaria || typeof Otzaria.call !== 'function') {
+-                        reply(false, null, { message: 'Otzaria אינו זמין בחלון העליון' });
++                        reply(false, null, { message: (window.SHNEY_I18N ? SHNEY_I18N.t('Otzaria אינו זמין בחלון העליון') : 'Otzaria אינו זמין בחלון העליון') });
+                         return;
+                     }
+                     try {
+@@ -19655,6 +19670,8 @@ async function paginateContent(htmlContent, targetTabIndex) {
+     </script>
+     <script src="scrollbar-behavior.js"></script>
+     <script src="preview-scrollbar.js"></script>
++    <script src="i18n-en.js"></script>
++    <script src="i18n.js"></script>
+ </div><!-- /.app-shell -->
+ </div><!-- /#split-pane-a -->
+ <div id="split-divider"></div>
+diff --git a/src/manifest.json b/src/manifest.json
+index f3aabd0..15a4bab 100644
+--- a/src/manifest.json
++++ b/src/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "shney-turim-plugin",
+   "name": "שני טורים",
+-  "version": "14.6.0",
++  "version": "14.7.0",
+   "description": "הצגת מסמך כספר מודפס עם אפשרות למספר טורים",
+   "author": "D9+ח.צ וחד בדרא מוקדש בל\"נ לע\"נ הבה\"ח מאיר בן יבדלחט\"א ר' אברהם הראל שאער זצ\"ל",
+   "type": "webapp",
