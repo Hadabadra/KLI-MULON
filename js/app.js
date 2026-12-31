@@ -922,7 +922,7 @@ ${HOST ? "" : `     <section class="card"><h3>המלצות</h3>${window.AchatPro
   const LZ_BLOCK = new Set("אנטיכריסטוס דיסקו דיסקוטק יוגה מריחואנה מסגד פורני רוקנ'רול".split(" ")); /* מילים שאינן ראויות לתוסף — מוסתרות */
   function showLoaz(more) { /* 2.6.0: באותו עיצוב של "כל המילים" — אריחים, סרגל סינון (אות/שפה/פירוש), פירוש קצר בכל אריח */
     mode = "loaz"; tabs(); cur = null; const DEF = window.KK_LOAZDEF || {}, q = KK.norm($("#q").value || "");
-    const all = Object.entries(window.KK_LOAZ || {}).filter(([w]) => !LZ_BLOCK.has(w)), gl = w => { const r = D.get(KK.norm(w)); return r && (r.s[0] || [])[1] || DEF[w] || ""; };
+    const all = Object.entries(window.KK_LOAZ || {}).filter(([w]) => !LZ_BLOCK.has(w)), gl = w => { const r = D.get(KK.norm(w)); return r && (r.s[0] || [])[1] || DEF[w] || ((window.KK_MINDEF || {})[w] || [])[0] || ""; };
     if (!more) LZ.shown = PAGE; const langs = [...new Set(all.flatMap(([, l]) => l.split(",")))].sort((a, b) => a.localeCompare(b, "he"));
     let list = all.filter(([w, l]) => (!LZ.lang || l.split(",").includes(LZ.lang)) && (!q || KK.norm(w).startsWith(q)) && (!LZ.let || unf(w[0]) === LZ.let) && (!LZ.def || !!gl(w) === (LZ.def === "1")));
     const part = list.slice(0, LZ.shown), sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
