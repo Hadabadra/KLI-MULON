@@ -1,6 +1,7 @@
 """4.38.0: מוחק מנתוני התוסף מילים ופירושים שאינם ראויים (הרשימה: tools/unsuitable.txt).
   python3 tools/clean-unsuitable.py          # מנקה את data/ ואת tools/mindef/ ; מדפיס סיכום
   python3 tools/clean-unsuitable.py --check  # רק בודק; יוצא בשגיאה אם נשאר משהו (רץ לפני כל שחרור)
+מחיל גם את תיקוני התוכן של tools/content-fixes.txt.
 להריץ אחרי כל tools/fetch_wordlists.py, tools/build_hspell.py או tools/build_mindef.py."""
 import glob, json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); CHECK = "--check" in sys.argv
@@ -62,6 +63,52 @@ for p in sorted(glob.glob(os.path.join(ROOT, "tools/mindef/part-*.txt"))):
         if l[0] != "#" and "|" in l and (bad(w) or w in gone or BADDEF.search(l.split("|")[1])): note("mindef/" + os.path.basename(p), w)
         else: out.append(l)
     wr(p, t, "".join(out))
+# ---- תיקוני תוכן נקודתיים (tools/content-fixes.txt; ההסבר על הסימונים בראש הקובץ)
+OURS = "התוסף"; KEEP = ("מילון ארמי עברי", 'ספר השרשים לרד"ק', 'לעזי רש"י', "ראשי תיבות")
+def load(n):
+    t = rd(P(n)); i = t.index("={") + 1; d, e = json.JSONDecoder().raw_decode(t[i:]); return [t, i, e, d, False]
+F = {n: load(n) for n in ("dict", "wikdef", "loazdef", "mindef", "loaz")}
+def touch(n, w): F[n][4] = True; note(n, w + " (תיקון)")
+def drop(n, w):
+    if w in F[n][3]: del F[n][3][w]; touch(n, w)
+def senses(w, keep):
+    e = F["dict"][3].get(w)
+    if not e: return
+    s = [x for x in (keep(x) for x in e["s"]) if x]
+    if s != e["s"]:
+        touch("dict", w)
+        if s or e.get("l"): e["s"] = s
+        else: del F["dict"][3][w]
+for w in list(F["dict"][3]): senses(w, lambda x: None if "בערך זה קיים תוכן בעייתי" in x[1] else x)   # הודעת סינון של המכלול שנכנסה כפירוש
+HF = {}
+for ln, l in enumerate(open(os.path.join(ROOT, "tools/content-fixes.txt"), encoding="utf-8"), 1):
+    l = l.rstrip("\n")
+    if not l or l[0] == "#": continue
+    k, *a = l.split("|")
+    if len(a) < {"D": 2, "R": 3, "W": 2, "H": 2}.get(k, 1): sys.exit(f"content-fixes.txt שורה {ln}: {l}")
+    if k == "X":
+        for w in a:
+            senses(w, lambda x: x if any(s in x[2] for s in KEEP) else None)
+            for n in ("wikdef", "loazdef"): drop(n, w)
+            if F["mindef"][3].get(w, [""])[-1] != OURS: drop("mindef", w)
+    elif k == "D": senses(a[0], lambda x: None if a[1] in x[1] and not any(s in x[2] for s in KEEP) else x)
+    elif k == "R": senses(a[0], lambda x: [x[0], a[2], OURS] if a[1] in x[1] else x)
+    elif k == "W":
+        for n in ("wikdef", "loazdef"): drop(n, a[0])
+        if a[1] != "-" and F["mindef"][3].get(a[0]) != [a[1], "", OURS]: F["mindef"][3][a[0]] = [a[1], "", OURS]; touch("mindef", a[0])
+    elif k == "O":
+        for w in a: drop("loaz", w)
+    elif k == "H": HF.setdefault(a[0], set()).add(a[1])
+    else: sys.exit(f"content-fixes.txt שורה {ln}: סימון לא מוכר")
+for n, (t, i, e, d, ch) in F.items():
+    if ch: wr(P(n), t, t[:i] + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + t[i + e:])
+for p in sorted(glob.glob(P("hspell-[0-9]"))):
+    t = rd(p)
+    def fix(m):
+        an = m.group(2).split(","); ok = [x for x in an if x.rsplit(":", 1)[0] not in HF[m.group(1)]]
+        if len(ok) == len(an): return m.group(0)
+        note(os.path.basename(p), m.group(1) + " (תיקון)"); return m.group(1) + "\\t" + ",".join(ok or ["=:0"])
+    if HF: wr(p, t, re.sub(r'(?<=[|"])(%s)\\t([^|"]*)' % "|".join(map(re.escape, HF)), fix, t))
 if os.environ.get("LIST"): json.dump(HIT, open(os.environ["LIST"], "w"), ensure_ascii=False, indent=0)
 print("נמצאו" if CHECK else "נמחקו", sum(map(len, HIT.values())), {k: len(v) for k, v in HIT.items()})
 if CHECK and HIT: sys.exit("❌ נמצא תוכן שאינו ראוי — להריץ python3 tools/clean-unsuitable.py")
