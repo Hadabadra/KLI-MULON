@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'מה לשחרר: ivrit — רק ״לשון עברית״; all — את כולן, וקונקורדנציה גם לחנות'
+        description: 'מה לשחרר: ivrit — רק ״לשון עברית״; concordance — רק ״קונקורדנציה״, גיטהאב וחנות; all — את כולן, וקונקורדנציה גם לחנות'
         type: choice
-        options: [ivrit, all]
+        options: [ivrit, concordance, all]
         default: ivrit
 permissions:
   contents: write
@@ -31,6 +31,7 @@ jobs:
       - name: בנייה
         run: for v in nekia otzar ivrit concordance; do node tools/build-variant.js $v /tmp/v/$v; done
       - name: לשון עברית — שחרור בגיטהאב
+        if: inputs.what != 'concordance'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           set -e
@@ -50,8 +51,6 @@ jobs:
           }
           rel nekia       leshon-nekia   leshon-nekia.otzplugin   "לשון נקיה $(node -p 'require("/tmp/v/nekia/manifest.json").version')" "המאגר המלא, אחרי מחיקת מילים ופירושים שאינם ראויים." --prerelease
           rel otzar       otzar-halashon otzar-halashon.otzplugin "אוצר הלשון $(node -p 'require("/tmp/v/otzar/manifest.json").version')" "רק מילים שמופיעות בספריית אוצריא, אחרי סינון. הגרסה הזאת היא גם בתוך עינים למקרא." --prerelease
-          rel concordance concordance    konkordantzia.otzplugin  "קונקורדנציה 1.1.0" "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא." --latest=false
-          gh release edit concordance --title "קונקורדנציה 1.1.0" --notes "קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא."
           (cd recall && zip -qrD /tmp/v/leshon-hakodesh.otzplugin .)
           if gh release view leshon-hakodesh-5.0.1 >/dev/null 2>&1; then gh release upload leshon-hakodesh-5.0.1 /tmp/v/leshon-hakodesh.otzplugin --clobber
           else gh release create leshon-hakodesh-5.0.1 /tmp/v/leshon-hakodesh.otzplugin --title "לשון הקודש 5.0.1 — התוסף הושעה" --notes "הגרסה של התוסף לא הייתה מסוננת כראוי, ולכן התוסף הושעה מהחנות ואינו ניתן לשימוש יותר. הגרסה הזאת מחליפה את הגרסאות הקודמות, ויש בה רק הודעה וקישור להורדת הקונקורדנציה. אתכם הסליחה." --target "$GITHUB_SHA" --latest; fi
@@ -60,9 +59,18 @@ jobs:
           gh release edit test-a --title "הוחלפה ב״לשון נקיה״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/leshon-nekia" || true
           gh release edit test-b --title "לשון הקודש בלי ויקימילון — לא נתמכת עוד" --notes "הגרסה הזאת אינה נתמכת עוד." || true
           gh release edit test-c --title "הוחלפה ב״אוצר הלשון״" --notes "https://github.com/$GITHUB_REPOSITORY/releases/tag/otzar-halashon" || true
+      - name: קונקורדנציה — שחרור בגיטהאב
+        if: inputs.what == 'all' || inputs.what == 'concordance'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          (cd /tmp/v/concordance && zip -qrD /tmp/v/konkordantzia.otzplugin manifest.json index.html background.html css js data icon shared)
+          T="קונקורדנציה $(node -p 'require("/tmp/v/concordance/manifest.json").version')"; N="קונקורדנציה לתנ״ך, ולשונית ארמית: כל מילות הבבלי והירושלמי והמילונים הארמיים־עבריים שבאוצריא. ממשק בעברית ובאנגלית (הגדרות ← שפת ממשק)."
+          if gh release view concordance >/dev/null 2>&1; then gh release upload concordance /tmp/v/konkordantzia.otzplugin --clobber; gh release edit concordance --title "$T" --notes "$N"
+          else gh release create concordance /tmp/v/konkordantzia.otzplugin --title "$T" --notes "$N" --target "$GITHUB_SHA" --latest=false; fi
       - name: קונקורדנציה — חנות
         id: pub
-        if: inputs.what == 'all'
+        if: inputs.what == 'all' || inputs.what == 'concordance'
         continue-on-error: true
         timeout-minutes: 6
         uses: Otzaria/otzaria-plugin-validator@v1
