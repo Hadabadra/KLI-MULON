@@ -19,7 +19,7 @@ window.KLI_LANG_EN = (function () {
 נקה	Clear
 🔎 גם בפירושים	🔎 In definitions too
 חיפוש גם בתוך הפירושים	Search inside the definitions too
-הקלידו מילה, ראשי תיבות או שורש…	Type a word, an acronym or a root…
+הקלידו מילה, ראשי תיבות או שורש…	Word or root…
 סמנו מילה בספר, וההסבר יקפוץ אוטומטית. או חפשו כאן.	Select a word in a book and the explanation pops up. Or search here.
 שפת ממשק	Interface language
 לפי אוצריא (ברירת מחדל)	Follow Otzaria (default)
@@ -29,14 +29,14 @@ window.KLI_LANG_EN = (function () {
 מילה שמסמנים בספר מזוהה מעצמה	A word you select in a book is detected by itself
 אופן הצגה	Display mode
 מה קורה כשמילה מזוהה	What happens when a word is detected
-הודעה	Toast
+הודעה	Pop-up
 פתיחת המילון	Open the dictionary
 כבוי	Off
-אורך ההודעה הקופצת	Length of the toast
+אורך ההודעה הקופצת	Pop-up length
 הודעה קצרה נעלמת מהר יותר. אוצריא קובעת את זמן ההצגה ואינה מאפשרת לתוסף לשנותו	A short message goes away sooner. Otzaria sets the display time and does not let the plugin change it
 קצרה	Short
 רגילה	Normal
-השמטת ראשי תיבות מההודעה	Skip acronyms in the toast
+השמטת ראשי תיבות מההודעה	Skip acronyms in the pop-up
 מונע הצפה בערכים כמו א"א	Avoids clutter on entries such as א"א
 מקסימום מילים בבחירה	Maximum words in a selection
 תצוגה	Display
@@ -166,7 +166,7 @@ Ctrl+Alt+M על מילה מסומנת פותח את המילון. אפשר לש�
 אפשר גם	Also possible
 אות שימוש ומילה (לפי ההקשר)	Preformative letter and word (by context)
 תיקון	Correction
-+ הוספת פירוש (נשמר אצלך ונשלח לכולם)	+ Add a definition (saved for you and sent to everyone)
++ הוספת פירוש (נשמר אצלך ונשלח לכולם)	+ Add a definition
 דיווח טעות / תיקון שורש	Report an error / correct the root
 הפירוש נשמר מיד אצלך ונשלח למפתח להוספה לכולם. לקישור לערך אחר כתבו [[שם הערך]]	The definition is saved for you at once and sent to the developer to add for everyone. To link another entry, write [[entry name]]
 שורש	Root
@@ -486,10 +486,10 @@ PDF / הדפסה	PDF / print
 window.KLI_LANG_EN_PATTERNS = [
   [/^(\d+) מילים$/, '$1 words'],
   [/^(\d+) מילים באות (.+)$/, '$1 words in letter $2'],
-  [/^הצג עוד \((\d+)\)$/, 'Show more ($1)'],
+  [/^הצג עוד \(([\d,]+)\)$/, 'Show more ($1)'],
   [/^נשלחו (\d+) סימונים\. תודה!$/, 'Sent $1 marks. Thank you!'],
   [/^בודק… (\d+)\/(\d+)$/, 'Checking… $1/$2'],
-  [/^אות: (.+)$/, 'Letter: $1'],
+  [/^אות: (.+)$/, function (m, rest) { var D = window.KLI_LANG_EN; var tr = function (x) { if (D[x]) return D[x]; var a = /^([\d,]+) מילים$/.exec(x); if (a) return a[1] + ' words'; a = /^([\d,]+) שורשים$/.exec(x); if (a) return a[1] + ' roots'; if (x.indexOf(' / ') > -1) return x.split(' / ').map(tr).join(' / '); return x; }; return 'Letter: ' + rest.split(' · ').map(tr).join(' · '); }],
   [/^מילה לועזית · (.+)$/, 'Loanword · $1'],
   [/^עוד פירושים \((\d+)\)$/, 'More definitions ($1)'],
   [/^([\u05D0-\u05EA"׳״]+) \((\d+)\)$/, '$1 ($2)'],
@@ -588,8 +588,8 @@ Object.assign(window.KLI_LANG_EN, {
   'בשימוש הראשון המילון נטען למכשיר — ואז הערכים, השורשים והניתוחים זמינים גם בלי אינטרנט.':
     'On first use the dictionary is loaded to the device — after that, entries, roots and analyses are available even without internet.',
   'טוען את המילון…': 'Loading the dictionary…',
-  'הסבר בכללי הדקדוק: מילים ושורשים': 'Explain in grammar rules: words and roots',
-  'הסבר בכללי הדקדוק: ניתוח המשפט': 'Explain in grammar rules: sentence analysis',
+  'הסבר בכללי הדקדוק: מילים ושורשים': 'Grammar rules: words and roots',
+  'הסבר בכללי הדקדוק: ניתוח המשפט': 'Grammar rules: sentence analysis',
   'בלי ר"ת': 'without acronyms',
   'המילון / האקדמיה / ויקימילון': 'Dictionary / Academy / Wiktionary',
   'המילוג': 'Milog', 'ויקימילון': 'Wiktionary', 'האקדמיה': 'Academy',
@@ -597,13 +597,13 @@ Object.assign(window.KLI_LANG_EN, {
 });
 window.KLI_LANG_EN_PATTERNS.push(
   [/^במספרים$/, 'In numbers'],
-  [/^([\d,]+) ערכים עם פירוש · ([\d,]+) צורות עבריות בכל הנטיות · ([\d,]+) צורות בתנ"ך · ([\d,]+) מילים בסך הכל( · ([\d,]+) שורשים)?$/,
-   '$1 entries with a definition · $2 Hebrew forms in all inflections · $3 forms in Tanach · $4 words in total$5'],
+  [/^([\d,]+) ערכים עם פירוש · ([\d,]+) צורות עבריות בכל הנטיות · ([\d,]+) צורות בתנ"ך · ([\d,]+) מילים בסך הכל(?: · ([\d,]+) שורשים)?$/,
+   function (m, a, b, c, d, e) { return a + ' entries with a definition · ' + b + ' Hebrew forms in all inflections · ' + c + ' forms in Tanach · ' + d + ' words in total' + (e ? ' · ' + e + ' roots' : ''); }],
   [/^פירוש וניתוח לשון הקודש · גרסה (.+)$/, 'A dictionary and analysis of Leshon HaKodesh · version $1'],
   [/^מקורות ומפרשים \((\d+)\)$/, 'Sources and commentaries ($1)'],
   [/^(\d+) שורשים$/, '$1 roots'],
   [/^שורש: (.+)$/, 'Root: $1'],
-  [/^(\d+) מילים מכל המאגרים(.*)$/, '$1 words from all datasets$2'],
+  [/^([\d,]+) מילים מכל המאגרים(.*)$/, function (m, n, rest) { rest = rest.replace('. השיוך לשורש אוטומטי ועלול לטעות.', '').replace(' · השורש בספר השרשים לרד"ק', ' · the root is in Sefer HaShorashim by Radak').replace(' · שורש משוער', ' · estimated root'); return n + ' words from all datasets' + rest + '. The assignment to a root is automatic and may be wrong.'; }],
   [/^השורש "(.+)" לא נמצא באינדקס\. אפשר להוסיף אותו בכפתור "\+ הוספת שורש"\.$/, 'The root “$1” was not found in the index. You can add it with the “+ Add root” button.'],
   [/^המילה אינה במאגרי הצורות.*$/, 'The word is not in the form datasets (Tanach, Hspell, Milog, Wiktionary, Academy). It may be spelled differently — you can search for it in Otzaria and in the concordance.']
 );
@@ -617,7 +617,245 @@ Object.assign(window.KLI_LANG_EN, {
   'דיווח על קטע': 'Report a passage',
   'מפת פסוק לפי הטעמים': 'Verse map by cantillation'
 });
+/* concordance variant: interface strings, filters, Aramaic tab and Hebrew-source notes */
+Object.assign(window.KLI_LANG_EN, {
+  'הכל': 'All',
+  'עם פירוש (רד"ק)': 'With a definition (Radak)',
+  'עם פירוש (רד״ק)': 'With a definition (Radak)',
+  'ספר השרשים לרד"ק': 'Sefer HaShorashim by Radak',
+  'ספר השרשים לרד״ק': 'Sefer HaShorashim by Radak',
+  'תוספת התוסף': 'Plugin addition',
+  'תיקון התוסף': 'Plugin correction',
+  'כל האורכים': 'All lengths',
+  'שורש בן שלוש': 'Three-letter root',
+  'שורש מרובע': 'Four-letter root',
+  'שורש בן שתיים (גרעין דו־עיצורי)': 'Two-letter root (two-consonant core)',
+  'כל הגזרות': 'All conjugation classes',
+  'ל"ה': 'Lamed-he',
+  'ע"ו/ע"י': 'Ayin-vav / ayin-yod',
+  'פ"נ': 'Pe-nun',
+  'פ"י': 'Pe-yod',
+  'ע"ע': 'Ayin-ayin',
+  'גרוניות': 'Gutturals',
+  'כל המקורות (ללא משוער)': 'All sources (without estimated)',
+  'הכל — מאומת ומשוער': 'All — verified and estimated',
+  'בספר השרשים לרד"ק': 'In Sefer HaShorashim by Radak',
+  'בספר השרשים לרד״ק': 'In Sefer HaShorashim by Radak',
+  'מזוהה מן המילון בלבד': 'From the dictionary only',
+  'במחלוקת / כמה אפשרויות': 'In dispute / several options',
+  'משוער — לא אומת (מילים לועזיות וחדשות)': 'Estimated — not verified (loanwords and new words)',
+  'הסבר בכללי הדקדוק: השורש ואותיות השימוש': 'Grammar rules: root and prefix letters',
+  'הסבר בכללי הדקדוק: מילים נרדפות': 'Grammar rules: synonyms',
+  'הסבר בכללי הדקדוק: הארמית שבמקרא ובגמרא': 'Grammar rules: Aramaic in Tanach and Talmud',
+  'ספר מספריית אוצריא — כל מילה לחיצה, והפירוש בצד': 'A book from the Otzaria library — click any word for its definition',
+  'סמנו קטע בספר ולחצו כדי לדווח עליו': 'Select a passage in the book and click to report it',
+  'ייצוא והורדה': 'Export and download',
+  'Word מעוצב (.docx) מ-GitHub ↗': 'Styled Word (.docx) from GitHub ↗',
+  '⚠ נוצר על ידי בינה מלאכותית (AI) ועדיין לא עבר בדיקה של מומחה; ייתכנו טעויות. נכתב מחדש על פי ספרי הדקדוק המקובלים (לא הועתק). הקישורים ↗ פותחים ספרים מספריית אוצריא; מקום שלא נבדק מסומן "לא אומת".': '⚠ Created with artificial intelligence (AI) and not yet checked by an expert; errors are possible. Rewritten from standard grammar books (not copied). The ↗ links open books from the Otzaria library; a place that was not checked is marked "not verified".',
+  'דקדוק לשון הקודש — מדריך מורחב': 'Grammar of Leshon HaKodesh — an expanded guide',
+  'לחיצה כפולה על מילה בספר — ניתוח המילה (שורש, בניין, ערך).': 'Double-click a word in the book — word analysis (root, binyan, entry).',
+  'הצג המלצות': 'Show recommendations',
+  'הודעה קטנה על "אחת שאלתי", לכל היותר פעם בשבוע': 'A short message about "Achat Sha\'alti", at most once a week',
+  'עדיין לא הוספתם פירושים. אפשר להוסיף מתוך ערך (״הוספת ערך״).': 'You have not added definitions yet. You can add one from an entry (“Add an entry”).',
+  'אחת שאלתי': 'Achat Sha\'alti',
+  'המלצה': 'Recommendation',
+  'מאת': 'By',
+  'סגירה': 'Close',
+  'להורדה ↗': 'Download ↗',
+  'להסבר בפורום ↗': 'Read on the forum ↗',
+  'שמור דף הסבר': 'Save the explanation page',
+  'שמור דף הסבר וקישורים': 'Save the explanation page and links',
+  'אל תציג שוב': 'Don\'t show again',
+  '— הופך את המחשב לאוצריא ו-Word בלבד, כדי ללמוד בלי להתפזר.': '— turns the computer into Otzaria and Word only, so you can study without distractions.',
+  'הופך את המחשב לאוצריא ו-Word בלבד, כדי ללמוד בלי להתפזר.': 'turns the computer into Otzaria and Word only, so you can study without distractions.',
+  'אוצריא במצב "ללא גישה לאינטרנט" — אפשר לשמור קובץ קצר עם ההסבר והקישורים ולהעבירו למחשב מחובר.': 'Otzaria is in "no internet access" mode — you can save a short file with the explanation and links and move it to a connected computer.',
+  'הקובץ נשמר בתיקיית ההורדות. פתחו אותו במחשב מחובר — הקישורים לחיצים': 'The file was saved to the Downloads folder. Open it on a connected computer — the links are clickable',
+  'לא יוצג שוב. אפשר להחזיר בהגדרות ← "הצג המלצות"': 'Not shown again. You can restore it in Settings → "Show recommendations"',
+  'להורדת קובץ ההתקנה ↗': 'Download the installer file ↗',
+  'לפוסט בפורום אוצריא ↗': 'Otzaria forum post ↗',
+  'אחת שאלתי – ללמוד בלי להתפזר': 'Achat Sha\'alti – study without distractions',
+  'הורדת התוסף מ-GitHub': 'Download the plugin from GitHub',
+  'בחנות התוספים של אוצריא': 'In the Otzaria plugin store',
+  'במקום התוסף ״לשון הקודש״': 'Instead of the Leshon HaKodesh plugin',
+  '״קונקורדנציה״ יוצאת במקום התוסף ״לשון הקודש״. ״לשון הקודש״ לא היה מסונן, ועל כן המשתמשים מתבקשים להסיר אותו.': '“Concordance” replaces the “Leshon HaKodesh” plugin. “Leshon HaKodesh” was not filtered, so users are asked to remove it.',
+  'הגרסאות האחרונות בגיטהאב:': 'The latest versions on GitHub:',
+  'המאגר המלא, אחרי סינון': 'The full dataset, after filtering',
+  'המאגר המלא, אחרי סינון (הגרסה הזאת)': 'The full dataset, after filtering (this version)',
+  'רק מילים שבספריית אוצריא, אחרי סינון; היא גם בתוך ״עינים למקרא״': 'Only words in the Otzaria library, after filtering; it is also inside “Einayim LaMikra”',
+  'רק מילים שבספריית אוצריא, אחרי סינון; היא גם בתוך ״עינים למקרא״ (הגרסה הזאת)': 'Only words in the Otzaria library, after filtering; it is also inside “Einayim LaMikra” (this version)',
+  'לשון נקיה ↗': 'Leshon Nekiya ↗',
+  'אוצר הלשון ↗': 'Otzar HaLashon ↗',
+  'המילים, מספר המופעים והמקומות — מנוסח התנ"ך. הפירושים הקצרים — מספר השרשים לרד"ק ומטבלת מילים שכיחות של התוסף. הנרדפות — מ״יאיר אור״ ומ״הכרמל״ למלבי"ם. ניתוח הצורות — Hspell. הארמית — מילות התלמודים שבספריית אוצריא, והמילונים שבאוצריא: פשיטא, שיח ישראל ופירוש אונקלוס על התורה.': 'The words, the number of occurrences and the places — from the wording of Tanach. The short definitions — from Sefer HaShorashim by Radak and the plugin word-frequency table. The synonyms — from “Yair Or” and “HaCarmel” by Malbim. Form analysis — Hspell. The Aramaic — the words of the Talmuds in the Otzaria library, and the dictionaries in Otzaria: Peshita, Siach Yisrael and Targum Onkelos on the Torah.',
+  'השורשים והבניינים הם זיהוי אוטומטי של התוסף ועלולים לטעות — אפשר לתקן דרך "דיווח" בכל ערך.': 'The roots and binyanim are the plugin\'s automatic identification and may be wrong — you can correct them via "Report" in any entry.',
+  'חד בדרא, המפתח הראשי, השהה את עבודתו — הפיתוח ממשיך 🙏': 'Chad Badra, the main developer, paused his work — development continues 🙏',
+  'חד בדרא, המפתח הראשי של התוסף, השהה את עבודתו, כי היא גזלה מזמן הלימוד. הפיתוח לא נעצר: חיים אליעזר שלמה הצטרף להמשך הפיתוח, ושמו נוסף לשם המפתח של התוסף. ברכות ותודה רבה לו! ומי שעוד רוצה לעזור בפיתוח — מוזמן, הקישורים כאן.': 'Chad Badra, the main developer of the plugin, paused his work because it took time from study. Development did not stop: Chaim Eliezer Shlomo joined to continue development, and his name was added to the plugin developer name. Blessings and many thanks to him! Anyone who wants to help with development is invited — the links are here.',
+  '⭐ תנו כוכב לחיים אליעזר שלמה בגיטהאב': '⭐ Star Chaim Eliezer Shlomo on GitHub',
+  '⭐ לדירוג התוסף בחנות': '⭐ Rate the plugin in the store',
+  '© כל הזכויות שמורות — קונקורדנציה, תוסף לאוצריא מאת Hadabadra (חד בדרא).': '© All rights reserved — Concordance, an Otzaria plugin by Hadabadra (Chad Badra).',
+  '© כל הזכויות שמורות — קונקורדנציה, תוסף לאוצריא · Hadabadra': '© All rights reserved — Concordance, an Otzaria plugin · Hadabadra',
+  'אין כרגע תכנון פתוח. בקשות אפשר לשלוח מכפתור הדיווח.': 'There is no open plan right now. You can send requests with the report button.',
+  'אותה מילה בכתיב אחר (למשל משל ← מושל) — לבחירתכם לפי ההקשר.': 'The same word in another spelling (for example משל ← מושל) — choose by context.',
+  'בתלמוד ובמילון הארמי': 'In the Talmud and the Aramaic dictionary',
+  'תלמוד בבלי': 'Babylonian Talmud',
+  'תלמוד ירושלמי': 'Jerusalem Talmud',
+  'במילון בלבד': 'In the dictionary only',
+  'מופע אחד:': 'One occurrence:',
+  '— הקונקורדנציה למילה; לכל צורות השורש — מדף השורש': '— the concordance is for the word; for all root forms — see the root page',
+  'הקונקורדנציה למילה; לכל צורות השורש — מדף השורש': 'the concordance is for the word; for all root forms — see the root page',
+  'מילים שמוזכרות בפירוש הערך, ומילים שבפירושן מוזכר הערך.': 'Words mentioned in the definition, and words whose definition mentions this entry.',
+  'נרדפים במאגר, והמילה בהכרמל ובספרי הנרדפות שבספרייה': 'Synonyms in the database, and the word in HaCarmel and the synonym books in the library',
+  'חיפוש המילה בספרייה לפי סדר התקופות': 'Search for the word in the library in order of the periods',
+  'התוסף גימטריא מתקדמת — המילה מועתקת ללוח': 'The Gematria Mitkademet plugin — the word is copied to the clipboard',
+  'התוסף פרפראות לתנ״ך (דילוגי אותיות, גימטריה, ראשי תיבות) — המילה מועתקת ללוח': 'The Parparaot LaTanach plugin (letter skips, gematria, acronyms) — the word is copied to the clipboard',
+  'התוסף קורא ZIM (ויקיסוגיה, מילון כלי קודש ועוד) — המילה מועתקת ללוח, להדבקה בחיפוש שם': 'The ZIM reader plugin (WikiSourcia, Kli Kodesh dictionary and more) — the word is copied to the clipboard to paste in its search',
+  'רס"ג — שבעים המילים הבודדות (ספרייה גרסה 37)': 'Rasag — The Seventy Words (library version 37)',
+  'הכרמל למלבי"ם — הערך בספר שבספרייה': 'HaCarmel by Malbim — the entry in the book in the library',
+  'שם של אדם — אין שורש (ברירת מחדל)': 'A person\'s name — no root (default)',
+  'צירוף או שם של כמה מילים — אין לו שורש אחד; השורש של כל מילה בערך שלה': 'A phrase or multi-word name — it has no single root; the root of each word is in its own entry',
+  'מילה ארמית — אין שורש (ברירת מחדל; אפשר להפעיל בהגדרות)': 'An Aramaic word — no root (default; can be enabled in settings)',
+  'מילה שאינה מוכרת (לועזית, ארמית, שם או מונח חדש) — השורש אינו מאומת ולכן אינו מוצג; אפשר להפעיל בהגדרות': 'An unrecognized word (loanword, Aramaic, name or new term) — the root is not verified and is therefore not shown; can be enabled in settings',
+  'רשימת המילים הארמיות לא נטענה. סגרו את התוסף ופתחו אותו שוב.': 'The Aramaic word list did not load. Close the plugin and open it again.',
+  'טוען את המילים הארמיות…': 'Loading the Aramaic words…',
+  'ארמית ולשון התלמוד': 'Aramaic and the language of the Talmud',
+  'חיפוש: מארמית לעברית': 'Search: Aramaic to Hebrew',
+  'חיפוש: מעברית לארמית': 'Search: Hebrew to Aramaic',
+  'כל המקורות': 'All sources',
+  'המילון הארמי־עברי': 'The Aramaic–Hebrew dictionary',
+  'לפי האל״ף־בי״ת': 'Alphabetical order',
+  'לפי מספר המופעים': 'By number of occurrences',
+  'אין מילה כזאת.': 'No such word.',
+  'אין מילה כזאת. אפשר לחפש גם מעברית לארמית.': 'No such word. You can also search Hebrew to Aramaic.',
+  'אין פירוש למילה הזאת במילונים.': 'There is no definition for this word in the dictionaries.',
+  '→ לכל המילים הארמיות': '→ All Aramaic words',
+  'כל המופעים בספריית אוצריא': 'All occurrences in the Otzaria library',
+  'הערך בקונקורדנציה לתנ״ך': 'The entry in the Tanach concordance',
+  'הערך בקונקורדנציה לתנ"ך': 'The entry in the Tanach concordance',
+  'מילים סמוכות': 'Nearby words',
+  'אין פירוש במילונים': 'No definition in the dictionaries',
+  'לערך': 'To the entry',
+  'חזרה לערך': 'Back to the entry',
+  'הגבל לתנ"ך': 'Limit to Tanach',
+  'חפש בכל הספרייה': 'Search the whole library',
+  'ללא מופעים': 'No occurrences',
+  'ללא מופעים בתנ"ך': 'No occurrences in Tanach',
+  'לא נמצאו מילים לשורש הזה.': 'No words were found for this root.',
+  'הועתק': 'Copied',
+  'דף השורש הורד כקובץ טקסט': 'The root page was downloaded as a text file',
+  'דיווח / תיקון שורש': 'Report / correct root',
+  'בן שתיים': 'Two-letter',
+  'בן שלוש': 'Three-letter',
+  'מרובע': 'Four-letter',
+  'רד"ק': 'Radak',
+  'מן המילון': 'From the dictionary',
+  'במחלוקת': 'In dispute',
+  'משוער': 'Estimated',
+  'מילים נרדפות: ': 'Synonyms: ',
+  'בספר': 'In the book',
+  'המילה לא נמצאה בספר זה.': 'The word was not found in this book.',
+  'באור שמות הנרדפים שבתנ"ך': 'Beur Shemot HaNirdafim ShebaTanach',
+  'אבן שלמה': 'Even Shlema',
+  'הכרמל': 'HaCarmel',
+  'הכרמל — "עיין"': 'HaCarmel — "See"',
+  'עדיין אין מועדפים.': 'No favorites yet.',
+  'עדיין אין מועדפים. לחצו': 'No favorites yet. Click',
+  'על הגדרה כדי לשמור אותה כאן.': 'on a definition to save it here.',
+  'הגדרות שסימנתם': 'Definitions you marked',
+  '. לחיצה על הכותרת פותחת את הערך.': '. Clicking the title opens the entry.',
+  'כתבו עד 10 מילים (מופרדות ברווח או בפסיק), או בחרו אות — וייווצר קובץ עם הפירושים.': 'Write up to 10 words (separated by a space or comma), or choose a letter — and a file with the definitions will be created.',
+  'למשל: אהבה, שלום, ברכה': 'For example: ahavah, shalom, berachah',
+  'מילים באות ': 'Words in letter ',
+  'רשימת מילים': 'Word list',
+  '⬇ ייצוא': '⬇ Export',
+  '🟢 הנקדן פעיל': '🟢 Vocalizer active',
+  '⚪ הנקדן כבוי בהגדרות': '⚪ Vocalizer is off in settings',
+  '⚪ הנקדן לא מחובר': '⚪ Vocalizer not connected',
+  'מהתנ"ך': 'from Tanach',
+  'נקדן': 'vocalizer',
+  'התנ"ך שבספרייה': 'the Tanach in the library',
+  'טקסט': 'text',
+  'פתיחת המופע הראשון': 'Open the first occurrence',
+  '→ חזרה': '→ Back',
+  'ברוכים הבאים ל"קונקורדנציה"': 'Welcome to "Concordance"',
+  'כל מילה בתנ"ך': 'Every word in Tanach',
+  'בחרו מילה בספר, ותראו כמה פעמים היא מופיעה בתנ"ך, היכן לראשונה, ומה השורש.': 'Choose a word in a book and see how many times it appears in Tanach, where it first appears, and what its root is.',
+  'המילון': 'Dictionary',
+  'צורות התנ"ך': 'Tanach forms',
+  'כל המילים שבתלמוד הבבלי ובתלמוד הירושלמי, עם מספר המופעים והמקום הראשון, והמילונים הארמיים־עבריים שבאוצריא; חיפוש מארמית לעברית ומעברית לארמית': 'All the words of the Babylonian Talmud and the Jerusalem Talmud, with the number of occurrences and the first place, and the Aramaic–Hebrew dictionaries in the Otzaria library; search from Aramaic to Hebrew and from Hebrew to Aramaic',
+  'המלבי"ם — ההבדל בין מילים נרדפות במקרא': 'Malbim — the difference between synonyms in Tanach',
+  'ביאור שמות נרדפים במקרא': 'Beur Shemot Nirdafim BaMikra',
+  'בסופו — ביאור הגר"א לשמות נרדפים': 'At the end — the Gra\'s commentary on synonyms',
+  'אפשר לאשר את ההרשאות ולבחור רק חלק מהכפתורים. מתג דלוק — הכפתור מוצג; כיבוי מסתיר אותו מיד.': 'You can approve the permissions and choose only some of the buttons. A switch that is on shows the button; turning it off hides it at once.',
+  'חיפוש בקונקורדנציה': 'Search in the concordance',
+  'חפש גם בקונקורדנציה': 'Search in the concordance too',
+  'סרגל הקורא': 'Reader toolbar',
+  'תפריט לחיצה ימינית בקורא': 'Reader right-click menu',
+  'תפריט לחיצה ימנית בקורא': 'Reader right-click menu',
+  'חלון החיפוש': 'Search dialog',
+  'לא ניתנים להסתרה כאן: כפתורים בשדות החיפוש; קיצורי מקלדת (אפשר לבטל בהגדרות אוצריא ← קיצורי מקשים)': 'Cannot be hidden here: buttons in search fields; keyboard shortcuts (can be disabled in Otzaria settings → Keyboard shortcuts)',
+  'מתג דלוק — הכפתור מוצג באוצריא. כיבוי מסתיר אותו מיד; ההרשאות נשארות כמו שהן.': 'Switch on: the button is shown in Otzaria. Turning it off hides it at once; the permissions stay as they are.',
+  'התוסף לא מוסיף כפתורים מחוץ לדף שלו.': 'The plugin adds no buttons outside its own page.',
+  'לשונית חדשה, ״ארמית״: כל המילים שבתלמוד הבבלי ובתלמוד הירושלמי, עם מספר המופעים והמקום הראשון, והמילונים הארמיים־עבריים שבאוצריא. אפשר לחפש מארמית לעברית ומעברית לארמית.': 'A new tab, “Aramaic”: all the words of the Babylonian Talmud and the Jerusalem Talmud, with the number of occurrences and the first place, and the Aramaic–Hebrew dictionaries in the Otzaria library. You can search from Aramaic to Hebrew and from Hebrew to Aramaic.',
+  'מילה מן הגמרא שמסמנים בספר נפתחת בפירוש הארמי שלה, ובכל ערך מן התנ״ך מופיע גם מה שיש עליו בתלמוד.': 'A word from the Talmud that you select in a book opens with its Aramaic definition, and every entry from Tanach also shows what the Talmud has about it.',
+  'באודות: קישורים לגרסאות של ״לשון הקודש״.': 'In About: links to the “Leshon HaKodesh” versions.',
+  'תוסף חדש: קונקורדנציה לתנ״ך. רק מילים שמופיעות בתנ״ך, מסודרות לפי מילה ולפי שורש, עם מספר המופעים והמקום הראשון.': 'New plugin: a concordance for Tanach. Only words that appear in Tanach, arranged by word and by root, with the number of occurrences and the first place.',
+  'כל המילים שבתלמוד הבבלי': 'All the words of the Babylonian Talmud',
+  'המילוג': 'Milog',
+  'האקדמיה': 'Academy',
+  'בן שתיים': 'Two-letter',
+  'בן שלוש': 'Three-letter',
+  'בן ארבע': 'Four-letter'
+});
 window.KLI_LANG_EN_PATTERNS.push(
   [/^([\d,]+) מילים$/, '$1 words'],
-  [/^רשימת המילים הנרדפות במאגר \(([\d,]+)\)$/, 'Synonym words in the dataset ($1)']
+  [/^רשימת המילים הנרדפות במאגר \(([\d,]+)\)$/, 'Synonym words in the dataset ($1)'],
+  [/^([\d,]+) מילים באות (.+) · חיפוש בשורה למעלה מציג רק את המילה המבוקשת$/, '$1 words in letter $2 · search in the bar above shows only the requested word'],
+  [/^([\d,]+) שורשים · (.*?)(?:; )?השיוך של כל מילה לשורש אוטומטי\. לחיצה פותחת את כל המילים מהשורש מכל המאגרים\.$/, function (m, n, mid) {
+    if (/^שורשים משוערים/.test(mid)) mid = 'Estimated roots — identified by pattern only and not verified; most are loanwords or new words with no Hebrew root';
+    else if (/^השורשים החלשים/.test(mid)) mid = 'Weak roots by their two-consonant core (following Menachem and Dunash); for a pe-vav and lamed-he root the core is the two stable letters';
+    else mid = 'Only verified roots (Sefer HaShorashim by Radak, the dictionary or Tanach forms); estimated roots are under the "estimated" filter';
+    return n + ' roots · ' + mid + '. The assignment of each word to a root is automatic. Click opens all words from the root across all datasets.';
+  }],
+  [/^בונה את אינדקס השורשים… (\d+)%$/, 'Building the root index… $1%'],
+  [/^שורשים המתחילים ב־(.+)$/, 'Roots that start with $1'],
+  [/^(.+) · ([\d,]+) מופעים בצורה זו$/, '$1\u200E · $2 occurrences in this form'],
+  [/^המילה נמצאת בתנ"ך עם אות שימוש( \([^)]*\))?.*$/, function (m, par) {
+    return 'The word appears in Tanach with a preformative letter' + (par || '') + ' — the concordance is for the word; for all root forms — see the root page';
+  }],
+  [/^מילה לועזית \((.+)\) — אין לה שורש לפי כללי העברית$/, 'Loanword ($1) — it has no root under Hebrew rules'],
+  [/^עינים למקרא — (.+?)( \(לפי השורש\))? ↗$/, 'Einayim LaMikra — $1$2 ↗'],
+  [/^ספר השרשים לרד"ק — שורש (.+)$/, 'Sefer HaShorashim by Radak — root $1'],
+  [/^([\d,]+) מופעים · ראשון:$/, '$1 occurrences · first:'],
+  [/^בבלי ([\d,]+)$/, 'Babylonian $1'],
+  [/^ירושלמי ([\d,]+)$/, 'Jerusalem $1'],
+  [/^בבלי ([\d,]+) · ירושלמי ([\d,]+)$/, 'Babylonian $1 · Jerusalem $2'],
+  [/^קונקורדנציה: (.+)$/, 'Concordance: $1'],
+  [/^המילה בלבד \(עם אותיות שימוש\) · שורש (.+?)( \(משוער\))?$/, 'The word only (with preformative letters) · root $1$2'],
+  [/^כל צורות השורש · שורש (.+?)( \(משוער\))?$/, 'All forms of the root · root $1$2'],
+  [/^הכל · ([\d,]+)$/, 'All · $1'],
+  [/^לא ניתן לפתוח את (.+) בספרייה$/, 'Cannot open $1 in the library'],
+  [/^([\d,]+) מופעים$/, '$1 occurrences'],
+  [/^סימונים חדשים שטרם נשלחו: (\d+)$/, 'New marks not sent yet: $1'],
+  [/^הנקדן הוא תוסף אוצריא נפרד \(באדיבות יוסף שלום בן שטרית\) שאינו בחנות; מורידים אותו מהפורום: (.+)$/, 'Nakdan is a separate Otzaria plugin (courtesy of Yosef Shalom ben Sheetrit) that is not in the store. Download it from the forum: $1'],
+  [/^כל מילות התנ"ך, לפי מילה ולפי שורש · גרסה (.+)$/, 'All the words of Tanach, by word and by root · version $1'],
+  [/^⭐ תנו כוכב ל(.+) בגיטהאב$/, '⭐ Star $1 on GitHub'],
+  [/^מילים נרדפות: (.+)$/, 'Synonyms: $1'],
+  [/^חפש "(.+)"$/, 'Search "$1"'],
+  [/^(.+) — אינו בספרייה שלך\.$/, function (m, t) { var D = window.KLI_LANG_EN; return (D[t] || t) + ' — is not in your library.'; }],
+  [/^"(.+)" בספרי הנרדפות — מתוך ספריית אוצריא$/, '"$1" in the synonym books — from the Otzaria library'],
+  [/^הטקסט המנוקד \((.+)\)$/, function (m, x) { var D = window.KLI_LANG_EN; return 'The vocalized text (' + (D[x] || x) + ')'; }],
+  [/^([\d,]+) מילים באות (.+)$/, '$1 words in letter $2'],
+  [/^כל המילים שבתלמוד הבבלי \(([\d,]+)\) ובתלמוד הירושלמי \(([\d,]+)\), גם אלה שבלשון הקודש, עם מספר המופעים והמקום הראשון; והמילונים הארמיים־עבריים שבאוצריא \(([\d,]+) ערכים\)\.$/, 'All the words of the Babylonian Talmud ($1) and the Jerusalem Talmud ($2), including those in Leshon HaKodesh, with the number of occurrences and the first place; and the Aramaic–Hebrew dictionaries in the Otzaria library ($3 entries).']
 );
+/* labels that stayed in Hebrew on the word, root and word-list screens */
+Object.assign(window.KLI_LANG_EN, {
+  'לשון המקרא': 'Biblical Hebrew',
+  'יש מילים שהמילונים והמפרשים חלוקים בשורשן; לחיצה על שורש פותחת את דף השורש החלופי.': 'Dictionaries and commentators disagree about the root of some words; click a root to open the alternative root page.',
+  'צורת המילה (התוסף)': 'Word form (plugin)'
+});
+window.KLI_LANG_EN_PATTERNS.push(
+  [/^(.+) — בדקדוק$/, '$1 — in the grammar book'],
+  [/^לשורש (.+) יש ערך בספר השרשים לרד"ק — מילון לשון המקרא$/, 'The root $1 has an entry in Sefer HaShorashim by Radak, a dictionary of Biblical Hebrew'],
+  [/^(רד"ק|המילון|משוער) · במחלוקת$/, function (m, a) { return window.KLI_LANG_EN[a] + ' · In dispute'; }]
+);
+window.KLI_LANG_EN['חדש: ממשק באנגלית. שפת הממשק נקבעת לפי שפת אוצריא, ואפשר לבחור בעצמכם בהגדרות ← ״שפת ממשק״: לפי אוצריא, עברית או English. הפירושים והמקורות נשארים בעברית.'] = 'New: an English interface. The language follows Otzaria, and you can choose it yourself in Settings → “Interface language”: by Otzaria, Hebrew or English. Definitions and sources stay in Hebrew.';
+window.KLI_LANG_EN_PATTERNS.push([/^שורש ([א-ת]{2,5})$/, 'Root $1']);
